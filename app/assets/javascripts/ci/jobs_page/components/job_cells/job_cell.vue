@@ -6,7 +6,6 @@ import LinkCell from '~/ci/runner/components/cells/link_cell.vue';
 import { SUCCESS_STATUS } from '../../../constants';
 
 export default {
-  name: 'JobCell',
   iconSize: 12,
   i18n: {
     stuckText: s__('Jobs|Job is stuck. Check runners.'),
@@ -99,7 +98,7 @@ export default {
     </div>
 
     <div
-      class="gl-mt-1 gl-flex gl-items-center gl-justify-end gl-text-subtle @md/panel:gl-justify-start"
+      class="gl-mt-1 gl-flex gl-items-center gl-justify-end gl-text-subtle @lg/panel:gl-justify-start"
     >
       <div v-if="jobRef" class="gl-max-w-26 gl-truncate gl-rounded-base gl-bg-strong gl-px-2">
         <gl-icon

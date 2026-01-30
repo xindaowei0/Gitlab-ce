@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Multiple clusters per project with cluster certificates (deprecated)
 ---
@@ -12,10 +12,13 @@ title: Multiple clusters per project with cluster certificates (deprecated)
 
 {{< /details >}}
 
-> [!warning]
-> Using multiple Kubernetes clusters for a single project **with cluster
-> certificates** was [deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8) in GitLab 14.5.
-> To connect clusters to GitLab, use the [GitLab agent for Kubernetes](../../clusters/agent/_index.md).
+{{< alert type="warning" >}}
+
+Using multiple Kubernetes clusters for a single project **with cluster
+certificates** was [deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8) in GitLab 14.5.
+To connect clusters to GitLab, use the [GitLab agent for Kubernetes](../../clusters/agent/_index.md).
+
+{{< /alert >}}
 
 You can associate more than one Kubernetes cluster to your
 project. That way you can have different clusters for different environments,

@@ -86,7 +86,9 @@ module API
 
       private
 
-      def group_manage_endpoint?
+      def group_manage_endpoint?(user)
+        return false unless Feature.enabled?(:manage_pat_by_group_owners_ready, user)
+
         request.path.match?(%r{/groups/(\d+)/manage/})
       end
 
@@ -132,7 +134,7 @@ module API
         ::Auth::DpopAuthenticationService.new(current_user: user,
           personal_access_token_plaintext: token,
           request: current_request).execute(
-            enforce_dpop_authentication: group_manage_endpoint?,
+            enforce_dpop_authentication: group_manage_endpoint?(user),
             group_id: params[:id])
       end
 

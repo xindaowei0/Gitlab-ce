@@ -32,7 +32,7 @@ RSpec.describe 'Bulk update work items', feature_category: :team_planning do
     # Ensure support bot user is created so creation doesn't count towards query limit
     # and we don't try to obtain an exclusive lease within a transaction.
     # See https://gitlab.com/gitlab-org/gitlab/-/issues/509629
-    create(:support_bot)
+    Users::Internal.support_bot_id
   end
 
   context 'when Gitlab is FOSS only' do
@@ -253,8 +253,7 @@ RSpec.describe 'Bulk update work items', feature_category: :team_planning do
       }
     end
 
-    it 'updates all specified attributes',
-      quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/4077' do
+    it 'updates all specified attributes', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/553628' do
       expect do
         post_graphql_mutation(mutation, current_user: current_user)
         updatable_work_items.each(&:reload)

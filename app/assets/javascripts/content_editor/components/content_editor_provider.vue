@@ -1,7 +1,5 @@
 <script>
-import { normalizeRender } from '~/lib/utils/vue3compat/normalize_render';
-
-export default normalizeRender({
+export default {
   provide() {
     const { contentEditor } = this;
 
@@ -20,5 +18,5 @@ export default normalizeRender({
   render() {
     return this.$scopedSlots.default?.();
   },
-});
+};
 </script>

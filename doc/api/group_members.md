@@ -2,7 +2,8 @@
 stage: Runtime
 group: Organizations
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Groups members API
+title: Manage members using the Groups API
+description: Interact with group members.
 ---
 
 {{< details >}}
@@ -16,15 +17,31 @@ Use this endpoint to interact with group members.
 
 For information about project members, see the [Project members API](project_members.md).
 
+## Roles
+
+The [role](../user/permissions.md) assigned to a user or group is defined
+in the `Gitlab::Access` module as `access_level`.
+
+- No access (`0`)
+- Minimal access (`5`)
+- Guest (`10`)
+- Planner (`15`)
+- Reporter (`20`)
+- Developer (`30`)
+- Maintainer (`40`)
+- Owner (`50`)
+- Admin (`60`)
+
 ## Known issues
 
 - The `group_saml_identity` and `group_scim_identity` attributes are only visible to group owners for [SSO-enabled groups](../user/group/saml_sso/_index.md).
 - The `email` attribute is only visible to group owners for [enterprise users](../user/enterprise_user/_index.md)
   of the group when an API request is sent to the group itself, or that group's subgroups or projects.
 
-## List all group members
+## List all members of a group
 
-Lists all direct members of a specified group. Returns only direct members and not inherited members through ancestor groups or members from an invited group.
+Gets a list of group members viewable by the authenticated user.
+Returns only direct members and not inherited members through ancestors groups or members from an invited group.
 
 This function takes pagination parameters `page` and `per_page` to restrict the list of users.
 
@@ -67,8 +84,7 @@ Example response:
     },
     "expires_at": "2012-10-22",
     "access_level": 30,
-    "group_saml_identity": null,
-    "is_using_seat": true
+    "group_saml_identity": null
   },
   {
     "id": 2,
@@ -98,7 +114,7 @@ Example response:
 ]
 ```
 
-## List all group members, including inherited and invited members
+## List all members of a group, including inherited and invited members
 
 {{< history >}}
 
@@ -108,7 +124,7 @@ Example response:
 
 {{< /history >}}
 
-Lists all members of a specified group, including inherited members, invited users, and permissions through ancestor groups.
+Gets a list of group members viewable by the authenticated user, including inherited members, invited users, and permissions through ancestor groups.
 
 If a user is a member of this group and also of one or more ancestor groups,
 only its membership with the highest `access_level` is returned.
@@ -120,10 +136,13 @@ Members from an invited group are returned if either:
 - The requester is also a member of the invited group.
 - The requester is a member of the shared group.
 
-> [!note]
-> The invited group members have shared membership in the shared group.
-> This means that if the requester is a member of a shared group, but not a member of an invited private group,
-> then using this endpoint the requester can get all the shared group members, including the invited private group members.
+{{< alert type="note" >}}
+
+The invited group members have shared membership in the shared group.
+This means that if the requester is a member of a shared group, but not a member of an invited private group,
+then using this endpoint the requester can get all the shared group members, including the invited private group members.
+
+{{< /alert >}}
 
 This function takes pagination parameters `page` and `per_page` to restrict the list of users.
 
@@ -216,9 +235,9 @@ Example response:
 ]
 ```
 
-## Retrieve a group member
+## Get a member of a group
 
-Retrieves a specified member of a group. Returns only direct members and not inherited members through ancestor groups.
+Gets a member of a group. Returns only direct members and not inherited members through ancestor groups.
 
 ```plaintext
 GET /groups/:id/members/:user_id
@@ -269,7 +288,7 @@ Example response:
 }
 ```
 
-## Retrieve a group member, including inherited and invited members
+## Get a member of a group, including inherited and invited members
 
 {{< history >}}
 
@@ -280,12 +299,15 @@ Example response:
 
 {{< /history >}}
 
-Retrieves a specified member of a group, including members inherited or invited through ancestor groups. For more information, see [List all inherited members](#list-all-group-members-including-inherited-and-invited-members).
+Gets a member of a group, including members inherited or invited through ancestor groups. For more information, see [List all inherited members](#list-all-members-of-a-group-including-inherited-and-invited-members).
 
-> [!note]
-> The invited group members have shared membership in the shared group.
-> This means that if the requester is a member of a shared group, but not a member of an invited private group,
-> then using this endpoint the requester can get all the shared group members, including the invited private group members.
+{{< alert type="note" >}}
+
+The invited group members have shared membership in the shared group.
+This means that if the requester is a member of a shared group, but not a member of an invited private group,
+then using this endpoint the requester can get all the shared group members, including the invited private group members.
+
+{{< /alert >}}
 
 ```plaintext
 GET /groups/:id/members/all/:user_id
@@ -327,9 +349,9 @@ Example response:
 }
 ```
 
-## List all billable group members
+## List all billable members of a group
 
-Lists all billable members of a specified group. The list includes members in subgroups and projects.
+Gets a list of group members that count as billable. The list includes members in subgroups and projects.
 
 Prerequisites:
 
@@ -417,9 +439,9 @@ Example response:
 ]
 ```
 
-## List all memberships for a billable group member
+## List memberships for a billable member of a group
 
-Lists all memberships for a specified billable member of a group.
+Gets a list of memberships for a billable member of a group.
 
 Prerequisites:
 
@@ -480,7 +502,7 @@ Example response:
 ]
 ```
 
-## List all indirect memberships for a billable group member
+## List indirect memberships for a billable member of a group
 
 {{< details >}}
 
@@ -541,16 +563,19 @@ Example response:
 ]
 ```
 
-## Remove a billable group member
+## Remove a billable member from a group
 
-Removes a specified billable member from a group and its subgroups and projects.
+Removes a billable member from a group and its subgroups and projects.
 
 The user does not need to be a group member to qualify for removal.
 For example, if the user was added directly to a project in the group, you can
 still use this API endpoint to remove them.
 
-> [!note]
-> Member removal is handled asynchronously, so the changes complete in a few minutes.
+{{< alert type="note" >}}
+
+Member removal is handled asynchronously, so the changes complete in a few minutes.
+
+{{< /alert >}}
 
 ```plaintext
 DELETE /groups/:id/billable_members/:user_id
@@ -566,9 +591,9 @@ curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" \
   --url "https://gitlab.example.com/api/v4/groups/:id/billable_members/:user_id"
 ```
 
-## Change group membership state for a user
+## Change membership state of a user in a group
 
-Changes the membership state for a specified user in a group.
+Changes the membership state of a user in a group.
 
 When a user is over [the free user limit](../user/free_user_limit.md), changing their membership state
 for a group or project to `awaiting` or `active` can allow them to access that group or project. The change
@@ -597,20 +622,20 @@ Example response:
 }
 ```
 
-## Add a group member
+## Add a member to a group
 
-Adds a member to a specified group.
+Adds a member to a group.
 
 ```plaintext
 POST /groups/:id/members
 ```
 
 | Attribute        | Type              | Required                           | Description |
-| ---------------- | ----------------- | ---------------------------------- | ----------- |
+|------------------|-------------------|------------------------------------|-------------|
 | `id`             | integer or string | yes                                | The ID or [URL-encoded path of the group](rest/_index.md#namespaced-paths). |
 | `user_id`        | integer or string | yes, if `username` is not provided | The user ID of the new member or multiple IDs separated by commas. |
 | `username`       | string            | yes, if `user_id` is not provided  | The username of the new member or multiple usernames separated by commas. |
-| `access_level`   | integer           | yes                                | A valid [access level](../user/permissions.md#default-roles) Possible values: `0` (No access), `5` (Minimal access), `10` (Guest), `15` (Planner), `20` (Reporter), `30` (Developer), `40` (Maintainer), `50` (Owner). Default: `30`. |
+| `access_level`   | integer           | yes                                | [A valid access level](access_requests.md#valid-access-levels). |
 | `expires_at`     | string            | no                                 | A date string in the format `YEAR-MONTH-DAY`. |
 | `invite_source`  | string            | no                                 | The source of the invitation that starts the member creation process. GitLab team members can view more information in this confidential issue: `https://gitlab.com/gitlab-org/gitlab/-/issues/327120>`. |
 | `member_role_id` | integer           | no                                 | Ultimate only. The ID of a custom member role. |
@@ -646,8 +671,11 @@ Example response:
 }
 ```
 
-> [!note]
-> If [administrator approval for role promotions](../administration/settings/sign_up_restrictions.md#turn-on-administrator-approval-for-role-promotions) is turned on, membership requests that promote existing users into a billable role require administrator approval.
+{{< alert type="note" >}}
+
+If [administrator approval for role promotions](../administration/settings/sign_up_restrictions.md#turn-on-administrator-approval-for-role-promotions) is turned on, membership requests that promote existing users into a billable role require administrator approval.
+
+{{< /alert >}}
 
 To enable **Manage Non-Billable Promotions**,
 you must first enable the `enable_member_promotion_management` application setting.
@@ -686,19 +714,19 @@ curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
 }
 ```
 
-## Update a group member
+## Edit a member of a group
 
-Updates a specified member of a group.
+Updates a member of a group.
 
 ```plaintext
 PUT /groups/:id/members/:user_id
 ```
 
 | Attribute        | Type              | Required | Description |
-| ---------------- | ----------------- | -------- | ----------- |
+|------------------|-------------------|----------|-------------|
 | `id`             | integer or string | yes      | The ID or [URL-encoded path of the group](rest/_index.md#namespaced-paths). |
 | `user_id`        | integer           | yes      | The user ID of the member. |
-| `access_level`   | integer           | yes       | A valid [access level](../user/permissions.md#default-roles) Possible values: `0` (No access), `5` (Minimal access), `10` (Guest), `15` (Planner), `20` (Reporter), `30` (Developer), `40` (Maintainer), `50` (Owner), `60` (Admin). Default: `30`. |
+| `access_level`   | integer           | yes      | A [valid access level](access_requests.md#valid-access-levels). |
 | `expires_at`     | string            | no       | A date string in the format `YEAR-MONTH-DAY`. |
 | `member_role_id` | integer           | no       | Ultimate only. The ID of a custom member role. If no value is specified, removes all roles. |
 
@@ -733,8 +761,11 @@ Example response:
 }
 ```
 
-> [!note]
-> If [administrator approval for role promotions](../administration/settings/sign_up_restrictions.md#turn-on-administrator-approval-for-role-promotions) is turned on, membership requests that promote existing users into a billable role require administrator approval.
+{{< alert type="note" >}}
+
+If [administrator approval for role promotions](../administration/settings/sign_up_restrictions.md#turn-on-administrator-approval-for-role-promotions) is turned on, membership requests that promote existing users into a billable role require administrator approval.
+
+{{< /alert >}}
 
 To enable **Manage non-billable promotions**,
 you must first enable the `enable_member_promotion_management` application setting.
@@ -809,7 +840,7 @@ DELETE /groups/:id/members/:user_id/override
 | `user_id` | integer           | yes      | The user ID of the member. |
 
 ```shell
-curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" \
+curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" \
   --url "https://gitlab.example.com/api/v4/groups/:id/members/:user_id/override"
 ```
 
@@ -839,14 +870,14 @@ Example response:
 }
 ```
 
-## Remove a group member
+## Remove a member from a group
 
-Removes a specified user from a group where the user has been explicitly assigned a role.
+Removes a user from a group where the user has been explicitly assigned a role.
 
 The user needs to be a group member to qualify for removal.
 For example, if the user was added directly to a project in the group but not this
 group explicitly, you cannot use this API endpoint to remove them. See
-[Remove a billable member from a group](#remove-a-billable-group-member) for an alternative approach.
+[Remove a billable member from a group](#remove-a-billable-member-from-a-group) for an alternative approach.
 
 ```plaintext
 DELETE /groups/:id/members/:user_id
@@ -868,9 +899,9 @@ curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" \
   --url "https://gitlab.example.com/api/v4/projects/:id/members/:user_id"
 ```
 
-## Approve a group member
+## Approve a member for a group
 
-Approves a specified pending user for a group and its subgroups and projects.
+Approves a pending user for a group and its subgroups and projects.
 
 ```plaintext
 PUT /groups/:id/members/:member_id/approve
@@ -888,9 +919,9 @@ curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" \
   --url "https://gitlab.example.com/api/v4/groups/:id/members/:member_id/approve"
 ```
 
-## Approve all pending group members
+## Approve all pending members for a group
 
-Approves all pending users for a specified group and its subgroups and projects.
+Approves all pending users for a group and its subgroups and projects.
 
 ```plaintext
 POST /groups/:id/members/approve_all
@@ -907,9 +938,10 @@ curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
   --url "https://gitlab.example.com/api/v4/groups/:id/members/approve_all"
 ```
 
-## List all pending group members in a group and its subgroups and projects
+## List pending members of a group and its subgroups and projects
 
-Lists all members in an `awaiting` state and those who are invited but do not have a GitLab account for a specified group and its subgroups and projects.
+For a group and its subgroups and projects, get a list of all members in an `awaiting` state and those
+who are invited but do not have a GitLab account.
 
 Prerequisites:
 
@@ -965,3 +997,7 @@ Example response:
   }
 ]
 ```
+
+## Give a group access to a project
+
+For more information, see [share a project with group](projects.md#share-a-project-with-a-group).

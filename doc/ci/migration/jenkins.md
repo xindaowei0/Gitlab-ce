@@ -28,9 +28,9 @@ Additionally, there are some important differences between the two:
 - GitLab CI/CD pipelines are all configured in a YAML format configuration file.
   Jenkins uses either a Groovy format configuration file (declarative pipelines)
   or Jenkins DSL (scripted pipelines).
-- GitLab offers [GitLab.com](../../subscriptions/manage_users_and_seats.md#gitlabcom-billing-and-usage), a multi-tenant SaaS service,
+- GitLab offers [GitLab.com](../../subscriptions/gitlab_com/_index.md), a multi-tenant SaaS service,
   and [GitLab Dedicated](../../subscriptions/gitlab_dedicated/_index.md), a fully isolated
-  single-tenant SaaS service. You can also run your own [GitLab Self-Managed](../../subscriptions/manage_subscription.md)
+  single-tenant SaaS service. You can also run your own [GitLab Self-Managed](../../subscriptions/self_managed/_index.md)
   instance. Jenkins deployments must be self-hosted.
 - GitLab provides source code management (SCM) out of the box. Jenkins requires a separate
   SCM solution to store code.
@@ -713,7 +713,7 @@ Before doing any migration work, you should first:
 ### Migration Steps
 
 1. Migrate projects from your SCM solution to GitLab.
-   - (Recommended) You can use the available [importers](../../user/import/_index.md)
+   - (Recommended) You can use the available [importers](../../user/project/import/_index.md)
      to automate mass imports from external SCM providers.
    - You can [import repositories by URL](../../user/project/import/repo_by_url.md).
 1. Create a `.gitlab-ci.yml` file in each project.
@@ -730,8 +730,11 @@ Before doing any migration work, you should first:
 - You can use the [JenkinsFile Wrapper](https://gitlab.com/gitlab-org/jfr-container-builder/)
   to run a complete Jenkins instance inside of a GitLab CI/CD job, including plugins. Use this tool to help ease the transition to GitLab CI/CD, by delaying the migration of less urgent pipelines.
 
-  > [!note]
-  > The JenkinsFile Wrapper is not packaged with GitLab and falls outside of the scope of support.
-  > For more information, see the [Statement of Support](https://about.gitlab.com/support/statement-of-support/).
+  {{< alert type="note" >}}
+
+  The JenkinsFile Wrapper is not packaged with GitLab and falls outside of the scope of support.
+  For more information, see the [Statement of Support](https://about.gitlab.com/support/statement-of-support/).
+
+  {{< /alert >}}
 
 If you have questions that are not answered here, the [GitLab community forum](https://forum.gitlab.com/) can be a great resource.

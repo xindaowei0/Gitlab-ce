@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 module BlobHelper
-  include WebIdeButtonHelper
-
   def edit_blob_path(project = @project, ref = @ref, path = @path, options = {})
     project_edit_blob_path(project, tree_join(ref, path), options[:link_opts])
   end
@@ -323,88 +321,44 @@ module BlobHelper
       ssh_url: ssh_enabled? ? ssh_clone_url_to_repo(project) : '',
       http_url: http_enabled? ? http_clone_url_to_repo(project) : '',
       xcode_url: show_xcode_link?(project) ? xcode_uri_to_repo(project) : '',
-      download_links: archive_download_links(project, ref, archive_prefix).to_json,
-      web_ide_button_options: web_ide_button_data({ blob: blob }).merge(fork_modal_options(project, blob)).to_json,
-      web_ide_button_default_branch: project.default_branch_or_main
+      download_links: archive_download_links(project, ref, archive_prefix).to_json
     }
   end
 
   def edit_blob_app_data(project, id, blob, ref, action)
     is_update = action == 'update'
     is_create = action == 'create'
-    can_push_to_branch = project.present(current_user: current_user).can_current_user_push_to_branch?(ref)
+    update_path = if is_update
+                    project_update_blob_path(project, id)
+                  elsif is_create
+                    project_create_blob_path(project, id)
+                  end
+
+    cancel_path = if is_update
+                    project_blob_path(project, id)
+                  elsif is_create
+                    project_tree_path(project, id)
+                  end
 
     {
       action: action.to_s,
-      update_path: edit_blob_update_path(project, id, is_update, is_create),
-      cancel_path: edit_blob_cancel_path(project, id, is_update, is_create),
+      update_path: update_path,
+      cancel_path: cancel_path,
       original_branch: ref,
       target_branch: selected_branch,
       can_push_code: can?(current_user, :push_code, project).to_s,
-      can_push_to_branch: can_push_to_branch.to_s,
+      can_push_to_branch: project.present(current_user: current_user).can_current_user_push_to_branch?(ref).to_s,
       empty_repo: project.empty_repo?.to_s,
       blob_name: is_update ? blob.name : nil,
       branch_allows_collaboration: project.branch_allows_collaboration?(current_user, ref).to_s,
       last_commit_sha: @last_commit_sha,
       project_id: project.id,
       project_path: project.full_path,
-      new_merge_request_path: project_new_merge_request_path(project),
-      target_project_id: edit_blob_target_project_id(project, ref, can_push_to_branch),
-      target_project_path: edit_blob_target_project_path(project, can_push_to_branch),
-      next_fork_branch_name: edit_blob_fork_project(project)&.repository&.next_branch('patch')
+      new_merge_request_path: project_new_merge_request_path(project)
     }
   end
 
   private
-
-  def edit_blob_target_project_id(project, ref, can_push_to_branch)
-    return project.id if can_push_to_branch
-
-    edit_blob_fork_project_id(project, ref) || project.id
-  end
-
-  def edit_blob_target_project_path(project, can_push_to_branch)
-    return project.full_path if can_push_to_branch
-
-    edit_blob_fork_project_path(project) || project.full_path
-  end
-
-  def edit_blob_update_path(project, id, is_update, is_create)
-    if is_update
-      project_update_blob_path(project, id)
-    elsif is_create
-      project_create_blob_path(project, id)
-    end
-  end
-
-  def edit_blob_cancel_path(project, id, is_update, is_create)
-    if is_update
-      project_blob_path(project, id)
-    elsif is_create
-      project_tree_path(project, id)
-    end
-  end
-
-  def edit_blob_fork_project_id(project, ref)
-    return unless can_collaborate_with_project?(project, ref: ref)
-
-    current_user&.fork_of(project)&.id
-  end
-
-  def edit_blob_fork_project_path(project)
-    return unless current_user&.namespace
-
-    fork_of_project = current_user.fork_of(project)
-    return unless current_user.already_forked?(project) && !current_user.has_groups_allowing_project_creation?
-
-    namespace_project_path(current_user, fork_of_project)
-  end
-
-  def edit_blob_fork_project(project)
-    return unless current_user&.namespace
-
-    current_user.fork_of(project)
-  end
 
   def archive_download_links(project, ref, archive_prefix)
     Gitlab::Workhorse::ARCHIVE_FORMATS.map do |fmt|

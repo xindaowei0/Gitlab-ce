@@ -15,8 +15,11 @@ title: Moderate users
 
 If you are an instance administrator, you have several options to moderate and control user access.
 
-> [!note]
-> This topic is specifically related to user moderation in GitLab Self-Managed. For information related to groups, see the [group documentation](../user/group/moderate_users.md).
+{{< alert type="note" >}}
+
+This topic is specifically related to user moderation in GitLab Self-Managed. For information related to groups, see the [group documentation](../user/group/moderate_users.md).
+
+{{< /alert >}}
 
 ## View users by type
 
@@ -31,7 +34,7 @@ to display only human or [bot users](internal_users.md).
 
 To view users by type:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Overview** > **Users**.
 1. In the search box, enter a filter.
    - To display human users, enter **Type=Humans**.
@@ -74,7 +77,7 @@ sign in.
 
 To view user sign ups pending approval:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Overview** > **Users**.
 1. In the search box, filter by **State=Pending approval**, and press <kbd>Enter</kbd>.
 
@@ -90,7 +93,7 @@ A user sign up pending approval can be approved or rejected from the **Admin** a
 
 To approve or reject a user sign up:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Overview** > **Users**.
 1. In the search box, filter by **State=Pending approval** and press <kbd>Enter</kbd>.
 1. For the user sign up you want to approve or reject, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}), then **Approve** or **Reject**.
@@ -112,7 +115,7 @@ If [administrator approval for role promotions](settings/sign_up_restrictions.md
 
 To view users pending role promotion:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Overview** > **Users**.
 1. Select **Role Promotions**.
 
@@ -141,7 +144,7 @@ You can block a user's access to the instance.
 
 To block a user:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Overview** > **Users**.
 1. For the user you want to block, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}), then **Block**.
 
@@ -157,7 +160,7 @@ To report abuse from other users, see [report abuse](../user/report_abuse.md). F
 
 A blocked user can be unblocked from the **Admin** area. To do this:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Overview** > **Users**.
 1. In the search box, filter by **State=Blocked** and press <kbd>Enter</kbd>.
 1. For the user you want to unblock, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}), then **Unblock**.
@@ -165,13 +168,16 @@ A blocked user can be unblocked from the **Admin** area. To do this:
 The user's state is set to active and they consume a
 [seat](../subscriptions/manage_users_and_seats.md#billable-users).
 
-> [!note]
-> Users can also be unblocked using the [GitLab API](../api/user_moderation.md#unblock-access-to-a-user).
+{{< alert type="note" >}}
+
+Users can also be unblocked using the [GitLab API](../api/user_moderation.md#unblock-access-to-a-user).
+
+{{< /alert >}}
 
 The unblock option may be unavailable for LDAP users. To enable the unblock option,
 the LDAP identity first needs to be deleted:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Overview** > **Users**.
 1. In the search box, filter by **State=Blocked** and press <kbd>Enter</kbd>.
 1. Select a user.
@@ -201,7 +207,7 @@ Prerequisites:
 
 To deactivate a user:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Overview** > **Users**.
 1. For the user you want to deactivate, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}) and then **Deactivate**.
 1. On the dialog, select **Deactivate**.
@@ -230,7 +236,7 @@ Administrators can enable automatic deactivation of users who either:
 
 To do this:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand the **Account and limit** section.
 1. Under **Dormant users**, check **Deactivate dormant users after a period of inactivity**.
@@ -244,8 +250,11 @@ A maximum of 100,000 users can be deactivated per day.
 By default, users receive an email notification when their account is deactivated.
 You can disable [user deactivation emails](settings/email.md#user-deactivation-emails).
 
-> [!note]
-> GitLab generated bots are excluded from the automatic deactivation of dormant users.
+{{< alert type="note" >}}
+
+GitLab generated bots are excluded from the automatic deactivation of dormant users.
+
+{{< /alert >}}
 
 ### Automatically delete unconfirmed users
 
@@ -298,7 +307,7 @@ You can reactivate a deactivated user from the **Admin** area.
 
 To do this:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Overview** > **Users**.
 1. In the search box, filter by **State=Deactivated** and press <kbd>Enter</kbd>.
 1. For the user you want to reactivate, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}), then **Activate**.
@@ -306,9 +315,12 @@ To do this:
 The user's state is set to active and they consume a
 [seat](../subscriptions/manage_users_and_seats.md#billable-users).
 
-> [!note]
-> A deactivated user can also reactivate their account themselves by logging back in through the UI.
-> Users can also be reactivated using the [GitLab API](../api/user_moderation.md#reactivate-a-user).
+{{< alert type="note" >}}
+
+A deactivated user can also reactivate their account themselves by logging back in through the UI.
+Users can also be reactivated using the [GitLab API](../api/user_moderation.md#reactivate-a-user).
+
+{{< /alert >}}
 
 ## Ban and unban users
 
@@ -337,7 +349,7 @@ To block a user and hide their contributions, administrators can ban the user.
 
 To ban a user:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Overview** > **Users**.
 1. Next to the member you want to ban, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}).
 1. From the dropdown list, select **Ban member**.
@@ -352,7 +364,7 @@ To ban a user:
 
 To unban a user:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Overview** > **Users**.
 1. In the search box, filter by **State=Banned** and press <kbd>Enter</kbd>.
 1. Next to the member you want to ban, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}).
@@ -365,25 +377,31 @@ The user's state is set to active and they consume a
 
 Use the **Admin** area to delete users.
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Overview** > **Users**.
 1. For the user you want to delete, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}), then **Delete user**.
 1. Type the username.
 1. Select **Delete user**.
 
-> [!note]
-> You can only delete a user if there are inherited or direct owners of a group. You cannot delete a user if they are the only group owner.
+{{< alert type="note" >}}
+
+You can only delete a user if there are inherited or direct owners of a group. You cannot delete a user if they are the only group owner.
+
+{{< /alert >}}
 
 You can also delete a user and their contributions, such as merge requests, issues, and groups of which they are the only group owner.
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Overview** > **Users**.
 1. For the user you want to delete, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}), then **Delete user and contributions**.
 1. Type the username.
 1. Select **Delete user and contributions**.
 
-> [!note]
-> Before 15.1, additionally groups of which deleted user were the only owner among direct members were deleted.
+{{< alert type="note" >}}
+
+Before 15.1, additionally groups of which deleted user were the only owner among direct members were deleted.
+
+{{< /alert >}}
 
 ## Trust and untrust users
 
@@ -406,7 +424,7 @@ Prerequisites:
 
 {{< tab title="Trust a user" >}}
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Overview** > **Users**.
 1. Select a user.
 1. From the **User administration** dropdown list, select **Trust user**.
@@ -418,7 +436,7 @@ The user is trusted.
 
 {{< tab title="Untrust a user" >}}
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Overview** > **Users**.
 1. In the search box, filter by **State=Trusted** and press <kbd>Enter</kbd>.
 1. Select a user.
@@ -445,8 +463,11 @@ When moderating users, you may need to perform bulk actions on them based on cer
 
 Administrators can deactivate users that have no recent activity.
 
-> [!warning]
-> Commands that change data can cause damage if not run correctly or under the right conditions. Always run commands in a test environment first and have a backup instance ready to restore.
+{{< alert type="warning" >}}
+
+Commands that change data can cause damage if not run correctly or under the right conditions. Always run commands in a test environment first and have a backup instance ready to restore.
+
+{{< /alert >}}
 
 ```ruby
 days_inactive = 90
@@ -462,8 +483,11 @@ end
 
 Administrators can block users that have no recent activity.
 
-> [!warning]
-> Commands that change data can cause damage if not run correctly or under the right conditions. Always run commands in a test environment first and have a backup instance ready to restore.
+{{< alert type="warning" >}}
+
+Commands that change data can cause damage if not run correctly or under the right conditions. Always run commands in a test environment first and have a backup instance ready to restore.
+
+{{< /alert >}}
 
 ```ruby
 days_inactive = 90
@@ -479,8 +503,11 @@ end
 
 Administrators can block or delete users that have no projects or groups.
 
-> [!warning]
-> Commands that change data can cause damage if not run correctly or under the right conditions. Always run commands in a test environment first and have a backup instance ready to restore.
+{{< alert type="warning" >}}
+
+Commands that change data can cause damage if not run correctly or under the right conditions. Always run commands in a test environment first and have a backup instance ready to restore.
+
+{{< /alert >}}
 
 ```ruby
 users = User.where('id NOT IN (select distinct(user_id) from project_authorizations)')

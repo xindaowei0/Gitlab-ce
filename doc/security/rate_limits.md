@@ -12,12 +12,12 @@ title: Rate limits
 
 {{< /details >}}
 
-> [!note]
-> For GitLab.com, see
-> [GitLab.com-specific rate limits](../user/gitlab_com/_index.md#rate-limits-on-gitlabcom).
-> 
-> For GitLab Dedicated, see
-> [Authenticated user rate limits](../administration/dedicated/user_rate_limits.md).
+{{< alert type="note" >}}
+
+For GitLab.com, see
+[GitLab.com-specific rate limits](../user/gitlab_com/_index.md#rate-limits-on-gitlabcom).
+
+{{< /alert >}}
 
 Rate limiting is a common technique used to improve the security and durability
 of a web application.
@@ -35,8 +35,11 @@ Most cases can be mitigated by limiting the rate of requests from a single IP ad
 Most [brute-force attacks](https://en.wikipedia.org/wiki/Brute-force_attack) are
 similarly mitigated by a rate limit.
 
-> [!note]
-> The rate limits for API requests do not affect requests made by the frontend, because these requests are always counted as web traffic.
+{{< alert type="note" >}}
+
+The rate limits for API requests do not affect requests made by the frontend, because these requests are always counted as web traffic.
+
+{{< /alert >}}
 
 ## Configurable limits
 
@@ -166,7 +169,7 @@ The rate limit is 160 calls per 8 hours per authenticated user.
 
 {{< /history >}}
 
-There is a rate limit for [removing project or group members using the API endpoints](../api/group_members.md#remove-a-group-member) `/groups/:id/members` or `/project/:id/members`.
+There is a rate limit for [removing project or group members using the API endpoints](../api/group_members.md#remove-a-member-from-a-group) `/groups/:id/members` or `/project/:id/members`.
 
 The rate limit is 60 deletions per minute.
 
@@ -179,7 +182,7 @@ The rate limit is 60 deletions per minute.
 {{< /history >}}
 
 Sets a rate limit for listing all project members in a group or project. Defaults
-to 200 requests per minute on the following endpoints:
+to 60 requests per minute on the following endpoints:
 
 ```plaintext
 GET /groups/:id/members/all

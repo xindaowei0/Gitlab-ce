@@ -27,19 +27,19 @@ For token-based authentication methods, the minimum required scope:
 - For read (pull) access, must be `read_registry`
 - For write (push) access, must be `write_registry` and `read_registry`
 
-> [!note]
-> Admin Mode does not apply during authentication with the container registry. If you are an administrator
-> with Admin Mode enabled, and you create a personal access token without the `admin_mode` scope,
-> that token works even though Admin Mode is enabled. For more information, see
-> [Admin Mode](../../../administration/settings/sign_in_restrictions.md#admin-mode).
+{{< alert type="note" >}}
+
+Admin Mode does not apply during authentication with the container registry. If you are an administrator
+with Admin Mode enabled, and you create a personal access token without the `admin_mode` scope,
+that token works even though Admin Mode is enabled. For more information, see
+[Admin Mode](../../../administration/settings/sign_in_restrictions.md#admin-mode).
+
+{{< /alert >}}
 
 ## Authenticate with username and password
 
-> [!note]
-> If you have enabled [two-factor authentication (2FA)](../../profile/account/two_factor_authentication.md)
-> (including email OTP) on your account, you must [authenticate with a token](#authenticate-with-a-token).
-
-To authenticate with your username and password, run the `docker login` command:
+You can authenticate with the container registry using
+your GitLab username and password:
 
 ```shell
 docker login registry.example.com -u <username> -p <password>
@@ -50,6 +50,11 @@ For security reasons, it's recommended to use the `--password-stdin` flag instea
 ```shell
 echo "<password>" | docker login registry.example.com -u <username> --password-stdin
 ```
+
+{{< alert type="warning" >}}
+Username and password authentication is not available if you have two-factor authentication (2FA) enabled.
+In this case, you must use a token-based authentication method.
+{{< /alert >}}
 
 ## Authenticate with a token
 

@@ -75,7 +75,7 @@ If you receive this error after creating a new project using
 
 Check if the repository owner is specified in the URL of your mirrored repository:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Repository**.
 1. Expand **Mirroring repositories**.
 1. If no repository owner is specified, delete and add the URL again in this format,
@@ -189,8 +189,11 @@ Use case: If you have multiple users using their own GitHub credentials to set u
 repository mirroring, mirroring breaks when people leave the company. Use this
 script to migrate disparate mirroring users and tokens into a single service account:
 
-> [!warning]
-> Commands that change data can cause damage if not run correctly or under the right conditions. Always run commands in a test environment first and have a backup instance ready to restore.
+{{< alert type="warning" >}}
+
+Commands that change data can cause damage if not run correctly or under the right conditions. Always run commands in a test environment first and have a backup instance ready to restore.
+
+{{< /alert >}}
 
 ```ruby
 svc_user = User.find_by(username: 'ourServiceUser')
@@ -261,7 +264,7 @@ When mirroring fails due to Silent Mode the following are the debug steps:
 - [Triggering the mirror using the API](pull.md#trigger-pipelines-for-mirror-updates) shows: `The project is not mirrored`.
 
 - If pull or push mirror was already set up but there are no further updates on the mirrored repository,
-  confirm the [project's pull and push mirror details and status](../../../../api/project_pull_mirroring.md#get-a-projects-pull-mirror-details)
+  confirm the [project's pull and push mirror details ans status](../../../../api/project_pull_mirroring.md#get-a-projects-pull-mirror-details)
   are not recent as shown below. This indicates mirroring was paused and disabling GitLab Silent Mode restarts it automatically.
 
 For example, if Silent Mode is what is impeding your imports, the output is similar to the following:
@@ -327,8 +330,11 @@ To resolve this issue, delete the conflicting tag or branch.
 If you cannot identify the conflicting tag or branch, delete all tags from your mirror repository.
 An alternative option is to [overwrite diverged branches](pull.md#overwrite-diverged-branches).
 
-> [!note]
-> Deleting tags could be destructive for any work done in the mirror repository.
+{{< alert type="note" >}}
+
+Deleting tags could be destructive for any work done in the mirror repository.
+
+{{< /alert >}}
 
 To delete and remove all tags from the mirror repository:
 

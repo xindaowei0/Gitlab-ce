@@ -47,10 +47,10 @@ Create links between wiki documentation and your planning items to build a conne
 Epics often need detailed specifications that are too long for an epic description.
 Keep the full documentation in a wiki:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Plan** > **Wiki**.
 1. Create a wiki page with your detailed requirements (for example, with slug `product-requirements`).
-1. On the top bar, select **Search or go to** and find your project's group.
+1. On the left sidebar, select **Search or go to** and find your project's group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Plan** > **Epics** and find your epic.
 1. In the epic description, link to the wiki page:
 
@@ -142,7 +142,7 @@ With custom text: [[Backend API Standards|backend/api:api-standards]]
 - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/14767) in GitLab 17.4 [with a flag](../../../administration/feature_flags/_index.md) named `glql_integration`. Disabled by default.
 - Enabled on GitLab.com in GitLab 17.4 for a subset of groups and projects.
 - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/476990) from experiment to beta in GitLab 17.10.
-- [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/work_items/476990) in GitLab 17.10.
+- Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated in GitLab 17.10.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/554870) in GitLab 18.3. Feature flag `glql_integration` removed.
 
 {{< /history >}}
@@ -151,9 +151,13 @@ Transform your wiki pages into live dashboards using [GitLab Query Language](../
 Embedded views automatically update when data changes, providing real-time visibility into your planning data
 without leaving the wiki.
 
-> [!note]
-> Embedded views have performance considerations. Large queries may time out or be rate-limited.
-> If you encounter timeouts, reduce the scope of your query by adding more filters or reducing the `limit` parameter.
+<!-- Other types: flag, warning, disclaimer -->
+{{< alert type="note" >}}
+
+Embedded views have performance considerations. Large queries may time out or be rate-limited.
+If you encounter timeouts, reduce the scope of your query by adding more filters or reducing the `limit` parameter.
+
+{{< /alert >}}
 
 ### Basic embedded view syntax
 
@@ -178,9 +182,12 @@ as issues are created, modified, or closed.
 
 Create comprehensive planning dashboards directly in your wiki pages.
 
-> [!note]
-> In the examples throughout this section, replace `project = "group/project"` with your actual project path,
-> such as `project = "gitlab-org/gitlab"` or `project = "my-team/my-project"`.
+{{< alert type="note" >}}
+
+In the examples throughout this section, replace `project = "group/project"` with your actual project path,
+such as `project = "gitlab-org/gitlab"` or `project = "my-team/my-project"`.
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -265,9 +272,9 @@ Create a connected documentation flow throughout your sprint:
 
 #### During sprint
 
-- Daily stand-ups: Create daily wiki pages with links to blocked issues.
-- Technical decisions: Document design decisions with links to implementation issues.
-- Impediments: Track blockers in wiki with issue references.
+- Daily standups: Create daily wiki pages with links to blocked issues
+- Technical decisions: Document design decisions with links to implementation issues
+- Impediments: Track blockers in wiki with issue references
 
 #### Post-sprint
 

@@ -31,16 +31,6 @@ class ApplicationController < BaseActionController
   include Gitlab::HttpRouter::RuleMetrics
   include CookiesHelper
 
-  content_security_policy do |p|
-    next if p.directives.blank?
-    next unless Gitlab::CurrentSettings.try(:iframe_rendering_enabled?)
-
-    add_frame_srcs = Gitlab::CurrentSettings.iframe_rendering_allowlist.map { |domain| "https://#{domain}" }
-
-    append_to_content_security_policy(p, 'frame-src', add_frame_srcs)
-    append_to_content_security_policy(p, 'child-src', add_frame_srcs)
-  end
-
   around_action :set_current_ip_address
 
   before_action :authenticate_user!, except: [:route_not_found]
@@ -94,7 +84,7 @@ class ApplicationController < BaseActionController
     render_404
   end
 
-  rescue_from Gitlab::Access::AccessDeniedError do |_exception|
+  rescue_from Gitlab::Access::AccessDeniedError do |exception|
     render_403
   end
 
@@ -114,7 +104,7 @@ class ApplicationController < BaseActionController
     render plain: e.message, status: :forbidden
   end
 
-  rescue_from Gitlab::Auth::TooManyIps do |_e|
+  rescue_from Gitlab::Auth::TooManyIps do |e|
     head :forbidden, retry_after: Gitlab::Auth::UniqueIpsLimiter.config.unique_ips_limit_time_window
   end
 

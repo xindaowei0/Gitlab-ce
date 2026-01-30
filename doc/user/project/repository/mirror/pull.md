@@ -41,10 +41,13 @@ local repository, GitLab stops updating the branch. This prevents data loss.
 Deleted branches and tags in the upstream repository are not reflected in the
 downstream repository.
 
-> [!note]
-> Items deleted from the downstream pull mirror repository, but still in the upstream repository,
-> are restored upon the next pull. For example: a branch deleted only in the mirrored repository
-> reappears after the next pull.
+{{< alert type="note" >}}
+
+Items deleted from the downstream pull mirror repository, but still in the upstream repository,
+are restored upon the next pull. For example: a branch deleted only in the mirrored repository
+reappears after the next pull.
+
+{{< /alert >}}
 
 ## How pull mirroring works
 
@@ -75,14 +78,17 @@ Prerequisites:
   token serves as your GitHub password.
 - [GitLab Silent Mode](../../../../administration/silent_mode/_index.md) is not enabled.
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Repository**.
 1. Expand **Mirroring repositories**.
 1. Enter the **Git repository URL**.
 
-   > [!note]
-   > To mirror the `gitlab` repository, use `gitlab.com:gitlab-org/gitlab.git`
-   > or `https://gitlab.com/gitlab-org/gitlab.git`.
+   {{< alert type="note" >}}
+
+   To mirror the `gitlab` repository, use `gitlab.com:gitlab-org/gitlab.git`
+   or `https://gitlab.com/gitlab-org/gitlab.git`.
+
+   {{< /alert >}}
 
 1. In **Mirror direction**, select **Pull**.
 1. In **Authentication method**, select your authentication method. For more information, see
@@ -105,8 +111,11 @@ To always update your local branches with remote versions, even if they have
 diverged from the remote, select **Overwrite diverged branches** when you
 create a mirror.
 
-> [!warning]
-> For mirrored branches, enabling this option results in the loss of local changes.
+{{< alert type="warning" >}}
+
+For mirrored branches, enabling this option results in the loss of local changes.
+
+{{< /alert >}}
 
 ### Trigger pipelines for mirror updates
 
@@ -124,17 +133,11 @@ the remote repository updates branches or tags. Before you enable this feature:
   - Make an update to the remote repository that attempts to fetch stored CI/CD variable values when the pipeline runs.
   - Could push commits to your mirrored project if the [**Allow Git push requests to the repository**](../../../../ci/jobs/ci_job_token.md#allow-git-push-requests-to-your-project-repository) setting is enabled.
 
-> [!warning]
-> Only enable this feature for your own projects or those with trusted maintainers.
+{{< alert type="warning" >}}
 
-## Pull mirroring with SSO enforcement
+Only enable this feature for your own projects or those with trusted maintainers.
 
-When [SSO enforcement](../../../group/saml_sso/_index.md#sso-enforcement) is enabled for your group,
-the user who created the mirror must maintain an active SSO session or the mirror fails.
-
-To configure mirroring without SSO session dependency, you can [use the API](../../../../api/project_pull_mirroring.md)
-with a [project access token](../../settings/project_access_tokens.md), [group access token](../../../group/settings/group_access_tokens.md),
-or [personal access token](../../../profile/personal_access_tokens.md) for service accounts.
+{{< /alert >}}
 
 ## Trigger an update by using the API
 

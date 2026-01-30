@@ -288,10 +288,13 @@ After the initial replication process is complete, follow the steps to
 
 Fast lookup is [required for Geo](../../operations/fast_ssh_key_lookup.md#fast-lookup-is-required-for-geo).
 
-> [!note]
-> Authentication is handled by the primary site. Don't set up custom authentication for the secondary site.
-> Any change that requires access to the **Admin** area should be made in the primary site, because the
-> secondary site is a read-only copy.
+{{< alert type="note" >}}
+
+Authentication is handled by the primary site. Don't set up custom authentication for the secondary site.
+Any change that requires access to the **Admin** area should be made in the primary site, because the
+secondary site is a read-only copy.
+
+{{< /alert >}}
 
 #### Add the secondary site
 
@@ -320,7 +323,7 @@ Fast lookup is [required for Geo](../../operations/fast_ssh_key_lookup.md#fast-l
    ```
 
 1. Go to the primary node GitLab instance:
-   1. In the upper-right corner, select **Admin**.
+   1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
    1. Select **Geo** > **Sites**.
    1. Select **Add site**.
 
@@ -375,7 +378,7 @@ If you convert an existing site to Geo, you should check that the clone method i
 
 On the primary site:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **Visibility and access controls**.
 1. If you use Git over SSH:
@@ -390,7 +393,7 @@ the primary site.
 
 After you sign in:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Geo** > **Sites**.
 1. Verify that the site is correctly identified as a secondary Geo site, and that
    Geo is enabled.
@@ -403,8 +406,11 @@ site **Geo Sites** dashboard in your browser.
 
 ## Configure the tracking database
 
-> [!note]
-> This step is optional in case you also want to have your tracking database set up externally on another server.
+{{< alert type="note" >}}
+
+This step is optional in case you also want to have your tracking database set up externally on another server.
+
+{{< /alert >}}
 
 **Secondary** sites use a separate PostgreSQL installation as a tracking
 database to keep track of replication status and automatically recover from
@@ -425,12 +431,15 @@ to grant additional roles to your tracking database user (by default, this is
 Additional roles are needed for the installation of extensions during installation and upgrades. As an alternative,
 [ensure the extensions are installed manually, and read about the problems that may arise during future GitLab upgrades](../../../install/postgresql_extensions.md).
 
-> [!note]
-> If you want to use Amazon RDS as a tracking database, make sure it has access to
-> the secondary database. Unfortunately, just assigning the same security group is not enough as
-> outbound rules do not apply to RDS PostgreSQL databases. Therefore, you need to explicitly add an inbound
-> rule to the read-replica's security group allowing any TCP traffic from
-> the tracking database on port 5432.
+{{< alert type="note" >}}
+
+If you want to use Amazon RDS as a tracking database, make sure it has access to
+the secondary database. Unfortunately, just assigning the same security group is not enough as
+outbound rules do not apply to RDS PostgreSQL databases. Therefore, you need to explicitly add an inbound
+rule to the read-replica's security group allowing any TCP traffic from
+the tracking database on port 5432.
+
+{{< /alert >}}
 
 ### Create the tracking database
 

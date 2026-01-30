@@ -1,6 +1,6 @@
 import { s__ } from '~/locale';
 import { helpPagePath } from '~/helpers/help_page_helper';
-import { DOCS_URL_IN_EE_DIR } from '~/constants';
+import { DOCS_URL_IN_EE_DIR } from 'jh_else_ce/lib/utils/url_utility';
 import { stateToComponentMap as classStateMap, stateKey } from './stores/state_maps';
 
 export const FOUR_MINUTES_IN_MS = 1000 * 60 * 4;
@@ -270,18 +270,4 @@ export const PIPELINE_EVENT_TYPE_MAP = {
       "Pipeline|Merge request pipeline runs on the contents of the merge request's source branch, not the target branch.",
     ),
   },
-};
-
-/**
- * Mapping from GraphQL security scan field names to report type enums
- */
-export const SECURITY_SCAN_TO_REPORT_TYPE = {
-  sast: 'SAST',
-  dast: 'DAST',
-  secretDetection: 'SECRET_DETECTION',
-  apiFuzzing: 'API_FUZZING',
-  coverageFuzzing: 'COVERAGE_FUZZING',
-  dependencyScanning: 'DEPENDENCY_SCANNING',
-  containerScanning: 'CONTAINER_SCANNING',
-  clusterImageScanning: 'CLUSTER_IMAGE_SCANNING',
 };

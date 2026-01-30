@@ -24,8 +24,11 @@ This integration works with most LDAP-compliant directory servers, including:
 - OpenLDAP.
 - 389 Server.
 
-> [!note]
-> GitLab does not support [Microsoft Active Directory Trusts](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/cc771568(v=ws.10)).
+{{< alert type="note" >}}
+
+GitLab does not support [Microsoft Active Directory Trusts](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/cc771568(v=ws.10)).
+
+{{< /alert >}}
 
 Users added through LDAP:
 
@@ -44,12 +47,6 @@ If an existing GitLab user wants to enable LDAP sign-in for themselves, they sho
 
 1. Check that their GitLab email address matches their LDAP email address.
 1. Sign in to GitLab by using their LDAP credentials.
-
-> [!note]
-> After a user links an LDAP identity to their GitLab account, they can no longer use the standard
-> username and password authentication flow. Instead, users must authenticate with their LDAP
-> credentials. Attempts to sign in with their username and password authentication, return
-> an [invalid login or password error](ldap-troubleshooting.md#users-see-an-error-invalid-login-or-password).
 
 ## Security
 
@@ -302,6 +299,8 @@ After configuring LDAP, to test the configuration, use the
 
 The following basic settings are available:
 
+<!-- markdownlint-disable MD056 -->
+
 | Setting                         | Required                             | Type                          | Description |
 |---------------------------------|--------------------------------------|-------------------------------|-------------|
 | `label`                         | {{< icon name="check-circle" >}} Yes | String                        | A human-friendly name for your LDAP server. It is displayed on your sign-in page. Example: `'Paris'` or `'Acme, Ltd.'` |
@@ -322,10 +321,15 @@ The following basic settings are available:
 | `lowercase_usernames`           | {{< icon name="dotted-circle" >}} No | Boolean                       | If enabled, GitLab converts the name to lowercase. |
 | `retry_empty_result_with_codes` | {{< icon name="dotted-circle" >}} No | Array                         | An array of LDAP query response code that attempt to retry the operation if the result/content is empty. For Google Secure LDAP, set this value to `[80]`. |
 
-> [!note]
-> GitLab is unaffected by the stricter binding requirements for Microsoft Active Directory
-> Services introduced with [Microsoft advisory ADV190023](https://msrc.microsoft.com/update-guide/en-us/advisory/ADV190023).
-> For more information, see [issue 201894](https://gitlab.com/gitlab-org/gitlab/-/issues/201894#note_2807513217).
+<!-- markdownlint-enable MD056 -->
+
+{{< alert type="note" >}}
+
+GitLab is unaffected by the stricter binding requirements for Microsoft Active Directory
+Services introduced with [Microsoft advisory ADV190023](https://msrc.microsoft.com/update-guide/en-us/advisory/ADV190023).
+For more information, see [issue 201894](https://gitlab.com/gitlab-org/gitlab/-/issues/201894#note_2807513217).
+
+{{< /alert >}}
 
 ### SSL configuration settings
 
@@ -525,8 +529,11 @@ required when `external_groups` is configured:
 | `external_groups` | An array of CNs of groups containing users that should be considered external. Not `cn=interns` or the full DN. | `['interns', 'contractors']` |
 | `sync_ssh_keys`   | The LDAP attribute containing a user's public SSH key. | `'sshPublicKey'` or false if not set |
 
-> [!note]
-> If Sidekiq is configured on a different server to the Rails server, you must add the LDAP configuration to every Sidekiq server as well for LDAP synchronisation to work.
+{{< alert type="note" >}}
+
+If Sidekiq is configured on a different server to the Rails server, you must add the LDAP configuration to every Sidekiq server as well for LDAP synchronisation to work.
+
+{{< /alert >}}
 
 ### Use multiple LDAP servers
 

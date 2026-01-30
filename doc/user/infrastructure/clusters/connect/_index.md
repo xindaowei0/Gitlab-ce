@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Connect a cluster to GitLab
 ---
@@ -24,9 +24,12 @@ in GitLab 14.5. To connect your clusters, use the [GitLab agent for Kubernetes](
 
 {{< /history >}}
 
-> [!warning]
-> The [concept of cluster levels was deprecated](../_index.md#cluster-levels)
-> in GitLab 14.5.
+{{< alert type="warning" >}}
+
+The [concept of cluster levels was deprecated](../_index.md#cluster-levels)
+in GitLab 14.5.
+
+{{< /alert >}}
 
 Choose your cluster's level according to its purpose:
 
@@ -44,21 +47,17 @@ your cluster's level.
 
 **Project-level clusters**:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Operate** > **Kubernetes clusters**.
 
 **Group-level clusters**:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Operate** > **Kubernetes clusters**.
 
 **Instance-level clusters**:
 
-Prerequisites:
-
-- Administrator access.
-
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Kubernetes**.
 
 ## Security implications for clusters connected with certificates
@@ -69,9 +68,12 @@ Prerequisites:
 
 {{< /history >}}
 
-> [!warning]
-> The whole cluster security is based on a model where [developers](../../../permissions.md)
-> are trusted, so **only trusted users should be allowed to control your clusters**.
+{{< alert type="warning" >}}
+
+The whole cluster security is based on a model where [developers](../../../permissions.md)
+are trusted, so **only trusted users should be allowed to control your clusters**.
+
+{{< /alert >}}
 
 The use of cluster certificates to connect your cluster grants
 access to a wide set of functionalities needed to successfully

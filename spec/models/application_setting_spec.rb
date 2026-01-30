@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe ApplicationSetting, feature_category: :settings, type: :model do
+RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
   using RSpec::Parameterized::TableSyntax
 
   subject(:setting) { described_class.create_from_defaults }
@@ -30,7 +30,6 @@ RSpec.describe ApplicationSetting, feature_category: :settings, type: :model do
         allow_contribution_mapping_to_admins: false,
         allow_local_requests_from_system_hooks: true,
         allow_local_requests_from_web_hooks_and_services: false,
-        allow_s3_compatible_storage_for_offline_transfer: false,
         allow_possible_spam: false,
         allow_project_creation_for_guest_and_below: true,
         allow_runner_registration_token: true,
@@ -38,11 +37,9 @@ RSpec.describe ApplicationSetting, feature_category: :settings, type: :model do
         default_search_scope: described_class::SEARCH_SCOPE_SYSTEM_DEFAULT,
         asset_proxy_enabled: false,
         asciidoc_max_includes: 32,
-        authn_data_retention_cleanup_enabled: false,
         authorized_keys_enabled: true,
         autocomplete_users_limit: 300,
         autocomplete_users_unauthenticated_limit: 100,
-        background_operations_max_jobs: 10,
         bulk_import_concurrent_pipeline_batch_limit: 25,
         bulk_import_enabled: false,
         bulk_import_max_download_file_size: 5120,
@@ -161,7 +158,7 @@ RSpec.describe ApplicationSetting, feature_category: :settings, type: :model do
         invisible_captcha_enabled: false,
         issues_create_limit: 300,
         jira_connect_public_key_storage_enabled: false,
-        kroki_formats: { 'blockdiag' => false, 'bpmn' => false, 'excalidraw' => false, 'mermaid' => false },
+        kroki_formats: { 'blockdiag' => false, 'bpmn' => false, 'excalidraw' => false },
         local_markdown_version: 0,
         lock_maven_package_requests_forwarding: false,
         lock_npm_package_requests_forwarding: false,
@@ -203,7 +200,7 @@ RSpec.describe ApplicationSetting, feature_category: :settings, type: :model do
         personal_access_token_prefix: 'glpat-',
         plantuml_enabled: false,
         project_api_limit: 400,
-        project_members_api_limit: 200,
+        project_members_api_limit: 60,
         project_download_export_limit: 1,
         project_export_enabled: true,
         project_export_limit: 6,
@@ -1916,26 +1913,6 @@ RSpec.describe ApplicationSetting, feature_category: :settings, type: :model do
           { inactive_resource_access_tokens_delete_after_days: Gitlab::Database::MAX_INT_VALUE + 1 }
         ).for(:resource_access_tokens_settings)
       end
-
-      it 'allows authn_data_retention_cleanup_enabled with true' do
-        is_expected.to allow_value({ authn_data_retention_cleanup_enabled: true })
-          .for(:resource_access_tokens_settings)
-      end
-
-      it 'allows authn_data_retention_cleanup_enabled with false' do
-        is_expected.to allow_value({ authn_data_retention_cleanup_enabled: false })
-          .for(:resource_access_tokens_settings)
-      end
-
-      it 'does not allow authn_data_retention_cleanup_enabled with string' do
-        is_expected.not_to allow_value({ authn_data_retention_cleanup_enabled: "true" })
-          .for(:resource_access_tokens_settings)
-      end
-
-      it 'does not allow authn_data_retention_cleanup_enabled with integer' do
-        is_expected.not_to allow_value({ authn_data_retention_cleanup_enabled: 1 })
-          .for(:resource_access_tokens_settings)
-      end
     end
 
     describe 'for allow_immediate_namespaces_deletion' do
@@ -2388,7 +2365,6 @@ RSpec.describe ApplicationSetting, feature_category: :settings, type: :model do
 
     it 'returns false when the diagram type is optional and not enabled' do
       expect(setting.kroki_format_supported?('bpmn')).to be(false)
-      expect(setting.kroki_format_supported?('mermaid')).to be(false)
     end
 
     it 'returns true when the diagram type is enabled by default' do
@@ -2404,11 +2380,10 @@ RSpec.describe ApplicationSetting, feature_category: :settings, type: :model do
 
   describe 'kroki_formats' do
     it 'returns the value for kroki_formats' do
-      setting.kroki_formats = { blockdiag: true, bpmn: false, excalidraw: true, mermaid: true }
+      setting.kroki_formats = { blockdiag: true, bpmn: false, excalidraw: true }
       expect(setting.kroki_formats_blockdiag).to be(true)
       expect(setting.kroki_formats_bpmn).to be(false)
       expect(setting.kroki_formats_excalidraw).to be(true)
-      expect(setting.kroki_formats_mermaid).to be(true)
     end
   end
 
@@ -2727,27 +2702,6 @@ RSpec.describe ApplicationSetting, feature_category: :settings, type: :model do
 
   describe '#ci_delete_pipelines_in_seconds_limit_human_readable_long' do
     it { expect(setting.ci_delete_pipelines_in_seconds_limit_human_readable_long).to eq('1 year') }
-  end
-
-  describe '#database_settings' do
-    let(:valid_settings) do
-      {
-        background_operations_max_jobs: 10
-      }
-    end
-
-    # valid json
-    it { is_expected.to allow_value({}).for(:database_settings) }
-    it { is_expected.to allow_value(valid_settings).for(:database_settings) }
-
-    # invalid json
-    it { is_expected.not_to allow_value({ background_operations_max_jobs: 0 }).for(:database_settings) }
-    it { is_expected.not_to allow_value({ background_operations_max_jobs: -1 }).for(:database_settings) }
-    it { is_expected.not_to allow_value({ invalid_key: 10 }).for(:database_settings) }
-
-    it 'sets the correct default value' do
-      expect(setting.background_operations_max_jobs).to eq(10)
-    end
   end
 
   describe '#custom_default_search_scope_set?' do

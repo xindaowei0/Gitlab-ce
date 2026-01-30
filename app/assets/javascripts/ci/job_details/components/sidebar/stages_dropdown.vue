@@ -9,7 +9,6 @@ import { clickCopyToClipboardButton } from '~/behaviors/copy_to_clipboard';
 import { keysFor, MR_COPY_SOURCE_BRANCH_NAME } from '~/behaviors/shortcuts/keybindings';
 
 export default {
-  name: 'StagesDropdown',
   components: {
     ClipboardButton,
     GlDisclosureDropdown,
@@ -31,7 +30,6 @@ export default {
       required: true,
     },
   },
-  emits: ['request-sidebar-stage-dropdown'],
   computed: {
     dropdownItems() {
       return this.stages.map((stage) => ({
@@ -75,7 +73,7 @@ export default {
   },
   methods: {
     onStageClick(stage) {
-      this.$emit('request-sidebar-stage-dropdown', stage);
+      this.$emit('requestSidebarStageDropdown', stage);
     },
     handleKeyboardCopy() {
       let button;

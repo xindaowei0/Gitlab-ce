@@ -204,15 +204,18 @@ You can use the runners API to [rotate or revoke a runner authentication token](
 
 ## Runner registration tokens (legacy)
 
-> [!warning]
-> The option to pass runner registration tokens and support for certain configuration arguments is considered legacy
-> and is not recommended.
-> Use the [runner creation workflow](https://docs.gitlab.com/runner/register/#register-with-a-runner-authentication-token)
-> to generate an authentication token to register runners. This process provides full
-> traceability of runner ownership and enhances your runner fleet's security.
-> GitLab has implemented a new [GitLab Runner token architecture](../../ci/runners/new_creation_workflow.md), which introduces
-> a new method for registering runners and eliminates the
-> runner registration token.
+{{< alert type="warning" >}}
+
+The option to pass runner registration tokens and support for certain configuration arguments is considered legacy
+and is not recommended.
+Use the [runner creation workflow](https://docs.gitlab.com/runner/register/#register-with-a-runner-authentication-token)
+to generate an authentication token to register runners. This process provides full
+traceability of runner ownership and enhances your runner fleet's security.
+GitLab has implemented a new [GitLab Runner token architecture](../../ci/runners/new_creation_workflow.md), which introduces
+a new method for registering runners and eliminates the
+runner registration token.
+
+{{< /alert >}}
 
 Runner registration tokens are used to
 [register](https://docs.gitlab.com/runner/register/) a
@@ -303,7 +306,7 @@ Prerequisites:
 
 - You must be an administrator.
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **Visibility and access controls**.
 1. Under **Feed token**, select the **Disable feed token** checkbox, then select **Save changes**.
@@ -343,18 +346,18 @@ The token is deleted immediately.
 
 This table shows default scopes per token. For some tokens, you can limit scopes further when you create the token.
 
-| Token name                  | API access              | Registry access         | Repository access |
-|-----------------------------|-------------------------|-------------------------|-------------------|
-| Personal access token       | {{< yes >}}             | {{< yes >}}             | {{< yes >}}       |
-| OAuth 2.0 token             | {{< yes >}}             | {{< no >}}              | {{< yes >}}       |
-| Impersonation token         | {{< yes >}}             | {{< yes >}}             | {{< yes >}}       |
-| Project access token        | {{< yes >}}<sup>1</sup> | {{< yes >}}<sup>1</sup> | {{< yes >}}<sup>1</sup> |
-| Group access token          | {{< yes >}}<sup>2</sup> | {{< yes >}}<sup>2</sup> | {{< yes >}}<sup>2</sup> |
-| Deploy token                | {{< no >}}              | {{< yes >}}             | {{< yes >}}       |
-| Deploy key                  | {{< no >}}              | {{< no >}}              | {{< yes >}}       |
-| Runner registration token   | {{< no >}}              | {{< no >}}              | Limited<sup>3</sup> |
-| Runner authentication token | {{< no >}}              | {{< no >}}              | Limited<sup>3</sup> |
-| Job token                   | Limited<sup>4</sup>     | {{< no >}}              | {{< yes >}}       |
+| Token name                  | API access                         | Registry access                    | Repository access |
+|-----------------------------|------------------------------------|------------------------------------|-------------------|
+| Personal access token       | {{< icon name="check-circle" >}} Yes             | {{< icon name="check-circle" >}} Yes             | {{< icon name="check-circle" >}} Yes |
+| OAuth 2.0 token             | {{< icon name="check-circle" >}} Yes             | {{< icon name="dotted-circle" >}} No             | {{< icon name="check-circle" >}} Yes |
+| Impersonation token         | {{< icon name="check-circle" >}} Yes             | {{< icon name="check-circle" >}} Yes             | {{< icon name="check-circle" >}} Yes |
+| Project access token        | {{< icon name="check-circle" >}} Yes<sup>1</sup> | {{< icon name="check-circle" >}} Yes<sup>1</sup> | {{< icon name="check-circle" >}} Yes<sup>1</sup> |
+| Group access token          | {{< icon name="check-circle" >}} Yes<sup>2</sup> | {{< icon name="check-circle" >}} Yes<sup>2</sup> | {{< icon name="check-circle" >}} Yes<sup>2</sup> |
+| Deploy token                | {{< icon name="dotted-circle" >}} No             | {{< icon name="check-circle" >}} Yes             | {{< icon name="check-circle" >}} Yes |
+| Deploy key                  | {{< icon name="dotted-circle" >}} No             | {{< icon name="dotted-circle" >}} No             | {{< icon name="check-circle" >}} Yes |
+| Runner registration token   | {{< icon name="dotted-circle" >}} No             | {{< icon name="dotted-circle" >}} No             | {{< icon name="check-circle-dashed" >}} Limited<sup>3</sup> |
+| Runner authentication token | {{< icon name="dotted-circle" >}} No             | {{< icon name="dotted-circle" >}} No             | {{< icon name="check-circle-dashed" >}} Limited<sup>3</sup> |
+| Job token                   | {{< icon name="check-circle-dashed" >}} Limited<sup>4</sup> | {{< icon name="dotted-circle" >}} No  | {{< icon name="check-circle" >}} Yes |
 
 **Footnotes**:
 

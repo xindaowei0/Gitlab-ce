@@ -49,151 +49,7 @@ RSpec.describe RapidDiffs::StreamingResource, type: :controller, feature_categor
     end
   end
 
-  describe '#environment' do
-    let(:controller_instance) { controller.new }
-
-    context 'when environment is set' do
-      let(:environment) { build(:environment) }
-
-      before do
-        controller_instance.instance_variable_set(:@environment, environment)
-      end
-
-      it 'returns the environment' do
-        expect(controller_instance.send(:environment)).to eq(environment)
-      end
-    end
-
-    context 'when environment is not set' do
-      it 'returns nil' do
-        expect(controller_instance.send(:environment)).to be_nil
-      end
-    end
-  end
-
-  describe '#diff_file_component' do
-    let(:controller_instance) { controller.new }
-    let(:diff_file) { build(:diff_file) }
-
-    before do
-      allow(controller_instance).to receive_message_chain(:helpers, :diff_view).and_return(:inline)
-    end
-
-    context 'when environment is nil' do
-      it 'creates a DiffFileComponent with nil environment' do
-        expect(::RapidDiffs::DiffFileComponent).to receive(:new)
-                                                     .with(
-                                                       diff_file: diff_file,
-                                                       parallel_view: false,
-                                                       environment: nil
-                                                     )
-
-        controller_instance.send(:diff_file_component, diff_file)
-      end
-    end
-
-    context 'when environment is set' do
-      let(:environment) { build(:environment) }
-
-      before do
-        controller_instance.instance_variable_set(:@environment, environment)
-      end
-
-      it 'creates a DiffFileComponent with the environment' do
-        expect(::RapidDiffs::DiffFileComponent).to receive(:new)
-                                                     .with(
-                                                       diff_file: diff_file,
-                                                       parallel_view: false,
-                                                       environment: environment
-                                                     )
-
-        controller_instance.send(:diff_file_component, diff_file)
-      end
-    end
-
-    context 'when view is parallel' do
-      let(:environment) { build(:environment) }
-
-      before do
-        allow(controller_instance).to receive_message_chain(:helpers, :diff_view).and_return(:parallel)
-        controller_instance.instance_variable_set(:@environment, environment)
-      end
-
-      it 'creates a DiffFileComponent with parallel_view: true' do
-        expect(::RapidDiffs::DiffFileComponent).to receive(:new)
-                                                     .with(
-                                                       diff_file: diff_file,
-                                                       parallel_view: true,
-                                                       environment: environment
-                                                     )
-
-        controller_instance.send(:diff_file_component, diff_file)
-      end
-    end
-  end
-
-  describe '#diff_files_collection' do
-    let(:controller_instance) { controller.new }
-    let(:diff_files) { [build(:diff_file), build(:diff_file)] }
-
-    before do
-      allow(controller_instance).to receive_message_chain(:helpers, :diff_view).and_return(:inline)
-    end
-
-    context 'when environment is nil' do
-      it 'creates a DiffFileComponent collection with nil environment' do
-        expect(::RapidDiffs::DiffFileComponent).to receive(:with_collection)
-                                                     .with(
-                                                       diff_files,
-                                                       parallel_view: false,
-                                                       environment: nil
-                                                     )
-
-        controller_instance.send(:diff_files_collection, diff_files)
-      end
-    end
-
-    context 'when environment is set' do
-      let(:environment) { build(:environment) }
-
-      before do
-        controller_instance.instance_variable_set(:@environment, environment)
-      end
-
-      it 'creates a DiffFileComponent collection with the environment' do
-        expect(::RapidDiffs::DiffFileComponent).to receive(:with_collection)
-                                                     .with(
-                                                       diff_files,
-                                                       parallel_view: false,
-                                                       environment: environment
-                                                     )
-
-        controller_instance.send(:diff_files_collection, diff_files)
-      end
-    end
-
-    context 'when view is parallel' do
-      let(:environment) { build(:environment) }
-
-      before do
-        allow(controller_instance).to receive_message_chain(:helpers, :diff_view).and_return(:parallel)
-        controller_instance.instance_variable_set(:@environment, environment)
-      end
-
-      it 'creates a DiffFileComponent collection with parallel_view: true' do
-        expect(::RapidDiffs::DiffFileComponent).to receive(:with_collection)
-                                                     .with(
-                                                       diff_files,
-                                                       parallel_view: true,
-                                                       environment: environment
-                                                     )
-
-        controller_instance.send(:diff_files_collection, diff_files)
-      end
-    end
-  end
-
-  describe '#diffs_stream' do
+  describe '#diffs' do
     let(:controller_instance) { controller.new }
     let(:mock_resource) { instance_double(::Commit) }
     let(:mock_diffs) { instance_double(Gitlab::Diff::FileCollection::Commit, diff_files: diff_files) }
@@ -224,7 +80,7 @@ RSpec.describe RapidDiffs::StreamingResource, type: :controller, feature_categor
     end
 
     it 'renders diffs' do
-      controller_instance.send(:diffs_stream)
+      controller_instance.send(:diffs)
       expect(response.stream).to have_received(:write).with(diff_html)
       # ensure we're not doing double work when checking for empty state
       expect(mock_resource).to have_received(:diffs_for_streaming).once
@@ -240,7 +96,7 @@ RSpec.describe RapidDiffs::StreamingResource, type: :controller, feature_categor
       end
 
       it 'renders diffs' do
-        controller_instance.send(:diffs_stream)
+        controller_instance.send(:diffs)
         expect(response.stream).to have_received(:write).with(diff_html).exactly(diff_files.count).times
         # ensure we're not doing double work when checking for empty state
         expect(mock_resource).to have_received(:diffs_for_streaming).once
@@ -257,7 +113,7 @@ RSpec.describe RapidDiffs::StreamingResource, type: :controller, feature_categor
       end
 
       it 'renders empty state' do
-        controller_instance.send(:diffs_stream)
+        controller_instance.send(:diffs)
         expect(response.stream).to have_received(:write).with(empty_state_html)
       end
     end
@@ -268,35 +124,8 @@ RSpec.describe RapidDiffs::StreamingResource, type: :controller, feature_categor
       end
 
       it 'renders diffs' do
-        controller_instance.send(:diffs_stream)
+        controller_instance.send(:diffs)
         expect(response.stream).to have_received(:write).with(diff_html)
-      end
-    end
-
-    context 'when skip parameters are provided' do
-      let(:skipped_file) do
-        build(:diff_file).tap do |file|
-          allow(file).to receive_messages(old_path: 'skip.txt', new_path: 'skip.txt')
-        end
-      end
-
-      let(:other_file) do
-        build(:diff_file).tap do |file|
-          allow(file).to receive_messages(old_path: 'other.txt', new_path: 'other.txt')
-        end
-      end
-
-      let(:diff_files) { [skipped_file, other_file] }
-
-      before do
-        allow(controller_instance).to receive(:params).and_return(
-          ActionController::Parameters.new(skip_old_path: 'skip.txt', skip_new_path: 'skip.txt', offset: '1')
-        )
-      end
-
-      it 'skips the file matching skip parameters' do
-        controller_instance.send(:diffs_stream)
-        expect(response.stream).to have_received(:write).with(diff_html).once
       end
     end
 
@@ -309,28 +138,8 @@ RSpec.describe RapidDiffs::StreamingResource, type: :controller, feature_categor
       end
 
       it 'does not raise an IOError when closing the stream' do
-        expect { controller_instance.send(:diffs_stream) }.not_to raise_error
+        expect { controller_instance.send(:diffs) }.not_to raise_error
         expect(stream).not_to have_received(:close)
-      end
-    end
-
-    context 'when stream is lost' do
-      where(:error) do
-        [
-          [[ActionController::Live::ClientDisconnected]],
-          [[IOError, 'closed stream']]
-        ]
-      end
-
-      with_them do
-        before do
-          allow(stream).to receive(:write).and_raise(*error)
-        end
-
-        it 'silently handles the disconnection' do
-          expect { controller_instance.send(:diffs_stream) }.not_to raise_error
-          expect(Gitlab::AppLogger).not_to receive(:error)
-        end
       end
     end
   end

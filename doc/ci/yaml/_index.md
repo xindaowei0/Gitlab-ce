@@ -348,7 +348,7 @@ include:
   - Using a specific SHA hash, which should be the most stable option. Use the
     full 40-character SHA hash to ensure the desired commit is referenced, because
     using a short SHA hash for the `ref` might be ambiguous.
-  - Applying both [protected branch](../../user/project/repository/branches/protected.md) and [protected tag](../../user/project/protected_tags.md#prevent-tag-creation-with-branch-names) rules to
+  - Applying both [protected branch](../../user/project/repository/branches/protected.md) and [protected tag](../../user/project/protected_tags.md#prevent-tag-creation-with-the-same-name-as-branches) rules to
     the `ref` in the other project. Protected tags and branches are more likely to pass through change management before changing.
 
 ---
@@ -382,7 +382,7 @@ include:
   when the other project's files change. From a security perspective, this is similar to
   pulling a third-party dependency. To verify the integrity of the included file, consider using the [`integrity`](#includeintegrity) keyword.
   If you link to another GitLab project you own, consider the use of both
-  [protected branches](../../user/project/repository/branches/protected.md) and [protected tags](../../user/project/protected_tags.md#prevent-tag-creation-with-branch-names)
+  [protected branches](../../user/project/repository/branches/protected.md) and [protected tags](../../user/project/protected_tags.md#prevent-tag-creation-with-the-same-name-as-branches)
   to enforce change management rules.
 
 ---
@@ -517,7 +517,7 @@ In this example, if the `INCLUDE_BUILDS` variable is:
 
 {{< /history >}}
 
-Use `integrity` with `include:remote` to specify a SHA256 hash of the included remote file.
+Use `integrity` with `include:remote` to specifiy a SHA256 hash of the included remote file.
 If `integrity` does not match the actual content, the remote file is not processed
 and the pipeline fails.
 
@@ -807,7 +807,7 @@ and the pipeline is for either:
 **Related topics**:
 
 - [Common `if` clauses for `workflow:rules`](workflow.md#common-if-clauses-for-workflowrules).
-- [Use `rules` to run merge request pipelines](../pipelines/merge_request_pipelines.md#configure-merge-request-pipelines).
+- [Use `rules` to run merge request pipelines](../pipelines/merge_request_pipelines.md#add-jobs-to-merge-request-pipelines).
 
 ---
 
@@ -1039,8 +1039,8 @@ spec:
       default: 'test-user'
     flags:
       default: ''
+title: The pipeline configuration would follow...
 ---
-# The pipeline configuration would follow...
 ```
 
 In this example:
@@ -1083,8 +1083,8 @@ spec:
   inputs:
     flags:
       description: 'Sample description of the `flags` input details.'
+title: The pipeline configuration would follow...
 ---
-# The pipeline configuration would follow...
 ```
 
 ---
@@ -1103,7 +1103,7 @@ The limit is 50 options per input.
 **Keyword type**: Header keyword. `spec` must be declared at the top of the configuration file,
 in a header section.
 
-**Supported values**: An array of input options. Only string and number [`type`](#specinputstype) inputs can be used with options.
+**Supported values**: An array of input options.
 
 **Example of `spec:inputs:options`**:
 
@@ -1115,8 +1115,8 @@ spec:
         - development
         - staging
         - production
+title: The pipeline configuration would follow...
 ---
-# The pipeline configuration would follow...
 ```
 
 In this example:
@@ -1155,8 +1155,8 @@ spec:
   inputs:
     version:
       regex: ^v\d\.\d+(\.\d+)?$
+title: The pipeline configuration would follow...
 ---
-# The pipeline configuration would follow...
 ```
 
 In this example, inputs of `v1.0` or `v1.2.3` match the regular expression and pass validation.
@@ -1172,68 +1172,6 @@ An input of `v1.A.B` does not match the regular expression and fails validation.
 - Validation of the input against the regular expression happens before variable expansion.
   If the input text includes a variable name, the raw value of the input (the variable name)
   is validated, not the variable value.
-
----
-
-##### `spec:inputs:rules`
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/582671) in GitLab 18.7.
-
-{{< /history >}}
-
-Use `spec:inputs:rules` to define conditional `options` and `default` values for an input
-based on the values of other inputs.
-
-**Keyword type**: Header keyword. `spec` must be declared at the top of the configuration file,
-in a header section.
-
-**Supported values**: An array of rule objects. Each rule can have:
-
-- `if`: A conditional expression to check input values, using [`$[[ inputs.input-id ]]` syntax](../inputs/_index.md#define-input-parameters-with-specinputs).
-- `options`: An array of allowed values for the input.
-- `default`: The default value for the input when this rule matches. Use [`default: null`](../inputs/_index.md#allow-user-entered-values-with-default-null) to allow users to enter their own value for the input.
-
-**Example of `spec:inputs:rules`**:
-
-```yaml
-spec:
-  inputs:
-    environment:
-      options: ['development', 'production']
-      default: 'development'
-
-    instance_type:
-      description: 'VM instance size'
-      rules:
-        - if: $[[ inputs.environment ]] == 'development'
-          options: ['small', 'medium']
-          default: 'small'
-        - if: $[[ inputs.environment ]] == 'production'
-          options: ['large', 'xlarge']
-          default: 'large'
----
-
-deploy:
-  script: echo "Deploying $[[ inputs.instance_type ]] instance"
-```
-
-In this example, when `environment` is `development`, users can only select `small` or
-`medium` instances. When `environment` is `production`, only `large` or `xlarge` instances
-are available.
-
-**Additional details**:
-
-- Rules are evaluated in order. The first rule with a matching `if` condition is used.
-- A rule without an `if` condition acts as a fallback when no other rules match.
-- Fallback rules must define `options` with at least one value.
-- All rules with `options` must also define a `default` value that exists in the `options` list.
-- You cannot use both `rules` and top-level `options` or `default` for the same input.
-
-**Related topics**:
-
-- [Define conditional input options with `spec:inputs:rules`](../inputs/_index.md#define-conditional-input-options-with-specinputsrules).
 
 ---
 
@@ -1266,13 +1204,13 @@ spec:
       type: boolean
     array_input:
       type: array
+title: The pipeline configuration would follow...
 ---
-# The pipeline configuration would follow...
 ```
 
 ---
 
-#### `spec:include`
+##### `spec:include`
 
 {{< history >}}
 
@@ -1324,7 +1262,6 @@ deploy:
 
 **Additional details**:
 
-- You cannot use `spec:include` in [CI/CD components](../components/_index.md#component-spec-section).
 - External input files must contain only the `inputs` key. Other keys cause validation errors.
 - External inputs are merged first, then inline inputs are applied.
 - Inline inputs take precedence over external inputs with the same name.
@@ -1338,12 +1275,11 @@ deploy:
 
 ---
 
-#### `spec:component`
+##### `spec:component`
 
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/438275) in GitLab 18.6 as a [beta](../../policy/development_stages_support.md#beta) [with a flag](../../administration/feature_flags/_index.md) named `ci_component_context_interpolation`. Enabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/571986) in GitLab 18.7. Feature flag `ci_component_context_interpolation` removed.
 
 {{< /history >}}
 
@@ -1878,18 +1814,24 @@ job:
 
 {{< /history >}}
 
-> [!note]
-> `artifacts:public` is now superseded by [`artifacts:access`](#artifactsaccess) which
-> has more options.
+{{< alert type="note" >}}
+
+`artifacts:public` is now superseded by [`artifacts:access`](#artifactsaccess) which
+has more options.
+
+{{< /alert >}}
 
 Use `artifacts:public` to control whether job artifacts in public pipelines are available for download
 with the GitLab UI and API by anonymous users, or Guest and Reporter roles.
 
-> [!warning]
-> This option only affects GitLab UI and API access. CI/CD jobs using job tokens
-> could still access artifacts with the runner API, regardless of this setting. To restrict
-> job token access, configure your project's [CI/CD visibility settings](../../user/project/settings/_index.md#configure-project-features-and-permissions)
-> to **Only project members**.
+{{< alert type="warning" >}}
+
+This option only affects GitLab UI and API access. CI/CD jobs using job tokens
+could still access artifacts with the runner API, regardless of this setting. To restrict
+job token access, configure your project's [CI/CD visibility settings](../../user/project/settings/_index.md#configure-project-features-and-permissions)
+to **Only project members**.
+
+{{< /alert >}}
 
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
@@ -1924,11 +1866,14 @@ or API. This option does not prevent you from forwarding artifacts to downstream
 
 You cannot use [`artifacts:public`](#artifactspublic) and `artifacts:access` in the same job.
 
-> [!warning]
-> This option only affects GitLab UI and API access. CI/CD jobs using job tokens
-> could still access artifacts with the runner API, regardless of this setting. To restrict
-> job token access, configure your project's [CI/CD visibility settings](../../user/project/settings/_index.md#configure-project-features-and-permissions)
-> to **Only project members**.
+{{< alert type="warning" >}}
+
+This option only affects GitLab UI and API access. CI/CD jobs using job tokens
+could still access artifacts with the runner API, regardless of this setting. To restrict
+job token access, configure your project's [CI/CD visibility settings](../../user/project/settings/_index.md#configure-project-features-and-permissions)
+to **Only project members**.
+
+{{< /alert >}}
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
@@ -2170,7 +2115,8 @@ rspec:
 
 **Related topics**:
 
-- See the [CI/CD caching examples](../caching/examples.md) for more `cache:paths` examples.
+- See the [common `cache` use cases](../caching/_index.md#common-use-cases-for-caches) for more
+  `cache:paths` examples.
 
 ---
 
@@ -2223,7 +2169,8 @@ cache-job:
 - You can specify a [fallback cache key](../caching/_index.md#use-a-fallback-cache-key)
   to use if the specified `cache:key` is not found.
 - You can [use multiple cache keys](../caching/_index.md#use-multiple-caches) in a single job.
-- See the [CI/CD caching examples](../caching/examples.md) for more `cache:key` examples.
+- See the [common `cache` use cases](../caching/_index.md#common-use-cases-for-caches) for more
+  `cache:key` examples.
 
 ---
 
@@ -2412,9 +2359,12 @@ rspec:
 Use `cache:unprotect` to set a cache to be shared between [protected](../../user/project/repository/branches/protected.md)
 and unprotected branches.
 
-> [!warning]
-> When set to `true`, users without access to protected branches can read and write to
-> cache keys used by protected branches.
+{{< alert type="warning" >}}
+
+When set to `true`, users without access to protected branches can read and write to
+cache keys used by protected branches.
+
+{{< /alert >}}
 
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
@@ -2520,7 +2470,7 @@ faster-test-job:
 
 **Related topics**:
 
-- You can [use a variable to control a job's cache policy](../caching/examples.md#use-a-variable-to-control-a-jobs-cache-policy).
+- You can [use a variable to control a job's cache policy](../caching/_index.md#use-a-variable-to-control-a-jobs-cache-policy).
 
 ---
 
@@ -2961,11 +2911,12 @@ deploy:
 
 This configuration:
 
-- Sets up the `deploy` job to deploy to the `production` environment.
-- Associates the [agent](../../user/clusters/agent/_index.md) named `agent-name` with the environment.
+- Sets up the `deploy` job to deploy to the `production`
+environment
+- Associates the [agent](../../user/clusters/agent/_index.md) named `agent-name` with the environment
 - Configures the [dashboard for Kubernetes](../environments/kubernetes_dashboard.md) for an environment with
-  the namespace `my-namespace` and the `flux_resource_path` set to
-  `helm.toolkit.fluxcd.io/v2/namespaces/flux-system/helmreleases/helm-release-resource`.
+the namespace `my-namespace` and the `flux_resource_path` set to
+`helm.toolkit.fluxcd.io/v2/namespaces/flux-system/helmreleases/helm-release-resource`.
 
 **Additional details**:
 
@@ -4428,8 +4379,8 @@ This example creates 5 jobs that run in parallel, named `test 1/5` to `test 5/5`
 - A pipeline with jobs that use `parallel` might:
   - Create more jobs running in parallel than available runners. Excess jobs are queued
     and marked `pending` while waiting for an available runner.
-  - Fail with a `job_activity_limit_exceeded` error if creating the pipeline would cause
-    the total number of jobs across all active pipelines to [exceed the instance limit](../../administration/instance_limits.md#number-of-jobs-in-active-pipelines).
+  - Create too many jobs, and the pipeline fails with a `job_activity_limit_exceeded` error.
+    The maximum number of jobs that can exist in active pipelines is [limited at the instance-level](../../administration/instance_limits.md#number-of-jobs-in-active-pipelines).
 
 **Related topics**:
 
@@ -4494,7 +4445,6 @@ for `PROVIDER` and `STACK`:
   the jobs from each other, but [large values can cause names to exceed limits](https://gitlab.com/gitlab-org/gitlab/-/issues/362262):
   - [Job names](../jobs/_index.md#job-names) must be 255 characters or fewer.
   - When using [`needs`](#needs), job names must be 128 characters or fewer.
-- You cannot use the matrix values as variables for [`rules:if`](#rulesif).
 - You cannot create multiple matrix configurations with the same values but different names.
   Job names are generated from the matrix values, not the names, so matrix entries
   with identical values generate identical job names that overwrite each other.
@@ -4511,6 +4461,8 @@ for `PROVIDER` and `STACK`:
         - OS2: [ubuntu]
           PROVIDER: [aws, gcp]
   ```
+
+  - There's a [known issue](../debugging.md#config-should-be-an-array-of-hashes-error-message) when using [`!reference` tags](yaml_optimization.md#reference-tags) with `parallel:matrix`.
 
 **Related topics**:
 
@@ -5059,7 +5011,7 @@ job:
 
 - [Common `if` expressions for `rules`](../jobs/job_rules.md#common-if-clauses-with-predefined-variables).
 - [Avoid duplicate pipelines](../jobs/job_rules.md#avoid-duplicate-pipelines).
-- [Use `rules` to run merge request pipelines](../pipelines/merge_request_pipelines.md#configure-merge-request-pipelines).
+- [Use `rules` to run merge request pipelines](../pipelines/merge_request_pipelines.md#add-jobs-to-merge-request-pipelines).
 
 ---
 
@@ -5621,8 +5573,11 @@ job:
 
 {{< /history >}}
 
-> [!note]
-> This feature is available for testing, but not ready for production use.
+{{< alert type="note" >}}
+
+This feature is available for testing, but not ready for production use.
+
+{{< /alert >}}
 
 Use `run` to define a series of [steps](../steps/_index.md) to be executed in a job. Each step can be either a script or a predefined step.
 
@@ -5634,7 +5589,7 @@ You can also provide optional environment variables and inputs.
 
 - An array of hashes, where each hash represents a step with the following possible keys:
   - `name`: A string representing the name of the step.
-  - `script`: A string containing shell commands to execute.
+  - `script`: A string or array of strings containing shell commands to execute.
   - `step`: A string identifying a predefined step to run.
   - `env`: Optional. A hash of environment variables specific to this step.
   - `inputs`: Optional. A hash of input parameters for predefined steps.
@@ -5987,68 +5942,6 @@ In this example, GitLab launches two containers for the job:
 
 ---
 
-#### `services:name`
-
-The full name of the image to use for the service.
-
-**Keyword type**: Job keyword. You can use it only as part of a job or in the [`default` section](#default).
-
-**Supported values**: The name of the service image, including the registry path if needed, in one of these formats:
-
-- `<image-name>` (Same as using `<image-name>` with the `latest` tag)
-- `<image-name>:<tag>`
-- `<image-name>@<digest>`
-
-CI/CD variables [are supported](../variables/where_variables_can_be_used.md#gitlab-ciyml-file).
-
-**Example of `services:name`**:
-
-```yaml
-services:
-  - name: postgres:11.7
-  - name: registry.example.com/my-org/custom-service:latest
-```
-
-**Additional details**:
-
-- Use [`alias`](#servicesalias) to define unique name aliases when using multiple identical service images, or when the service image name is long.
-- When used with other service options like `entrypoint`, `command`, or `variables`, the `name` keyword is required.
-- For more information, see [accessing the services](../services/_index.md#accessing-the-services).
-
----
-
-#### `services:alias`
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/421131) in GitLab Runner 17.9.
-
-{{< /history >}}
-
-Additional aliases to access the service from the job's container.
-
-**Keyword type**: Job keyword. You can use it only as part of a job or in the [`default` section](#default).
-
-**Supported values**: A string with one or more aliases separated by spaces or commas.
-
-**Example of `services:alias`**:
-
-```yaml
-services:
-  - name: postgres:11.7
-    alias: db,postgres,pg
-  - name: mysql:latest
-    alias: mysql-1
-```
-
-**Additional details**:
-
-- Multiple aliases can be separated by spaces or commas.
-- For more information, see [accessing the services](../services/_index.md#accessing-the-services).
-  and [using aliases as service container names for the Kubernetes executor](../services/_index.md#using-aliases-as-service-container-names-for-the-kubernetes-executor).
-
----
-
 #### `services:docker`
 
 {{< history >}}
@@ -6135,82 +6028,6 @@ arm-sql-job:
       kubernetes:
         user: "1001:1001"
 ```
-
----
-
-#### `services:entrypoint`
-
-A command or script to execute as the container's entrypoint.
-
-When the Docker container is created, the `entrypoint` is translated to the Docker `--entrypoint` option.
-The syntax is similar to the [Dockerfile `ENTRYPOINT` directive](https://docs.docker.com/reference/dockerfile/#entrypoint),
-where each shell token is a separate string in the array.
-
-**Keyword type**: Job keyword. You can use it only as part of a job or in the [`default` section](#default).
-
-**Supported values**: An array of strings representing the entrypoint command.
-
-**Example of `services:entrypoint`**:
-
-```yaml
-services:
-  - name: my-postgres:11.7
-    entrypoint: ["/usr/local/bin/db-postgres"]
-```
-
----
-
-#### `services:command`
-
-Command or script that should be used as the container's command.
-
-It's translated to arguments passed to Docker after the image's name. The syntax is similar to the
-[Dockerfile `CMD`](https://docs.docker.com/reference/dockerfile/#cmd) directive,
-where each shell token is a separate string in the array.
-
-**Keyword type**: Job keyword. You can use it only as part of a job or in the [`default` section](#default).
-
-**Supported values**: An array of strings representing the command.
-
-**Example of `services:command`**:
-
-```yaml
-services:
-  - name: super/sql:latest
-    command: ["/usr/bin/super-sql", "run"]
-```
-
----
-
-#### `services:variables`
-
-Additional environment variables that are passed exclusively to the service.
-Service variables are passed exclusively to the service container and are not available to the job container.
-
-The syntax is the same as [job variables](../variables/_index.md).
-
-**Keyword type**: Job keyword. You can use it only as part of a job or in the [`default` section](#default).
-
-**Supported values**: A hash of environment variable names and values.
-
-**Example of `services:variables`**:
-
-```yaml
-services:
-  - name: postgres:11.7
-    alias: db
-    variables:
-      POSTGRES_DB: "my_custom_db"
-      POSTGRES_USER: "postgres"
-      POSTGRES_PASSWORD: "example"
-      PGDATA: "/var/lib/postgresql/data"
-```
-
-**Additional details**:
-
-- Service variables cannot reference themselves, they do not support variable expansion or interpolation.
-- Variables defined at the job or pipeline level are automatically passed to services. See [passing CI/CD variables to services](../services/_index.md#passing-cicd-variables-to-services) for more information.
-- Service variables are only available to the specific service they are defined for.
 
 ---
 
@@ -6555,7 +6372,7 @@ trigger-multi-project-pipeline:
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/519963) in GitLab 17.11.
 
-{{< /history >}}
+{{</history >}}
 
 Use `trigger:inputs` to set the [inputs](../inputs/_index.md) for a multi-project pipeline
 when the downstream pipeline configuration uses [`spec:inputs`](#specinputs).
@@ -6627,7 +6444,7 @@ Use:
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/519963) in GitLab 17.11.
 
-{{< /history >}}
+{{</history >}}
 
 Use `trigger:include:inputs` to set the [inputs](../inputs/_index.md) for a child pipeline
 when the downstream pipeline configuration uses [`spec:inputs`](#specinputs).

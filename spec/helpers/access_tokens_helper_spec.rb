@@ -80,10 +80,8 @@ RSpec.describe AccessTokensHelper, feature_category: :system_access do
   describe '#personal_access_token_data' do
     before do
       allow(helper).to receive_messages(
-        expires_at_field_data: {
-          max_date: '2022-03-02',
-          min_date: '2022-03-02'
-        }
+        expires_at_field_data: { max_date: '2022-03-02',
+                                 min_date: '2022-03-02' }
       )
     end
 
@@ -99,9 +97,7 @@ RSpec.describe AccessTokensHelper, feature_category: :system_access do
             description: 'My description',
             scopes: '["api","sudo"]',
             create: 'http://test.host/-/user_settings/personal_access_tokens',
-            table_url: 'http://test.host/-/user_settings/personal_access_tokens',
-            granular_new: 'http://test.host/-/user_settings/personal_access_tokens/granular/new',
-            legacy_new: 'http://test.host/-/user_settings/personal_access_tokens/legacy/new',
+            new: '/-/user_settings/personal_access_tokens/new',
             revoke: 'http://localhost/api/v4/personal_access_tokens',
             rotate: 'http://localhost/api/v4/personal_access_tokens',
             show: 'http://localhost/api/v4/personal_access_tokens?user_id=:id'

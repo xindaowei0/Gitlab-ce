@@ -13,6 +13,7 @@ import noAccessSvg from '@gitlab/svgs/dist/illustrations/empty-state/empty-searc
 import DuoWorkflowAction from 'ee_component/ai/components/duo_workflow_action.vue';
 import DesignDropzone from '~/vue_shared/components/upload_dropzone/upload_dropzone.vue';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
+import { helpPagePath } from '~/helpers/help_page_helper';
 import { s__, __ } from '~/locale';
 import { InternalEvents } from '~/tracking';
 import { getParameterByName, updateHistory, removeParams } from '~/lib/utils/url_utility';
@@ -107,6 +108,9 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
+  designManagementDocsHref: helpPagePath('user/project/issues/design_management', {
+    anchor: 'prerequisites',
+  }),
   isLoggedIn: isLoggedIn(),
   VALID_DESIGN_FILE_MIMETYPE,
   SHOW_SIDEBAR_STORAGE_KEY: 'work_item_show_sidebar',
@@ -151,6 +155,9 @@ export default {
   inject: {
     groupPath: {
       from: 'groupPath',
+    },
+    hasDesignManagementFeature: {
+      from: 'hasDesignManagementFeature',
     },
     hasSubepicsFeature: {
       from: 'hasSubepicsFeature',
@@ -252,7 +259,7 @@ export default {
         if (this.workItemId) {
           return data.workItem ?? {};
         }
-        return data.namespace?.workItem ?? {};
+        return data.workspace?.workItem ?? {};
       },
       error() {
         if (this.workItem?.id === this.workItemId || this.workItem?.iid === this.workItemIid) {
@@ -309,7 +316,7 @@ export default {
         return this.isGroup || this.workItemLoading;
       },
       update(data) {
-        return data.namespace?.userPermissions ?? defaultWorkspacePermissions;
+        return data.workspace?.userPermissions ?? defaultWorkspacePermissions;
       },
     },
   },
@@ -530,6 +537,9 @@ export default {
     namespaceFullName() {
       return this.workItem?.namespace?.fullName || '';
     },
+    contextualViewEnabled() {
+      return this.glFeatures?.workItemViewForIssues;
+    },
     hasChildren() {
       return this.workItemHierarchy?.hasChildren;
     },
@@ -579,6 +589,14 @@ export default {
     canPasteDesign() {
       return !this.isSaving && !this.isAddingNotes && !this.editMode && !this.activeChildItem;
     },
+    isDuoWorkflowEnabled() {
+      return this.duoRemoteFlowsAvailability && this.glFeatures.duoWorkflowInCi;
+    },
+    duoWorkflowDefinition() {
+      return this.glFeatures.duoDeveloperButton
+        ? 'developer/experimental'
+        : 'issue_to_merge_request';
+    },
     agentPrivileges() {
       return [1, 2, 3, 4, 5];
     },
@@ -610,8 +628,6 @@ export default {
   mounted() {
     addShortcutsExtension(ShortcutsWorkItems);
     document.addEventListener('actioncable:reconnected', this.refetchIfStale);
-
-    this.enableEditModeFromQuery();
   },
   methods: {
     async fetchAllowedChildTypes(workItemId) {
@@ -683,7 +699,11 @@ export default {
         return;
       }
 
-      if (modalWorkItem.workItemType?.name === WORK_ITEM_TYPE_NAME_INCIDENT || this.isDrawer) {
+      if (
+        !this.contextualViewEnabled ||
+        modalWorkItem.workItemType?.name === WORK_ITEM_TYPE_NAME_INCIDENT ||
+        this.isDrawer
+      ) {
         return;
       }
       if (event) {
@@ -859,27 +879,11 @@ export default {
       );
     },
     preventDefaultConditionally(event) {
-      // We do not want to prevent drag and drop for child and related item trees
-      const ignoredClasses = ['tree-item', 'linked-item'];
-      if (ignoredClasses.some((className) => event.target.classList.contains(className))) {
-        return;
-      }
-
-      // Dragging image resize handles in RTE do not require repositioning like text does
-      // so we return early after preventing default behaviour, this fixes
-      // a problem as mentioned in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/217708#note_2987427072
-      if (event.target.classList.contains('image-resize')) {
-        event.preventDefault();
-        return;
-      }
-
-      // Drag happened on text selection, check if
-      // text is dropped between note forms.
-      const $refs = this.$refs.workItemNotes?.$refs;
+      const $refs = this.$refs.workItemNotes?.$el.$refs;
       const topForm = $refs.addNoteTop;
       const bottomForm = $refs.addNoteBottom;
 
-      if (!topForm?.$el.contains(event.target) && !bottomForm?.$el.contains(event.target)) {
+      if (!topForm?.contains(event.target) && !bottomForm?.contains(event.target)) {
         event.preventDefault();
       }
     },
@@ -927,11 +931,6 @@ export default {
         this.lastRealtimeUpdatedAt = now;
       }
     },
-    enableEditModeFromQuery() {
-      if (getParameterByName('edit') === 'true') {
-        this.enableEditMode();
-      }
-    },
   },
   WORK_ITEM_TYPE_NAME_OBJECTIVE,
   WORKSPACE_PROJECT,
@@ -953,7 +952,7 @@ export default {
       @drop.prevent.stop="onDrop"
     >
       <!-- Do not remove the element below, it allows for scrolling to top on click of sticky header -->
-      <div id="top"></div>
+      <div v-if="glFeatures.projectStudioEnabled" id="top"></div>
       <section class="work-item-view">
         <component :is="isModalOrDrawer ? 'h2' : 'h1'" v-if="editMode" class="gl-sr-only">{{
           s__('WorkItem|Edit work item')
@@ -1224,13 +1223,12 @@ export default {
                     />
                     <div>
                       <duo-workflow-action
-                        v-if="duoRemoteFlowsAvailability"
+                        v-if="isDuoWorkflowEnabled"
                         :project-path="workItemFullPath"
                         :hover-message="__('Generate merge request with Duo')"
                         :goal="workItem.webUrl"
-                        workflow-definition="developer/v1"
+                        :workflow-definition="duoWorkflowDefinition"
                         :agent-privileges="agentPrivileges"
-                        :work-item-id="workItem.iid"
                         size="medium"
                         >{{ __('Generate MR with Duo') }}</duo-workflow-action
                       >
@@ -1270,6 +1268,25 @@ export default {
                 :linked-resources="workItemLinkedResources"
               />
 
+              <span
+                v-if="hasDesignWidget && !hasDesignManagementFeature"
+                class="gl-mt-5 gl-rounded-base gl-border-1 gl-border-solid gl-border-default gl-p-3 gl-text-center"
+                data-testid="design-management-disabled-message"
+              >
+                <gl-sprintf
+                  :message="
+                    s__(
+                      'DesignManagement|To upload designs, you\'ll need to enable LFS and have an admin enable hashed storage. %{linkStart}More information%{linkEnd}',
+                    )
+                  "
+                >
+                  <template #link="{ content }">
+                    <gl-link :href="$options.designManagementDocsHref">
+                      {{ content }}
+                    </gl-link>
+                  </template>
+                </gl-sprintf>
+              </span>
               <design-widget
                 v-if="hasDesignWidget"
                 :class="{ 'gl-mt-0': isDrawer }"
@@ -1322,7 +1339,7 @@ export default {
                 :confidential="workItem.confidential"
                 :allowed-child-types="allowedChildTypes"
                 :is-drawer="isDrawer"
-                contextual-view-enabled
+                :contextual-view-enabled="contextualViewEnabled"
                 @show-modal="openContextualView"
                 @addChild="$emit('addChild')"
               />
@@ -1336,7 +1353,7 @@ export default {
                 :can-admin-work-item-link="canAdminWorkItemLink"
                 :active-child-item-id="activeChildItemId"
                 :has-blocked-work-items-feature="hasBlockedWorkItemsFeature"
-                contextual-view-enabled
+                :contextual-view-enabled="contextualViewEnabled"
                 @showModal="openContextualView"
               />
 
@@ -1388,7 +1405,7 @@ export default {
         </section>
       </section>
       <work-item-drawer
-        v-if="!isDrawer"
+        v-if="contextualViewEnabled && !isDrawer"
         :active-item="activeChildItem"
         :open="isItemSelected"
         :issuable-type="activeChildItemType"

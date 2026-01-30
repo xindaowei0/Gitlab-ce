@@ -30,7 +30,7 @@ can edit group wikis. Group wiki repositories can be moved using the
 
 To access a group wiki:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. To display the wiki, either:
    - On the left sidebar, select **Plan** > **Wiki**.
    - On any page in the group, use the <kbd>g</kbd>+<kbd>w</kbd>
@@ -61,12 +61,18 @@ All files in the wiki are available in this Git repository.
 
 ## Configure group wiki visibility
 
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/208412) in GitLab 15.0.
+
+{{< /history >}}
+
 Wikis are enabled by default in GitLab. Group [administrators](../../permissions.md)
 can enable or disable a group wiki through the group settings.
 
 To open group settings:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **General**.
 1. Expand **Permissions and group features**.
 1. Scroll to **Wiki** and select one of these options:
@@ -84,15 +90,21 @@ To open group settings:
 
 {{< /details >}}
 
-> [!warning]
-> This operation deletes all data in the wiki.
-
 You can delete the contents of a group wiki with the Rails console. You can then populate the wiki with new content.
 
-> [!warning]
-> This command changes data directly and could be damaging if not run correctly.
-> You should run these instructions in a test environment first. Keep a backup of the
-> instance ready so you can restore the instance, if necessary.
+{{< alert type="warning" >}}
+
+This operation deletes all data in the wiki.
+
+{{< /alert >}}
+
+{{< alert type="warning" >}}
+
+This command changes data directly and could be damaging if not run correctly.
+You should run these instructions in a test environment first. Keep a backup of the
+instance ready so you can restore the instance, if necessary.
+
+{{< /alert >}}
 
 Prerequisites:
 

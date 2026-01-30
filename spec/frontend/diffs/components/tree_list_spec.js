@@ -2,13 +2,16 @@ import Vue, { nextTick } from 'vue';
 import { PiniaVuePlugin } from 'pinia';
 import { createTestingPinia } from '@pinia/testing';
 import TreeList from '~/diffs/components/tree_list.vue';
-import FileRow from '~/vue_shared/components/file_row.vue';
+import DiffFileRow from '~/diffs/components//diff_file_row.vue';
 import { stubComponent } from 'helpers/stub_component';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
-import { globalAccessorPlugin } from '~/pinia/plugins';
-import { useCodeReview } from '~/diffs/stores/code_review';
-import { useFileBrowser } from '~/diffs/stores/file_browser';
+import { SET_LINKED_FILE_HASH, SET_TREE_DATA, SET_DIFF_FILES } from '~/diffs/store/mutation_types';
+import { generateTreeList } from '~/diffs/utils/tree_worker_utils';
+import { sortTree } from '~/ide/stores/utils';
 import { isElementClipped } from '~/lib/utils/common_utils';
+import { globalAccessorPlugin } from '~/pinia/plugins';
+import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
+import { getDiffFileMock } from 'jest/diffs/mock_data/diff_file';
 
 jest.mock('~/lib/utils/common_utils');
 
@@ -18,9 +21,10 @@ describe('Diffs tree list component', () => {
   let wrapper;
   let pinia;
   const getScroller = () => wrapper.findComponent({ name: 'RecycleScroller' });
+  const getFileRow = () => wrapper.findComponent(DiffFileRow);
   const findDiffTreeSearch = () => wrapper.findByTestId('diff-tree-search');
 
-  const createComponent = ({ hideFileStats = false, ...rest } = {}, { stubs } = {}) => {
+  const createComponent = ({ hideFileStats = false, ...rest } = {}) => {
     wrapper = shallowMountExtended(TreeList, {
       pinia,
       propsData: { hideFileStats, rowHeight: 30, ...rest },
@@ -38,15 +42,18 @@ describe('Diffs tree list component', () => {
               '<div><template v-for="item in items"><slot :item="item"></slot></template></div>',
           },
         ),
-        ...stubs,
       },
     });
   };
 
   beforeEach(() => {
     pinia = createTestingPinia({ plugins: [globalAccessorPlugin], stubActions: false });
-    useFileBrowser();
-    useCodeReview();
+    useLegacyDiffs().isTreeLoaded = true;
+    useLegacyDiffs().diffFiles = [getDiffFileMock()];
+    useLegacyDiffs().addedLines = 10;
+    useLegacyDiffs().addedLines = 20;
+    useLegacyDiffs().mergeRequestDiff = {};
+    useLegacyDiffs().setTreeOpen.mockReturnValue();
   });
 
   const setupFilesInState = () => {
@@ -99,7 +106,6 @@ describe('Diffs tree list component', () => {
         tree: [],
         file_path: 'app/index.js',
         file_hash: 'app-index',
-        codeReviewId: 12345,
       },
       'unordered.rb': {
         addedLines: 0,
@@ -151,8 +157,8 @@ describe('Diffs tree list component', () => {
       },
     };
 
-    useFileBrowser().treeEntries = treeEntries;
-    useFileBrowser().tree = [
+    useLegacyDiffs().treeEntries = treeEntries;
+    useLegacyDiffs().tree = [
       {
         ...treeEntries.app,
         tree: [treeEntries.javascript, treeEntries['index.js'], treeEntries['test.rb']],
@@ -232,29 +238,24 @@ describe('Diffs tree list component', () => {
     });
 
     it('re-emits clickFile event', () => {
-      const row = wrapper.findComponent(FileRow);
-      const item = row.props('file');
-      row.vm.$emit('clickFile', { stopPropagation: jest.fn() });
-      expect(wrapper.emitted('clickFile')).toMatchObject([[item]]);
+      const obj = {};
+      wrapper.findComponent(DiffFileRow).vm.$emit('clickFile', obj);
+      expect(wrapper.emitted('clickFile')).toStrictEqual([[obj]]);
     });
 
-    it('re-emits clickSubmodule as clickFile event', () => {
-      const row = wrapper.findComponent(FileRow);
-      const item = row.props('file');
-      row.vm.$emit('clickSubmodule', { stopPropagation: jest.fn() });
-      expect(wrapper.emitted('clickFile')).toMatchObject([[item]]);
+    it('hides file stats', () => {
+      createComponent({ hideFileStats: true });
+      expect(getFileRow().props('hideFileStats')).toBe(true);
     });
 
-    it('re-emits clickTree event as toggleFolder', () => {
-      const row = wrapper.findComponent(FileRow);
-      const item = row.props('file');
-      row.vm.$emit('clickTree', { stopPropagation: jest.fn() });
-      expect(wrapper.emitted('toggleFolder')).toMatchObject([[item.path]]);
+    it('re-emits toggleTreeOpen event as toggleFolder', () => {
+      getFileRow().vm.$emit('toggleTreeOpen', 'app');
+      expect(wrapper.emitted('toggleFolder')).toStrictEqual([['app']]);
     });
 
     describe('when renderTreeList is false', () => {
       beforeEach(() => {
-        useFileBrowser().renderTreeList = false;
+        useLegacyDiffs().renderTreeList = false;
       });
 
       it('renders list items', async () => {
@@ -287,33 +288,38 @@ describe('Diffs tree list component', () => {
     });
 
     it('dispatches setTreeOpen with all paths for the current diff file', async () => {
-      const spy = jest.spyOn(useFileBrowser(), 'setTreeOpen').mockReturnValue();
-      await wrapper.setProps({ currentDiffFileId: 'appjavascriptfile' });
+      useLegacyDiffs().currentDiffFileId = 'appjavascriptfile';
 
-      expect(spy).toHaveBeenCalledWith('app', true);
-      expect(spy).toHaveBeenCalledWith('app/javascript', true);
+      await nextTick();
+
+      expect(useLegacyDiffs().setTreeOpen).toHaveBeenCalledWith({
+        opened: true,
+        path: 'app',
+      });
+      expect(useLegacyDiffs().setTreeOpen).toHaveBeenCalledWith({
+        opened: true,
+        path: 'app/javascript',
+      });
     });
   });
 
-  describe('with reviewedIds', () => {
-    const reviewedIds = { 12345: true };
+  describe('with viewedDiffFileIds', () => {
+    const viewedDiffFileIds = { fileId: '#12345' };
 
     beforeEach(() => {
       setupFilesInState();
-      useCodeReview().reviewedIds = reviewedIds;
+      useLegacyDiffs().viewedDiffFileIds = viewedDiffFileIds;
     });
 
-    it('sets viewed property based on reviewedIds', async () => {
+    it('passes the viewedDiffFileIds to the FileTree', async () => {
       createComponent();
 
       await nextTick();
-      const items = getScroller().props('items');
-      const viewedFile = items.find((item) => item.codeReviewId === 12345);
-      expect(viewedFile?.viewed).toBe(true);
+      expect(getFileRow().props('viewedFiles')).toBe(viewedDiffFileIds);
     });
   });
 
-  describe('diff tree active file scroll', () => {
+  describe('diff tree set current file auto scoll', () => {
     const filePaths = [];
 
     for (let i = 1; i <= 10; i += 1) {
@@ -329,31 +335,28 @@ describe('Diffs tree list component', () => {
     });
 
     const setupFiles = (diffFiles) => {
-      useFileBrowser().setTreeData(diffFiles);
+      const { treeEntries, tree } = generateTreeList(diffFiles);
+      useLegacyDiffs()[SET_TREE_DATA]({
+        treeEntries,
+        tree: sortTree(tree),
+      });
     };
 
     beforeEach(() => {
+      createComponent();
       setupFiles(filePaths.map(([name, path]) => createFile(name, path)));
     });
 
-    it('scrolls to selected item when item is virtualized', async () => {
-      const scrollToItem = jest.fn();
-      createComponent(
-        { currentDiffFileId: '05.txt' },
-        { stubs: { RecycleScroller: { render() {}, methods: { scrollToItem } } } },
-      );
-      await nextTick();
-      jest.runAllTimers();
-      expect(scrollToItem).toHaveBeenCalledWith(5);
-    });
-
-    it('scrolls clipped item into view', async () => {
+    it('auto scroll', async () => {
+      wrapper.element.insertAdjacentHTML('afterbegin', `<div data-file-row="05.txt"><div>`);
       isElementClipped.mockReturnValueOnce(true);
-      const spy = jest.spyOn(HTMLElement.prototype, 'scrollIntoView');
-      createComponent({ currentDiffFileId: '05.txt' });
+      wrapper.vm.$refs.scroller.scrollToItem = jest.fn();
+      useLegacyDiffs().currentDiffFileId = '05.txt';
       await nextTick();
       jest.runAllTimers();
-      expect(spy).toHaveBeenCalledTimes(1);
+
+      expect(wrapper.vm.currentDiffFileId).toBe('05.txt');
+      expect(wrapper.vm.$refs.scroller.scrollToItem).toHaveBeenCalledWith(5);
     });
   });
 
@@ -370,8 +373,17 @@ describe('Diffs tree list component', () => {
       ['root-last.rb'],
     ];
 
+    const linkFile = (fileHash) => {
+      useLegacyDiffs()[SET_LINKED_FILE_HASH](fileHash);
+    };
+
     const setupFiles = (diffFiles) => {
-      useFileBrowser().setTreeData(diffFiles);
+      const { treeEntries, tree } = generateTreeList(diffFiles);
+      useLegacyDiffs()[SET_DIFF_FILES](diffFiles);
+      useLegacyDiffs()[SET_TREE_DATA]({
+        treeEntries,
+        tree: sortTree(tree),
+      });
     };
 
     const createFile = (name, path = '') => ({
@@ -382,26 +394,24 @@ describe('Diffs tree list component', () => {
     });
 
     beforeEach(() => {
+      createComponent();
       setupFiles(filePaths.map(([name, path]) => createFile(name, path)));
     });
 
     describe('files in folders', () => {
-      it.each(filePaths.map((paths) => paths.toReversed().join('')))(
-        'links %s file',
-        async (linkedFilePath) => {
-          createComponent({ linkedFilePath });
-          await nextTick();
-          const items = getScroller().props('items');
-          expect(
-            items.map(
-              (item) =>
-                `${'─'.repeat(item.level * 2)}${item.type === 'tree' ? '📁' : ''}${
-                  item.name || item.path
-                }`,
-            ),
-          ).toMatchSnapshot();
-        },
-      );
+      it.each(filePaths.map((path) => path[0]))('links %s file', async (linkedFile) => {
+        linkFile(linkedFile);
+        await nextTick();
+        const items = getScroller().props('items');
+        expect(
+          items.map(
+            (item) =>
+              `${'─'.repeat(item.level * 2)}${item.type === 'tree' ? '📁' : ''}${
+                item.name || item.path
+              }`,
+          ),
+        ).toMatchSnapshot();
+      });
     });
   });
 
@@ -417,7 +427,9 @@ describe('Diffs tree list component', () => {
 
         wrapper.findByTestId(toggle).vm.$emit('click');
 
-        expect(useFileBrowser().setRenderTreeList).toHaveBeenCalledWith(renderTreeList);
+        expect(useLegacyDiffs().setRenderTreeList).toHaveBeenCalledWith({
+          renderTreeList,
+        });
       },
     );
 
@@ -428,7 +440,7 @@ describe('Diffs tree list component', () => {
     `(
       'sets $selectedToggle as selected when renderTreeList is $renderTreeList',
       ({ selectedToggle, deselectedToggle, renderTreeList }) => {
-        useFileBrowser().renderTreeList = renderTreeList;
+        useLegacyDiffs().renderTreeList = renderTreeList;
 
         createComponent();
 
@@ -439,7 +451,7 @@ describe('Diffs tree list component', () => {
   });
 
   describe('loading state', () => {
-    const getLoadingFile = () => useFileBrowser().tree[2];
+    const getLoadingFile = () => useLegacyDiffs().tree[2];
     const getRootItems = () =>
       getScroller()
         .props('items')
@@ -466,16 +478,16 @@ describe('Diffs tree list component', () => {
       const loadedFile = getLoadingFile();
       createComponent({ loadedFiles: { [loadedFile.fileHash]: true } });
       const loadingItemIndex = getScroller().props('items').indexOf(findLoadingItem(loadedFile));
-      expect(wrapper.findAllComponents(FileRow).at(loadingItemIndex).attributes('tabindex')).toBe(
-        '-1',
-      );
+      expect(
+        wrapper.findAllComponents(DiffFileRow).at(loadingItemIndex).attributes('tabindex'),
+      ).toBe('-1');
     });
 
     it('ignores clicks on loading files', () => {
       const loadedFile = getLoadingFile();
       createComponent({ loadedFiles: { [loadedFile.fileHash]: true } });
       const loadingItemIndex = getScroller().props('items').indexOf(findLoadingItem(loadedFile));
-      wrapper.findAllComponents(FileRow).at(loadingItemIndex).vm.$emit('clickFile', {});
+      wrapper.findAllComponents(DiffFileRow).at(loadingItemIndex).vm.$emit('clickFile', {});
       expect(wrapper.emitted('clickFile')).toBe(undefined);
     });
   });

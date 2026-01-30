@@ -11,7 +11,6 @@ module API
         JOB_TOKEN_HEADER = 'HTTP_JOB_TOKEN'
         JOB_TOKEN_PARAM = :token
         LEGACY_SYSTEM_XID = '<legacy>'
-        RUNNER_TOKEN_HEADER = 'Runner-Token'
 
         def authenticate_runner!(ensure_runner_manager: true, creation_state: nil)
           track_runner_authentication
@@ -22,11 +21,6 @@ module API
 
           runner_details = get_runner_details_from_request
           current_runner_manager&.heartbeat(runner_details)
-        end
-
-        def authenticate_runner_from_header!
-          track_runner_authentication
-          forbidden! unless current_runner_from_header
         end
 
         def get_runner_details_from_request
@@ -59,16 +53,6 @@ module API
           end
         end
 
-        def current_runner_from_header
-          token = headers[RUNNER_TOKEN_HEADER]
-
-          load_balancer_stick_request(::Ci::Runner, :runner, token) if token
-
-          strong_memoize(:current_runner_from_header) do
-            ::Ci::Runner.find_by_token(token.to_s)
-          end
-        end
-
         def current_runner_manager
           strong_memoize(:current_runner_manager) do
             system_xid = params.fetch(:system_id, LEGACY_SYSTEM_XID)
@@ -77,10 +61,8 @@ module API
         end
 
         def track_runner_authentication
-          runner = current_runner || current_runner_from_header
-
-          if runner
-            metrics.increment_runner_authentication_success_counter(runner_type: runner.runner_type)
+          if current_runner
+            metrics.increment_runner_authentication_success_counter(runner_type: current_runner.runner_type)
           else
             metrics.increment_runner_authentication_failure_counter
           end
@@ -88,7 +70,7 @@ module API
 
         # HTTP status codes to terminate the job on GitLab Runner:
         # - 403
-        def authenticate_job!(heartbeat_runner: false, fail_on_expired_token: false)
+        def authenticate_job!(heartbeat_runner: false)
           # 404 is not returned here because we want to terminate the job if it's
           # running. A 404 can be returned from anywhere in the networking stack which is why
           # we are explicit about a 403, we should improve this in
@@ -108,15 +90,6 @@ module API
             # Pass current_job solely to load actual status of the job.
             # AuthJobFinder currently returns no details.
             job_forbidden!(current_job, 'Job is not processing on runner')
-          rescue ::Ci::AuthJobFinder::ExpiredJobTokenError => e
-            if fail_on_expired_token && Feature.enabled?(:fail_job_on_expired_token, e.job.project)
-              e.job.drop!(:job_token_expired)
-              log_job_failed_due_to_expired_token(e.job)
-            else
-              log_job_forbidden_due_to_expired_token(e.job)
-            end
-
-            job_forbidden!(e.job, 'Job token has expired')
           end
 
           # Make sure that composite identity is propagated to `PipelineProcessWorker`
@@ -211,14 +184,6 @@ module API
           too_many_requests!('Executing database migrations. Please retry later.', retry_after: 1.minute)
         end
 
-        def job_router_enabled?(runner)
-          if runner.instance_type?
-            return Feature.enabled?(:job_router_instance_runners, runner) || Feature.enabled?(:job_router, :instance)
-          end
-
-          Feature.enabled?(:job_router, runner.owner&.root_ancestor)
-        end
-
         private
 
         def processing_on_runner?(job)
@@ -235,26 +200,6 @@ module API
 
         def metrics
           strong_memoize(:metrics) { ::Gitlab::Ci::Runner::Metrics.new }
-        end
-
-        def log_job_forbidden_due_to_expired_token(job)
-          Gitlab::AppLogger.info({
-            class: self.class.name,
-            job_id: job.id,
-            job_user_id: job.user_id,
-            job_project_id: job.project_id,
-            message: "Job forbidden due to expired JWT"
-          }.merge(Gitlab::ApplicationContext.current))
-        end
-
-        def log_job_failed_due_to_expired_token(job)
-          Gitlab::AppLogger.info({
-            class: self.class.name,
-            job_id: job.id,
-            job_user_id: job.user_id,
-            job_project_id: job.project_id,
-            message: "Job failed due to expired JWT"
-          }.merge(Gitlab::ApplicationContext.current))
         end
       end
     end

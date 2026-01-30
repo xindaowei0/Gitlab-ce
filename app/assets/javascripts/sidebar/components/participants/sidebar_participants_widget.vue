@@ -41,7 +41,7 @@ export default {
         };
       },
       update(data) {
-        const issuableData = data.namespace?.issuable;
+        const issuableData = data.workspace?.issuable;
         return issuableData?.participants || {};
       },
       skip() {

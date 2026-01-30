@@ -40,7 +40,7 @@ and pulling from, remote mirrors.
 
 To set up push mirroring for an existing project:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Repository**.
 1. Expand **Mirroring repositories**.
 1. Enter a repository URL.
@@ -131,8 +131,11 @@ these tools to create a deployment:
 - GitLab CI/CD pipelines.
 - The AWS CLI in the final job in `.gitlab-ci.yml` to deploy to CodeDeploy.
 
-> [!note]
-> GitLab-to-AWS-CodeCommit push mirroring cannot use SSH authentication until [GitLab issue 34014](https://gitlab.com/gitlab-org/gitlab/-/issues/34014) is resolved.
+{{< alert type="note" >}}
+
+GitLab-to-AWS-CodeCommit push mirroring cannot use SSH authentication until [GitLab issue 34014](https://gitlab.com/gitlab-org/gitlab/-/issues/34014) is resolved.
+
+{{< /alert >}}
 
 To set up a mirror from GitLab to AWS CodeCommit:
 
@@ -167,9 +170,12 @@ To set up a mirror from GitLab to AWS CodeCommit:
 1. Select the **Security credentials** tab.
 1. Under **HTTPS Git credentials for AWS CodeCommit**, select **Generate credentials**.
 
-   > [!note]
-   > This Git user ID and password is specific to communicating with CodeCommit. Do
-   > not confuse it with the IAM user ID or AWS keys of this user.
+   {{< alert type="note" >}}
+
+   This Git user ID and password is specific to communicating with CodeCommit. Do
+   not confuse it with the IAM user ID or AWS keys of this user.
+
+   {{< /alert >}}
 
 1. Copy or download the special Git HTTPS user ID and password.
 1. In the AWS CodeCommit console, create a new repository to mirror from your GitLab repository.

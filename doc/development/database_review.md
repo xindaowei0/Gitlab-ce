@@ -283,7 +283,6 @@ of these methods:
 - Follow the [guidelines on dropping columns](database/avoiding_downtime_in_migrations.md#dropping-columns).
 - Generally it's best practice (but not a hard rule) to remove indexes and foreign keys in a post-deployment migration.
   - Exceptions include removing indexes and foreign keys for small tables.
-- When dropping indexes, verify that composite indexes can serve as replacements by checking [composite index column order requirements](database/adding_database_indexes.md#composite-index-column-order).
 - If you're adding a composite index, another index might become redundant, so remove that in the same migration.
   For example adding `index(column_A, column_B, column_C)` makes the indexes `index(column_A, column_B)` and `index(column_A)` redundant.
 
@@ -301,8 +300,8 @@ to add the raw SQL query and query plan to the merge request description, and re
 ### Useful tips
 
 - If you often find yourself applying and reverting migrations from a specific branch, you might want to try out
-  [`scripts/database/migrate.rb`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/scripts/database/migrate.rb)
-  to make this process more efficient.
+[`scripts/database/migrate.rb`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/scripts/database/migrate.rb)
+to make this process more efficient.
 
 ### How to review for database
 
@@ -363,5 +362,5 @@ to add the raw SQL query and query plan to the merge request description, and re
 - Check for any overly complex queries and queries the author specifically points out for review (if any)
 - Verify all new and modified queries include both SQL statements and query plans from [Database Lab](database/database_lab.md) in the merge request description
 - For given queries, review parameters regarding data distribution
-- [Check query plans](database/understanding_explain_plans.md) and suggest necessary improvements to queries (eg: restructuring the query, adding/removing indexes, etc). If there are open questions reach out to the #database_maintainers channel.
+- [Check query plans](database/understanding_explain_plans.md) and suggest necessary improvements to queries (eg: restructing the query, adding/removing indexes, etc). If there are open questions reach out to the #database_maintainers channel.
 - Avoid N+1 problems and minimize the [query count](merge_request_concepts/performance.md#query-counts)

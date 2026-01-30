@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Cluster discovery API (certificate-based) (deprecated)
 ---
@@ -12,12 +12,15 @@ title: Cluster discovery API (certificate-based) (deprecated)
 
 {{< /details >}}
 
-> [!warning]
-> This feature was [deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8) in GitLab 14.5.
+{{< alert type="warning" >}}
 
-## Retrieve certificate-based clusters
+This feature was [deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8) in GitLab 14.5.
 
-Retrieve certificate-based clusters that are registered to a group, subgroup, or project. Disabled and enabled clusters are also returned.
+{{< /alert >}}
+
+## Discover certificate-based clusters
+
+Gets certificate-based clusters that are registered to a group, subgroup, or project. Disabled and enabled clusters are also returned.
 
 ```plaintext
 GET /discover-cert-based-clusters

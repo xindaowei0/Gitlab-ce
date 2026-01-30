@@ -40,8 +40,6 @@ module Issues
 
       type_id = find_work_item_type_id(params[:issue_type])
 
-      # For custom types we need to use the abstraction layer so pass the work item type object
-      # See https://gitlab.com/groups/gitlab-org/-/work_items/20291
       issue.work_item_type_id = type_id
     end
 
@@ -250,7 +248,7 @@ module Issues
     end
 
     def do_handle_issue_type_change(issue)
-      old_work_item_type = work_item_type_provider.find_by_id(issue.work_item_type_id_before_last_save).base_type
+      old_work_item_type = ::WorkItems::Type.find_by_id(issue.work_item_type_id_before_last_save).base_type
       SystemNoteService.change_issue_type(issue, current_user, old_work_item_type)
 
       ::IncidentManagement::IssuableEscalationStatuses::CreateService.new(issue).execute if issue.supports_escalation?

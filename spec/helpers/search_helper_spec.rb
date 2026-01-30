@@ -11,9 +11,6 @@ RSpec.describe SearchHelper, feature_category: :global_search do
     # we won't need the tests for the issues listing page, since we'll be using
     # the work items listing page.
     stub_feature_flags(work_item_planning_view: false)
-    stub_feature_flags(work_item_legacy_url: true)
-    # create AI Setting singleton record to prevent N+1
-    Ai::Setting.instance if Gitlab.ee?
   end
 
   # Override simple_sanitize for our testing purposes
@@ -230,7 +227,7 @@ RSpec.describe SearchHelper, feature_category: :global_search do
             category: 'Recent issues',
             id: issue1.id,
             label: 'issue 1',
-            url: ::Gitlab::UrlBuilder.instance.issue_path(issue1),
+            url: Gitlab::Routing.url_helpers.project_issue_path(issue1.project, issue1),
             avatar_url: project.avatar_url
           })
 
@@ -238,7 +235,7 @@ RSpec.describe SearchHelper, feature_category: :global_search do
             category: 'Recent issues',
             id: issue2.id,
             label: 'issue 2',
-            url: ::Gitlab::UrlBuilder.instance.issue_path(issue2),
+            url: Gitlab::Routing.url_helpers.project_issue_path(issue2.project, issue2),
             avatar_url: '' # This project didn't have an avatar so set this to ''
           })
 
@@ -267,7 +264,7 @@ RSpec.describe SearchHelper, feature_category: :global_search do
             category: 'Recent issues',
             id: issue1.id,
             label: 'issue same_name',
-            url: ::Gitlab::UrlBuilder.instance.issue_path(issue1),
+            url: Gitlab::Routing.url_helpers.project_issue_path(issue1.project, issue1),
             avatar_url: project3.avatar_url
           })
 
@@ -275,7 +272,7 @@ RSpec.describe SearchHelper, feature_category: :global_search do
             category: 'Recent issues',
             id: issue2.id,
             label: 'issue same_name',
-            url: ::Gitlab::UrlBuilder.instance.issue_path(issue2),
+            url: Gitlab::Routing.url_helpers.project_issue_path(issue2.project, issue2),
             avatar_url: '' # This project didn't have an avatar so set this to ''
           })
         end
@@ -326,11 +323,7 @@ RSpec.describe SearchHelper, feature_category: :global_search do
           issue_ids += create_list(:issue, 3).map(&:id)
           expect(recent_issues).to receive(:search).with(search_term).and_return(Issue.id_in_ordered(issue_ids))
 
-          # Threshold of 6 allows for 2 additional queries per new issue (3 new issues = 6 queries)
-          # These queries are needed for URL determination logic (work_item_type, namespace checks)
-          # introduced by the URL centralization in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/213411
-          # and temparory until full migration to Work Items URLs
-          expect { search_autocomplete_opts(search_term) }.to issue_same_number_of_queries_as(control).with_threshold(6)
+          expect { search_autocomplete_opts(search_term) }.to issue_same_number_of_queries_as(control)
         end
 
         it 'does not have an N+1 for recently viewed merge_requests' do
@@ -410,7 +403,7 @@ RSpec.describe SearchHelper, feature_category: :global_search do
               category: 'In this project',
               id: issue.id,
               label: "test title (##{issue.iid})",
-              url: ::Gitlab::UrlBuilder.instance.issue_path(issue),
+              url: ::Gitlab::Routing.url_helpers.project_issue_path(issue.project, issue),
               avatar_url: '' # project has no avatar
             })
           end
@@ -689,22 +682,22 @@ RSpec.describe SearchHelper, feature_category: :global_search do
       it 'uses the correct singular label' do
         collection = Kaminari.paginate_array([:foo]).page(1).per(10)
 
-        expect(helper.search_entries_info(collection, scope, 'foo'))
-         .to eq("Showing 1 #{label} for <span> <code>foo</code> </span>")
+        expect(search_entries_info(collection, scope, 'foo'))
+         .to eq("Showing 1 #{label} for <span>&nbsp;<code>foo</code>&nbsp;</span>")
       end
 
       it 'uses the correct plural label' do
         collection = Kaminari.paginate_array([:foo] * 23).page(1).per(10)
 
-        expect(helper.search_entries_info(collection, scope, 'foo'))
-          .to eq("Showing 1 - 10 of 23 #{label.pluralize} for <span> <code>foo</code> </span>")
+        expect(search_entries_info(collection, scope, 'foo'))
+          .to eq("Showing 1 - 10 of 23 #{label.pluralize} for <span>&nbsp;<code>foo</code>&nbsp;</span>")
       end
     end
 
     it 'raises an error for unrecognized scopes' do
       expect do
         collection = Kaminari.paginate_array([:foo]).page(1).per(10)
-        helper.search_entries_info(collection, 'unknown', 'foo')
+        search_entries_info(collection, 'unknown', 'foo')
       end.to raise_error(RuntimeError)
     end
   end
@@ -714,7 +707,7 @@ RSpec.describe SearchHelper, feature_category: :global_search do
     let!(:project) { build(:project, group: group) }
 
     context 'for global search' do
-      let(:message) { helper.search_entries_empty_message('projects', '<h1>foo</h1>', nil, nil) }
+      let(:message) { search_entries_empty_message('projects', '<h1>foo</h1>', nil, nil) }
 
       it 'returns the formatted entry message' do
         expect(message).to eq("We couldn&#39;t find any projects matching <code>&lt;h1&gt;foo&lt;/h1&gt;</code>")
@@ -723,7 +716,7 @@ RSpec.describe SearchHelper, feature_category: :global_search do
     end
 
     context 'for group search' do
-      let(:message) { helper.search_entries_empty_message('projects', '<h1>foo</h1>', group, nil) }
+      let(:message) { search_entries_empty_message('projects', '<h1>foo</h1>', group, nil) }
 
       it 'returns the formatted entry message' do
         expect(message).to start_with('We couldn&#39;t find any projects matching <code>&lt;h1&gt;foo&lt;/h1&gt;</code> in group <a')
@@ -732,7 +725,7 @@ RSpec.describe SearchHelper, feature_category: :global_search do
     end
 
     context 'for project search' do
-      let(:message) { helper.search_entries_empty_message('projects', '<h1>foo</h1>', group, project) }
+      let(:message) { search_entries_empty_message('projects', '<h1>foo</h1>', group, project) }
 
       it 'returns the formatted entry message' do
         expect(message).to start_with('We couldn&#39;t find any projects matching <code>&lt;h1&gt;foo&lt;/h1&gt;</code> in project <a')
@@ -1417,6 +1410,23 @@ RSpec.describe SearchHelper, feature_category: :global_search do
           count_link: "/search/count?scope=projects",
           link: "/search?scope=projects"
         )
+      end
+
+      it 'recursively includes sub_items with positive conditions' do
+        expect(parse[:issues][:sub_items].keys)
+          .to include(:issue, :incident, :test_case, :requirement, :task, :objective, :key_result, :epic, :ticket)
+      end
+    end
+
+    context 'with negative conditions' do
+      let(:parse) { parse_navigation(navigation) }
+
+      before do
+        navigation[:issues][:sub_items][:issue][:condition] = false
+      end
+
+      it 'excludes sub_items where condition is false' do
+        expect(parse[:issues][:sub_items].keys).not_to include(:issue)
       end
     end
   end

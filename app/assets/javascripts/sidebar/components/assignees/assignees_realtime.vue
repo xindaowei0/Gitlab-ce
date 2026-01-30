@@ -1,9 +1,8 @@
 <script>
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
-import { normalizeRender } from '~/lib/utils/vue3compat/normalize_render';
 import { assigneesQueries } from '../../queries/constants';
 
-export default normalizeRender({
+export default {
   subscription: null,
   name: 'AssigneesRealtime',
   props: {
@@ -27,6 +26,7 @@ export default normalizeRender({
     },
   },
   apollo: {
+    // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
     issuable: {
       query() {
         return assigneesQueries[this.issuableType].query;
@@ -35,7 +35,7 @@ export default normalizeRender({
         return this.queryVariables;
       },
       update(data) {
-        return data.namespace?.issuable;
+        return data.workspace?.issuable;
       },
       subscribeToMore: {
         document() {
@@ -85,5 +85,5 @@ export default normalizeRender({
   render() {
     return null;
   },
-});
+};
 </script>

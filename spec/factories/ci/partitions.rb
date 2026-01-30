@@ -1,10 +1,8 @@
 # frozen_string_literal: true
 
 FactoryBot.define do
-  sequence(:ci_partition_id, 100)
-
   factory :ci_partition, class: 'Ci::Partition' do
-    id { generate(:ci_partition_id) }
+    sequence(:id, 100)
     status { 0 }
 
     trait :ready do
@@ -13,13 +11,10 @@ FactoryBot.define do
 
     trait :current do
       status { 2 }
-      current_from { Time.current }
     end
 
     trait :active do
       status { 3 }
-      current_from { 1.month.ago }
-      current_until { 1.week.ago }
     end
   end
 end

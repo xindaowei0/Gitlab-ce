@@ -16,10 +16,9 @@ module Ci
     let!(:pending_job) { create(:ci_build, :pending, :queued, pipeline: pipeline, tag_list: pending_job_tag_list) }
 
     describe '#execute' do
-      let(:service) { described_class.new(runner, runner_manager) }
-      let(:runner_manager) { nil }
+      subject(:execute) { described_class.new(runner, runner_manager).execute }
 
-      subject(:execute) { service.execute }
+      let(:runner_manager) { nil }
 
       context 'when checking database loadbalancing stickiness' do
         let(:runner) { shared_runner }
@@ -47,74 +46,6 @@ module Ci
           expect(subject).not_to be_valid
           expect(subject.build).to be_nil
           expect(subject.build_json).to be_nil
-        end
-
-        context 'when a build is not pending and replica is lagging' do
-          let_it_be_with_reload(:runner) { create(:ci_runner, :project, projects: [project]) }
-
-          before do
-            pending_job.update!(status: :created)
-          end
-
-          it 'refreshes build from primary and drops it if still not pending' do
-            expect(ApplicationRecord.sticking).to receive(:find_caught_up_replica)
-              .with(:runner, runner.id, use_primary_on_failure: false)
-              .and_return(false)
-            expect_next_instance_of(::Gitlab::Database::LoadBalancing::ScopedSessions) do |session|
-              expect(session).to receive(:use_primary).and_call_original
-            end
-            expect(Gitlab::AppJsonLogger).to receive(:info).once.with(
-              hash_including(
-                message: 'build refreshed from primary',
-                original_status: 'created',
-                refreshed_status: 'created',
-                build_id: pending_job.id
-              )
-            )
-            expect(Gitlab::AppJsonLogger).to receive(:info).once.with(
-              hash_including(
-                message: 'build removed from pending queue',
-                build_status: 'created',
-                build_id: pending_job.id,
-                runner_id: runner.id,
-                runner_type: runner.runner_type
-              )
-            )
-
-            expect(execute).not_to be_valid
-            expect(pending_job.reload.queuing_entry).not_to be_present
-          end
-
-          context 'when primary returns a pending build' do
-            it 'picks the job' do
-              expect(ApplicationRecord.sticking).to receive(:find_caught_up_replica)
-                .with(:runner, runner.id, use_primary_on_failure: false)
-                .and_return(false)
-
-              allow_next_instance_of(::Gitlab::Database::LoadBalancing::ScopedSessions) do |instance|
-                allow(instance).to receive(:use_primary).and_wrap_original do |original_method, &block|
-                  pending_job.update!(status: 'pending')
-                  original_method.call(&block)
-                end
-              end
-
-              expect(execute).to be_valid
-              expect(pending_job.reload.queuing_entry).not_to be_present
-            end
-          end
-
-          context 'when primary returns nil (build was deleted)' do
-            it 'handles nil build gracefully' do
-              expect(ApplicationRecord.sticking).to receive(:find_caught_up_replica)
-                .with(:runner, runner.id, use_primary_on_failure: false)
-                .and_return(false)
-
-              allow(Ci::Build).to receive_message_chain(:in_partition, :find_by_id).and_return(nil)
-
-              expect(execute).not_to be_valid
-              expect(pending_job.reload.queuing_entry).to be_present
-            end
-          end
         end
       end
 
@@ -1060,25 +991,6 @@ module Ci
             it 'logs the instrumentation' do
               expect(Gitlab::AppJsonLogger).to receive(:info).once.with(
                 hash_including(
-                  message: 'build refreshed from primary',
-                  original_status: 'running',
-                  refreshed_status: 'running',
-                  build_id: pending_job.id,
-                  class: described_class.to_s
-                )
-              )
-              expect(Gitlab::AppJsonLogger).to receive(:info).once.with(
-                hash_including(
-                  message: 'build removed from pending queue',
-                  build_status: 'running',
-                  build_id: pending_job.id,
-                  runner_id: runner.id,
-                  runner_type: runner.runner_type,
-                  class: described_class.to_s
-                )
-              )
-              expect(Gitlab::AppJsonLogger).to receive(:info).once.with(
-                hash_including(
                   class: 'Ci::RegisterJobService::Logger',
                   message: 'RegisterJobService exceeded maximum duration',
                   runner_id: runner.id,
@@ -1316,36 +1228,6 @@ module Ci
 
     def build_on(runner, runner_manager: nil, params: {})
       described_class.new(runner, runner_manager).execute(params).build
-    end
-
-    context 'when encoded_jwt was memoized before timeout was set' do
-      # Regression test for https://gitlab.com/gitlab-org/gitlab/-/issues/581924
-      # In cross-pipeline dependency scenarios (parent-child pipelines), has_valid_build_dependencies?
-      # can trigger scoped_variables -> kubernetes_variables_from_job -> job.token, memoizing the JWT
-      # before update_timeout_state runs. This results in a token with ~6 min TTL instead of the
-      # job's actual timeout.
-      it 'discards the stale token and returns one with correct expiration' do
-        stale_jwt = 'stale.jwt.token'
-
-        # Inject a stale memoized token during pre_assign_runner_checks
-        allow_next_found_instance_of(Ci::Build) do |build|
-          allow(build).to receive(:has_valid_build_dependencies?).and_wrap_original do |method|
-            build.strong_memoize(:encoded_jwt) { stale_jwt }
-            method.call
-          end
-        end
-
-        result = described_class.new(project_runner, nil).execute
-        build = result.build
-
-        expect(build.token).not_to eq(stale_jwt)
-
-        jwt = ::Ci::JobToken::Jwt.decode(build.token)
-        exp = jwt.instance_variable_get(:@jwt).payload['exp']
-        token_ttl = exp - Time.current.to_i
-
-        expect(token_ttl).to be > build.timeout
-      end
     end
   end
 end

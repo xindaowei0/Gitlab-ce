@@ -42,7 +42,7 @@ For more information about webhooks, see the
 
 To configure the integration in GitLab:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Integrations**.
 1. Select **Google Chat**.
 1. Under **Enable integration**, select the **Active** checkbox.
@@ -52,8 +52,6 @@ To configure the integration in GitLab:
 1. Optional. In the **Notification settings** section:
    - Select the **Notify only broken pipelines** checkbox
      to receive notifications for failed pipelines only.
-   - Select the **Notify only when status changes** checkbox
-     to receive notifications only when the pipeline status for the ref changes.
    - From the **Branches for which notifications are to be sent** dropdown list,
      select the branches you want to receive notifications for.
 1. Optional. Select **Test settings**.

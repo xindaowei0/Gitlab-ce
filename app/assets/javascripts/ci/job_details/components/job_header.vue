@@ -21,7 +21,6 @@ import getJobQuery from '../graphql/queries/get_job.query.graphql';
 import jobCiStatusUpdatedSubscription from '../graphql/subscriptions/job_ci_status_updated.subscription.graphql';
 
 export default {
-  name: 'JobHeader',
   components: {
     CiIcon,
     GlAvatarLabeled,
@@ -52,7 +51,6 @@ export default {
       required: true,
     },
   },
-  emits: ['clicked-sidebar-button'],
   apollo: {
     job: {
       query: getJobQuery,
@@ -152,7 +150,7 @@ export default {
   },
   methods: {
     onClickSidebarButton() {
-      this.$emit('clicked-sidebar-button');
+      this.$emit('clickedSidebarButton');
     },
   },
   safeHtmlConfig: { ADD_TAGS: ['gl-emoji'] },

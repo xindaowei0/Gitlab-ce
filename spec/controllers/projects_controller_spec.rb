@@ -403,10 +403,9 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
       end
     end
 
-    context 'when the project is in deletion_in_progress state' do
+    context 'when the project is pending deletions' do
       it 'renders a 404 error' do
-        project = create(:project)
-        project.project_namespace.start_deletion!(transition_user: user)
+        project = create(:project, pending_delete: true)
         sign_in(user)
 
         get :show, params: { namespace_id: project.namespace, id: project }
@@ -1302,7 +1301,7 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
 
           delete :destroy, params: { namespace_id: project.namespace, id: project, permanently_delete: true }
 
-          expect(project.reload.deletion_in_progress?).to eq(true)
+          expect(project.reload.pending_delete).to eq(true)
           expect(response).to have_gitlab_http_status(:found)
           expect(response).to redirect_to(dashboard_projects_path)
         end
@@ -1314,7 +1313,7 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
 
           delete :destroy, params: { namespace_id: project.namespace, id: project }
 
-          expect(project.reload.deletion_in_progress?).to eq(false)
+          expect(project.reload.pending_delete).to eq(false)
           expect(response).to have_gitlab_http_status(:ok)
           expect(response).to render_template(:edit)
           expect(flash[:alert]).to include('Project has already been marked for deletion')
@@ -1697,30 +1696,6 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
         expect(json_response['body']).to include(expanded_path)
       end
     end
-
-    context 'when Markdown is previewed on commit' do
-      let(:preview_markdown_params) do
-        {
-          namespace_id: public_project.namespace,
-          project_id: public_project,
-          target_type: 'Commit',
-          text: <<~MARKDOWN
-            [[_TOC_]]
-
-            # Hello
-            ## Tere
-            ### よしよし
-          MARKDOWN
-        }
-      end
-
-      it 'does not render TOCs' do
-        post :preview_markdown, params: preview_markdown_params
-
-        expect(json_response['body']).to include('TOC')
-        expect(json_response['body']).not_to include('<h1 id')
-      end
-    end
   end
 
   describe '#ensure_canonical_path' do
@@ -1838,7 +1813,7 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
         allow_next_instance_of(Gitlab::ApplicationRateLimiter::BaseStrategy) do |strategy|
           allow(strategy)
             .to receive(:increment)
-            .and_return(Gitlab::ApplicationRateLimiter.rate_limits[:"project_#{action}"][:threshold].call + 1)
+            .and_return(Gitlab::ApplicationRateLimiter.rate_limits["project_#{action}".to_sym][:threshold].call + 1)
         end
       end
 
@@ -1892,26 +1867,6 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
 
             expect(response).to redirect_to(edit_project_path(project, anchor: 'js-project-advanced-settings'))
             expect(flash[:alert]).to be_nil
-          end
-        end
-
-        context 'when export is already in progress' do
-          it 'returns 302 with alert if export already queued' do
-            create(:project_export_job, :queued, project: project, user: user)
-
-            post action, params: { namespace_id: project.namespace, id: project }
-
-            expect(response).to redirect_to(edit_project_path(project, anchor: 'js-project-advanced-settings'))
-            expect(flash[:alert]).to include('An export is already running or queued for this project.')
-          end
-
-          it 'returns 302 with alert if export already started' do
-            create(:project_export_job, :started, project: project, user: user)
-
-            post action, params: { namespace_id: project.namespace, id: project }
-
-            expect(response).to redirect_to(edit_project_path(project, anchor: 'js-project-advanced-settings'))
-            expect(flash[:alert]).to include('An export is already running or queued for this project.')
           end
         end
       end

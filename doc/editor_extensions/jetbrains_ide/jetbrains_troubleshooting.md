@@ -12,30 +12,14 @@ in the JetBrains plugin's project. If an issue matches your problem, update the 
 If no issues match your problem, [create a new issue](https://gitlab.com/gitlab-org/editor-extensions/gitlab-jetbrains-plugin/-/issues/new)
 and provide the [required information for Support](#required-information-for-support).
 
-## GitLab Duo features do not appear
-
-If GitLab Duo Chat or GitLab Duo Code Suggestions are not available in your IDE:
-
-- Ensure you meet the [prerequisites](setup.md#configure-gitlab-duo).
-- Review diagnostics output:
-  - In your JetBrains IDE, go to **Tools** > **GitLab** > **Diagnostics** and review the output for any failed checks.
-- If the diagnostics indicate that the feature is not enabled:
-  1. In your JetBrains IDE, go to **Settings** > **Tools** > **GitLab Duo**.
-  1. Find and select the checkbox to enable the missing feature.
-  1. Select **OK** or **Save**.
-  1. Restart your IDE if prompted.
-- If the diagnostics indicate that Agentic Chat is not supported for the current project, [set a default GitLab Duo namespace](setup.md#set-the-default-namespace) in the extension.
-
-For additional support:
-
-- [Troubleshooting the GitLab Duo Agent Platform in your IDE](../../user/duo_agent_platform/troubleshooting_ide.md)
-- [Troubleshooting Code Suggestions for JetBrains IDEs](../../user/project/repository/code_suggestions/troubleshooting.md#jetbrains-ides-troubleshooting)
+For troubleshooting JetBrains IDEs for GitLab Duo Code Suggestions,
+see [Troubleshooting Code Suggestions](../../user/project/repository/code_suggestions/troubleshooting.md#jetbrains-ides-troubleshooting).
 
 ## Enable debug mode
 
 To enable debug logs in JetBrains:
 
-1. On the top bar, go to **Help** > **Diagnostic Tools** > **Debug Log Settings**, or
+1. On the top bar, go to **Help** > **Diagnostic Tools > Debug Log Settings**, or
    search for the action by going to **Help** > **Find Action** > **Debug log settings**.
 1. Add this line: `com.gitlab.plugin`
 1. Select **OK** or **Save**.
@@ -106,8 +90,8 @@ setting only if you are absolutely certain the proxy causes the problem.
 
 Prerequisites:
 
-- You verified the certificate chain in your system browser or your machine's administrator
-  confirmed that this error is safe to ignore.
+- You have verified the certificate chain is valid, using your system browser,
+  or you have confirmed with your machine's administrator that this error is safe to ignore.
 
 To do this:
 
@@ -145,28 +129,29 @@ If you experience issues with GitLab Duo Chat related to JCEF (Java Chromium Emb
 
 ## Required information for support
 
-Before contacting Support, make sure the latest GitLab Duo plugin is installed. All releases
+Before contacting Support, make sure the latest GitLab Workflow extension is installed. All releases
 are available in the [JetBrains Marketplace](https://plugins.jetbrains.com/plugin/22325-gitlab-duo/versions),
 on the **Versions** tab.
 
 Gather this information from affected users, and provide it in your bug report:
 
 1. The error message shown to the user.
-1. Diagnostics and logs. Choose one of the following methods:
-   - Automatic (recommended):
-     - Run the `GitLab: Export Diagnostics Bundle` quick action. Available with GitLab Duo plugin 3.27.0 or later.
-     - This downloads a zip file containing IDE logs and diagnostics to a location you specify.
-   - Manual:
-     - Enable and collect [debug logs](#enable-debug-mode)
-     - Enable and collect [Language Server debug logs](#enable-gitlab-language-server-debug-logs)
-     - Capture [logs output](#get-debug-logs)
-     - Run `GitLab: Diagnostics` from the quick actions menu and copy the Markdown output
+1. Workflow and Language Server logs:
+   - [Debug logs](#enable-debug-mode).
+   - [Language Server debug logs](#enable-gitlab-language-server-debug-logs).
+   - [Logs output](#get-debug-logs)
+1. Diagnostics output. In your IntelliJ product, go to **Help** > **Diagnostics Tools** > **Collect Troubleshooting Information**.
+   - In the **About** section, copy the **Build Version**.
+   - For plugin-specific versions: in the **Plugins** section, copy the output.
+1. System details. In your IntelliJ product, go to **Help** > **Diagnostics Tools** > **Collect Troubleshooting Information**.
+   - For the operating system type and version: in the dialog, copy **Operating System**.
+   - For the machine specifications, copy the `System` section.
 1. Describe the scope of impact. How many users are affected?
 1. Describe how to reproduce the error. Include a screen recording, if possible.
 1. Describe how other GitLab Duo features are affected:
    - Is GitLab Quick Chat functional?
    - Is Code Suggestions working?
-   - Does GitLab Duo Chat in the Web IDE return responses?
+   - Does Web IDE Duo Chat return responses?
 1. Perform extension isolation testing. Try disabling (or uninstalling) all other extensions to determine
    if another extension is causing the issue. This helps determine if the problem is with our extension,
    or from an external source.

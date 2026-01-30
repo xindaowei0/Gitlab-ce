@@ -28,12 +28,15 @@ Make your changes in your fork, then submit them through a merge request to the 
 To create a [confidential merge request](../merge_requests/confidential.md),
 use a personal fork of a public repository.
 
-> [!note]
-> If the upstream project is archived, the fork relationship is automatically removed.
-> Merge requests that were closed due to a broken fork relationship are not reopened
-> if the fork relationship is later restored.
-> 
-> For more information, see [Archive a project](../working_with_projects.md#archive-a-project).
+{{< alert type="note" >}}
+
+If the upstream project is archived, the fork relationship is automatically removed.
+Merge requests that were closed due to a broken fork relationship are not reopened
+if the fork relationship is later restored.
+
+For more information, see [Archive a project](../working_with_projects.md#archive-a-project).
+
+{{< /alert >}}
 
 ## Create a fork
 
@@ -106,7 +109,7 @@ Prerequisites:
 
 To update your fork from the GitLab UI:
 
-1. On the top bar, select **Search or go to**.
+1. On the left sidebar, select **Search or go to**. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **View all my projects**.
 1. Select the fork you want to update.
 1. Below the dropdown list for branch name, find the **Forked from** ({{< icon name="fork" >}})
@@ -159,8 +162,11 @@ A fork can be configured as a mirror of the upstream if all these conditions are
 This method updates your fork once per hour, with no manual `git pull` required.
 For instructions, read [Configure pull mirroring](mirror/pull.md#configure-pull-mirroring).
 
-> [!warning]
-> With mirroring, before approving a merge request, you are asked to sync. You should automate it.
+{{< alert type="warning" >}}
+
+With mirroring, before approving a merge request, you are asked to sync. You should automate it.
+
+{{< /alert >}}
 
 ## Merge changes back upstream
 
@@ -182,15 +188,18 @@ Prerequisites:
 
 - You must be a project owner to unlink a fork.
 
-> [!warning]
-> If you remove a fork relationship, you can't send new merge requests to the source.
-> Any existing open merge requests from the fork to the source are also closed.
-> If anyone has forked your repository, their fork also loses the relationship.
-> To restore the fork relationship, [use the API](../../../api/project_forks.md#create-a-fork-relationship-between-projects).
+{{< alert type="warning" >}}
+
+If you remove a fork relationship, you can't send new merge requests to the source.
+Any existing open merge requests from the fork to the source are also closed.
+If anyone has forked your repository, their fork also loses the relationship.
+To restore the fork relationship, [use the API](../../../api/project_forks.md#create-a-fork-relationship-between-projects).
+
+{{< /alert >}}
 
 To remove a fork relationship:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **General**.
 1. Expand **Advanced**.
 1. In the **Remove fork relationship** section, select **Remove fork relationship**.

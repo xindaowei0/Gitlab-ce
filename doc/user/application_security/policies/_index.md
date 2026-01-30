@@ -83,7 +83,7 @@ subgroups and their projects), excluding the project with ID `64`.
 
 ```yaml
 - name: Enforce specified scans in every default branch pipeline
-  description: This policy enforces secret detection and SAST scans for the default branch
+  description: This policy enforces Secret Detection and SAST scans for the default branch
   enabled: true
   rules:
   - type: pipeline
@@ -125,9 +125,9 @@ The Owner role and custom roles with the `manage_security_policy_link` permissio
 
 | Organization unit | Group owner or group `manage_security_policy_link` permission | Subgroup owner or subgroup `manage_security_policy_link` permission | Project owner or project `manage_security_policy_link` permission |
 |-------------------|---------------------------------------------------------------|---------------------------------------------------------------------|-------------------------------------------------------------------|
-| Group             | {{< yes >}} | {{< no >}}  | {{< no >}}  |
-| Subgroup          | {{< yes >}} | {{< yes >}} | {{< no >}}  |
-| Project           | {{< yes >}} | {{< yes >}} | {{< yes >}} |
+| Group             | {{< icon name="check-circle" >}} Yes                          | {{< icon name="dotted-circle" >}} No                                | {{< icon name="dotted-circle" >}} No                              |
+| Subgroup          | {{< icon name="check-circle" >}} Yes                          | {{< icon name="check-circle" >}} Yes                                | {{< icon name="dotted-circle" >}} No                              |
+| Project           | {{< icon name="check-circle" >}} Yes                          | {{< icon name="check-circle" >}} Yes                                | {{< icon name="check-circle" >}} Yes                              |
 
 ### Required permissions
 
@@ -138,8 +138,11 @@ To create and manage security policies:
   - You must be the project owner.
   - You must be a group member with permissions to create projects in the group.
 
-> [!note]
-> If you're not a group member, you may face limitations in adding or editing policies for your project. The ability to create and manage policies requires permissions to create projects in the group. Make sure you have the required permissions in the group, even when working with project-level policies.
+{{< alert type="note" >}}
+
+If you're not a group member, you may face limitations in adding or editing policies for your project. The ability to create and manage policies requires permissions to create projects in the group. Make sure you have the required permissions in the group, even when working with project-level policies.
+
+{{< /alert >}}
 
 ## Policy recommendations
 
@@ -199,7 +202,7 @@ The Policies page displays deployed policies for all available environments. You
 policy's information (for example, description or enforcement status), and create and edit deployed
 policies:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Secure** > **Policies**.
 
 ![Policies List Page](img/policies_list_v17_7.png)
@@ -210,7 +213,7 @@ A green checkmark in the first column indicates that the policy is enabled and e
 
 Use the policy editor to create, edit, and delete policies:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Secure** > **Policies**.
    - To create a new policy, select **New policy** which is located in the **Policies** page's header.
      You can then select which type of policy to create.
@@ -263,8 +266,11 @@ experiments:
 
 After you enable the option, any change to the security policies made with the GitLab [policy editor](#policy-editor) creates annotation comments next to the IDs in the `policy.yml` file.
 
-> [!note]
-> To apply the annotations, you must use the policy editor. If you edit the `policy.yml` file manually (for example, with a Git commit), the annotations are not applied.
+{{< alert type="note" >}}
+
+To apply the annotations, you must use the policy editor. If you edit the `policy.yml` file manually (for example, with a Git commit), the annotations are not applied.
+
+{{< /alert>}}
 
 For example:
 
@@ -286,8 +292,11 @@ approval_policy:
     - 203 # security-approvers
 ```
 
-> [!note]
-> When you apply annotations for the first time, GitLab creates the annotations for all IDs in the `policy.yml` file, including those in policies that you aren't editing.
+{{< alert type="note" >}}
+
+When you apply annotations for the first time, GitLab creates the annotations for all IDs in the `policy.yml` file, including those in policies that you aren't editing.
+
+{{< /alert >}}
 
 ## GitLab Security Policy Bot user
 
@@ -329,15 +338,18 @@ Be aware of the following limitations for the GitLab Security Policy Bot:
 
 ### Security troubleshooting
 
-> [!warning]
-> Vulnerability with abuse reports: GitLab Security Policy Bot instances can be banned or deleted through the abuse reporting system, which can prevent scheduled pipelines from running. Administrators should be aware that:
->
-> - Reporting a Security Policy Bot for abuse can lead to the bot being banned or deleted.
-> - Banning or deleting the bot causes scheduled pipelines to fail.
-> - Once banned, you cannot restore the bot through standard administrative actions.
-> - Security policy enforcement is completely disrupted until the bot is restored.
->
-> To prevent accidental disruption of security policies, administrators should exercise caution when processing abuse reports for internal user accounts.
+{{< alert type="warning" >}}
+
+Vulnerability with abuse reports: GitLab Security Policy Bot instances can be banned or deleted through the abuse reporting system, which can prevent scheduled pipelines from running. Administrators should be aware that:
+
+- Reporting a Security Policy Bot for abuse can lead to the bot being banned or deleted.
+- Banning or deleting the bot causes scheduled pipelines to fail.
+- Once banned, you cannot easily restore the bot through standard administrative actions.
+- Security policy enforcement is completely disrupted until the bot is restored.
+
+To prevent accidental disruption of security policies, administrators should exercise caution when processing abuse reports for internal user accounts.
+
+{{< /alert >}}
 
 If you experience issues with Security Policy Bot functionality:
 

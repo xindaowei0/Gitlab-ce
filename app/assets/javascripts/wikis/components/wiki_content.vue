@@ -41,8 +41,6 @@ export default {
       const tocComponent = new TableOfContentsComponent({ propsData: { headings } }).$mount();
       const tocContainer = document.querySelector('.js-wiki-toc');
 
-      if (!tocContainer) return;
-
       tocContainer.innerHTML = '';
       tocContainer.appendChild(tocComponent.$el);
     },
@@ -56,7 +54,6 @@ export default {
           data: { content },
         } = await axios.get(this.contentApi, { params: { render_html: true } });
         this.content = content;
-        this.isLoadingContent = false;
 
         this.$nextTick()
           .then(() => {
@@ -71,8 +68,9 @@ export default {
             });
           });
       } catch (e) {
-        this.isLoadingContent = false;
         this.loadingContentFailed = true;
+      } finally {
+        this.isLoadingContent = false;
       }
     },
   },

@@ -2,7 +2,6 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: REST API to retrieve CI/CD job details, retry and cancel jobs, run manual jobs, and access job logs.
 title: Jobs API
 ---
 
@@ -21,9 +20,12 @@ Get a list of jobs in a project.
 
 By default, this request returns 20 results at a time because the API results [are paginated](rest/_index.md#pagination)
 
-> [!note]
-> This endpoint supports both offset-based and [keyset-based](rest/_index.md#keyset-based-pagination) pagination, but keyset-based
-> pagination is strongly recommended when requesting consecutive pages of results.
+{{< alert type="note" >}}
+
+This endpoint supports both offset-based and [keyset-based](rest/_index.md#keyset-based-pagination) pagination, but keyset-based
+pagination is strongly recommended when requesting consecutive pages of results.
+
+{{< /alert >}}
 
 ```plaintext
 GET /projects/:id/jobs
@@ -219,7 +221,6 @@ The `status` field in job responses and the `scope` parameter for filtering jobs
 - `scheduled`: Job has been scheduled but execution hasn't started.
 - `skipped`: Job was skipped due to conditions or dependencies.
 - `success`: Job completed successfully.
-- `waiting_for_callback`: Job is waiting for a callback from an external service.
 - `waiting_for_resource`: Job is waiting for resources to become available.
 
 ## List pipeline jobs
@@ -230,7 +231,7 @@ By default, this request returns 20 results at a time because the API results [a
 
 This endpoint:
 
-- [Returns data for any pipeline](pipelines.md#retrieve-a-single-pipeline) including [child pipelines](../ci/pipelines/downstream_pipelines.md#parent-child-pipelines).
+- [Returns data for any pipeline](pipelines.md#get-a-single-pipeline) including [child pipelines](../ci/pipelines/downstream_pipelines.md#parent-child-pipelines).
 - Does not return retried jobs in the response by default.
 - Sorts jobs by ID in descending order (newest first).
 
@@ -896,8 +897,11 @@ Example of response:
 }
 ```
 
-> [!note]
-> Prior to GitLab 17.0, this endpoint does not support trigger jobs.
+{{< alert type="note" >}}
+
+Prior to GitLab 17.0, this endpoint does not support trigger jobs.
+
+{{< /alert >}}
 
 ## Erase a job
 
@@ -963,9 +967,12 @@ Example of response:
 }
 ```
 
-> [!note]
-> You can't delete archived jobs with the API, but you can
-> [delete job artifacts and logs from jobs completed before a specific date](../administration/cicd/job_artifacts_troubleshooting.md#delete-old-builds-and-artifacts)
+{{< alert type="note" >}}
+
+You can't delete archived jobs with the API, but you can
+[delete job artifacts and logs from jobs completed before a specific date](../administration/cicd/job_artifacts_troubleshooting.md#delete-old-builds-and-artifacts)
+
+{{< /alert >}}
 
 ## Run a job
 

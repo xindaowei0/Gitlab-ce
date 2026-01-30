@@ -43,9 +43,12 @@ When you have any of these resources open, GitLab Duo knows about them.
 - Epics (GitLab Duo Enterprise only)
 - [Other work item types](../work_items/_index.md#work-item-types) (GitLab Duo Enterprise only)
 
-> [!note]
-> In the IDEs, secrets and sensitive values that match known formats are redacted before
-> they are sent to GitLab Duo Chat.
+{{< alert type="note" >}}
+
+In the IDEs, secrets and sensitive values that match known formats are redacted before
+they are sent to GitLab Duo Chat.
+
+{{< /alert >}}
 
 In the UI, when you're in a merge request, GitLab Duo also knows about:
 
@@ -103,10 +106,13 @@ The following context is available to Code Suggestions.
 - Code selected in your editor.
 - [Repository X-Ray files](../project/repository/code_suggestions/repository_xray.md).
 
-> [!note]
-> Secrets and sensitive values that match known formats are redacted before
-> they are used to generate code.
-> This applies to files added by using `/include`.
+{{< alert type="note" >}}
+
+Secrets and sensitive values that match known formats are redacted before
+they are used to generate code.
+This applies to files added by using `/include`.
+
+{{< /alert >}}
 
 #### Change what Code Suggestions uses for context
 
@@ -149,7 +155,7 @@ To change open files being used as context:
 1. Search for GitLab Workflow in the list, and select the gear icon.
 1. Select **Settings**.
 1. In your **User** settings, search for `open tabs`.
-1. Under **GitLab** > **Duo Code Suggestions: Open Tabs Context**,
+1. Under **GitLab › Duo Code Suggestions: Open Tabs Context**,
    select or clear **Use the contents of open tabs as context**.
 
 {{< /tab >}}
@@ -171,9 +177,15 @@ To change open files being used as context:
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/514124) in GitLab 17.9 [with a flag](../../administration/feature_flags/_index.md) named `code_suggestions_include_context_imports`. Disabled by default.
 - [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/514124) in GitLab 17.11.
-- Feature flag `code_suggestions_include_context_imports` [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/536129) in GitLab 18.0.
 
 {{< /history >}}
+
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 Use the imported files in your IDE to provide context about your code project. Imported file context is supported for JavaScript and TypeScript files, including `.js`, `.jsx`, `.ts`, `.tsx`, and `.vue` file types.
 
@@ -193,17 +205,13 @@ Use the imported files in your IDE to provide context about your code project. I
 
 {{< /history >}}
 
-You can control which project content is excluded as context for GitLab Duo.
-Use this feature to protect sensitive information, like password and configuration files.
+You can control which project content is excluded as context for GitLab Duo. Use this to protect sensitive information such as password files and configuration files.
 
-When you exclude content, all GitLab Duo features, with the exception of [GitLab Duo Chat (Classic)](../gitlab_duo_chat/_index.md),
-exclude this information as context.
+For Duo Chat, excluded context is enforced within [GitLab Duo Chat (Agentic)](../gitlab_duo_chat/agentic_chat.md). Excluded context is not enforced within [GitLab Duo Chat (Classic)](../gitlab_duo_chat/_index.md).
 
 ### Manage GitLab Duo context exclusions
 
-To specify content that GitLab Duo excludes:
-
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **General**.
 1. Under **GitLab Duo**, in the **GitLab Duo context exclusions** section, select **Manage exclusions**.
 1. Specify which project files and directories are excluded from GitLab Duo context, and select **Save exclusions**.

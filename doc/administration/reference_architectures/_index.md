@@ -15,13 +15,50 @@ title: Reference architectures
 
 The GitLab reference architectures are validated, production-ready environment designs for deploying GitLab at scale. Each architecture provides detailed specifications that you can use or adapt based on your requirements.
 
+## Available reference architectures
+
+The following reference architectures are available as recommended starting points for your environment.
+
+The architectures are named in terms of peak load, based on user count or requests per second (RPS). RPS is calculated based on average real data.
+
+{{< alert type="note" >}}
+
+Each architecture is designed to be [scalable and elastic](#scaling-an-environment). They can be adjusted accordingly based on your workload, upwards or downwards. For example, some known heavy scenarios such as using [large monorepos](#large-monorepos) or notable [additional workloads](#additional-workloads).
+
+{{< /alert >}}
+
+For details about what each reference architecture is tested against, see the **Testing Methodology** section of each page.
+
+### GitLab package (Omnibus)
+
+The following is the list of Linux package based reference architectures:
+
+- [Up to 20 RPS or 1,000 users](1k_users.md) <span style="color: #74717A;">_API: 20 RPS, Web: 2 RPS, Git (Pull): 2 RPS, Git (Push): 1 RPS_</span>
+- [Up to 40 RPS or 2,000 users](2k_users.md) <span style="color: #74717A;">_API: 40 RPS, Web: 4 RPS, Git (Pull): 4 RPS, Git (Push): 1 RPS_</span>
+- [Up to 60 RPS or 3,000 users](3k_users.md) <span style="color: #74717A;">_API: 60 RPS, Web: 6 RPS, Git (Pull): 6 RPS, Git (Push): 1 RPS_</span>
+- [Up to 100 RPS or 5,000 users](5k_users.md) <span style="color: #74717A;">_API: 100 RPS, Web: 10 RPS, Git (Pull): 10 RPS, Git (Push): 2 RPS_</span>
+- [Up to 200 RPS or 10,000 users](10k_users.md) <span style="color: #74717A;">_API: 200 RPS, Web: 20 RPS, Git (Pull): 20 RPS, Git (Push): 4 RPS_</span>
+- [Up to 500 RPS or 25,000 users](25k_users.md) <span style="color: #74717A;">_API: 500 RPS, Web: 50 RPS, Git (Pull): 50 RPS, Git (Push): 10 RPS_</span>
+- [Up to 1000 RPS or 50,000 users](50k_users.md) <span style="color: #74717A;">_API: 1000 RPS, Web: 100 RPS, Git (Pull): 100 RPS, Git (Push): 20 RPS_</span>
+
+### Cloud native hybrid
+
+The following is a list of Cloud Native Hybrid reference architectures, where select recommended components can be run in Kubernetes:
+
+- [Up to 40 RPS or 2,000 users](2k_users.md#cloud-native-hybrid-reference-architecture-with-helm-charts-alternative) <span style="color: #74717A;">_API: 40 RPS, Web: 4 RPS, Git (Pull): 4 RPS, Git (Push): 1 RPS_</span>
+- [Up to 60 RPS or 3,000 users](3k_users.md#cloud-native-hybrid-reference-architecture-with-helm-charts-alternative) <span style="color: #74717A;">_API: 60 RPS, Web: 6 RPS, Git (Pull): 6 RPS, Git (Push): 1 RPS_</span>
+- [Up to 100 RPS or 5,000 users](5k_users.md#cloud-native-hybrid-reference-architecture-with-helm-charts-alternative) <span style="color: #74717A;">_API: 100 RPS, Web: 10 RPS, Git (Pull): 10 RPS, Git (Push): 2 RPS_</span>
+- [Up to 200 RPS or 10,000 users](10k_users.md#cloud-native-hybrid-reference-architecture-with-helm-charts-alternative) <span style="color: #74717A;">_API: 200 RPS, Web: 20 RPS, Git (Pull): 20 RPS, Git (Push): 4 RPS_</span>
+- [Up to 500 RPS or 25,000 users](25k_users.md#cloud-native-hybrid-reference-architecture-with-helm-charts-alternative) <span style="color: #74717A;">_API: 500 RPS, Web: 50 RPS, Git (Pull): 50 RPS, Git (Push): 10 RPS_</span>
+- [Up to 1000 RPS or 50,000 users](50k_users.md#cloud-native-hybrid-reference-architecture-with-helm-charts-alternative) <span style="color: #74717A;">_API: 1000 RPS, Web: 100 RPS, Git (Pull): 100 RPS, Git (Push): 20 RPS_</span>
+
 ## Before you start
 
-First, consider whether GitLab Self-Managed is the right choice for you and your requirements.
+First, consider whether a self-managed approach is the right choice for you and your requirements.
 
 Running any application in production is complex, and the same applies for GitLab. While we aim to make this as smooth as possible, there are still the general complexities based on your design. Typically you have to manage all aspects such as hardware, operating systems, networking, storage, security, GitLab itself, and more. This includes both the initial setup of the environment and the longer term maintenance.
 
-You must have a working knowledge of running and maintaining applications in production if you decide to go down this route. If you aren't in this position, our [Professional Services](https://about.gitlab.com/services/#implementation-services) team offers implementation services. Those who want a more managed solution long term, can explore our other offerings such as [GitLab SaaS](../../subscriptions/manage_users_and_seats.md#gitlabcom-billing-and-usage) or [GitLab Dedicated](../../subscriptions/gitlab_dedicated/_index.md).
+You must have a working knowledge of running and maintaining applications in production if you decide to go down this route. If you aren't in this position, our [Professional Services](https://about.gitlab.com/services/#implementation-services) team offers implementation services. Those who want a more managed solution long term, can explore our other offerings such as [GitLab SaaS](../../subscriptions/gitlab_com/_index.md) or [GitLab Dedicated](../../subscriptions/gitlab_dedicated/_index.md).
 
 If you are considering using the GitLab Self-Managed approach, we encourage you to read through this page in full, specifically the following sections:
 
@@ -33,7 +70,7 @@ If you are considering using the GitLab Self-Managed approach, we encourage you 
 
 The reference architectures are designed to strike a balance between three important factors: performance, resilience, and cost. They are designed to make it easier to set up GitLab at scale. However, it can still be a challenge to know which one meets your requirements and where to start accordingly.
 
-As a general guide, the more performant or resilient you want your environment to be, the more complex it is.
+As a general guide, **the more performant and/or resilient you want your environment to be, the more complex it is**.
 
 This section explains the things to consider when picking a reference architecture.
 
@@ -41,7 +78,7 @@ This section explains the things to consider when picking a reference architectu
 
 The right architecture size depends primarily on your environment's expected peak load. The most objective measure of this load is through peak Requests per Second (RPS) coming into the environment.
 
-Each architecture is designed to handle specific RPS targets for different types of requests (API, Web, Git). These details are described in the "Testing Methodology" section on each page.
+Each architecture is designed to handle specific RPS targets for different types of requests (API, Web, Git). These details are described in the **Testing Methodology** section on each page.
 
 For comprehensive RPS analysis and data-driven sizing decisions, see [reference architecture sizing](sizing.md), which
 provides:
@@ -65,50 +102,94 @@ For quick RPS estimation, some potential options include:
 
 If you can't determine your RPS, we provide an alternative sizing method based on equivalent User Count by Load Category. This count is mapped to typical RPS values, considering both manual and automated usage.
 
-## Available reference architectures
+#### Initial sizing guide
 
-The following reference architectures are available as recommended starting points for your environment.
+To determine which architecture to pick for the expected load, see the following initial sizing guide table:
 
-The architectures are named in terms of peak load, based on user count or requests per second (RPS). RPS is calculated based on average real data.
+<table class="ra-table">
+  <col>
+  <tr>
+    <th style="text-align: center" rowspan="2"><br/>Load Category</th>
+    <th style="text-align: center" colspan="4" scope="colgroup">Requests per Second (RPS)</th>
+    <th rowspan="2" style="text-align: center"><br/>Typical User Count</th>
+    <th rowspan="2" style="text-align: center"><br/>Reference Architecture</th>
+  </tr>
+  <tr>
+    <th scope="col" style="text-align: center">API</th>
+    <th scope="col" style="text-align: center">Web</th>
+    <th scope="col" style="text-align: center">Git Pull</th>
+    <th scope="col" style="text-align: center">Git Push</th>
+  </tr>
+  <tr>
+    <td>X Small</td>
+    <td>20</td>
+    <td>2</td>
+    <td>2</td>
+    <td>1</td>
+    <td>1,000</td>
+    <th scope="row"><a href="https://docs.gitlab.com/ee/administration/reference_architectures/1k_users.html">Up to 20 RPS or 1,000 users</a></th>
+  </tr>
+  <tr>
+    <td>Small</td>
+    <td>40</td>
+    <td>4</td>
+    <td>4</td>
+    <td>1</td>
+    <td>2,000</td>
+    <th scope="row"><a href="https://docs.gitlab.com/ee/administration/reference_architectures/2k_users.html">Up to 40 RPS or 2,000 users</a></th>
+  </tr>
+  <tr>
+    <td>Medium</td>
+    <td>60</td>
+    <td>6</td>
+    <td>6</td>
+    <td>1</td>
+    <td>3,000</td>
+    <th scope="row"><a href="https://docs.gitlab.com/ee/administration/reference_architectures/3k_users.html">Up to 60 RPS or 3,000 users</a></th>
+  </tr>
+  <tr>
+    <td>Large</td>
+    <td>100</td>
+    <td>10</td>
+    <td>10</td>
+    <td>2</td>
+    <td>5,000</td>
+    <th scope="row"><a href="https://docs.gitlab.com/ee/administration/reference_architectures/5k_users.html">Up to 100 RPS or 5,000 users</a></th>
+  </tr>
+  <tr>
+    <td>X Large</td>
+    <td>200</td>
+    <td>20</td>
+    <td>20</td>
+    <td>4</td>
+    <td>10,000</td>
+    <th scope="row"><a href="https://docs.gitlab.com/ee/administration/reference_architectures/10k_users.html">Up to 200 RPS or 10,000 users</a></th>
+  </tr>
+  <tr>
+    <td>2X Large</td>
+    <td>500</td>
+    <td>50</td>
+    <td>50</td>
+    <td>10</td>
+    <td>25,000</td>
+    <th scope="row"><a href="https://docs.gitlab.com/ee/administration/reference_architectures/25k_users.html">Up to 500 RPS or 25,000 users</a></th>
+  </tr>
+  <tr>
+    <td>3X Large</td>
+    <td>1000</td>
+    <td>100</td>
+    <td>100</td>
+    <td>20</td>
+    <td>50,000</td>
+    <th scope="row"><a href="https://docs.gitlab.com/ee/administration/reference_architectures/50k_users.html">Up to 1000 RPS or 50,000 users</a></th>
+  </tr>
+</table>
 
-> [!note]
-> Each architecture is designed to be [scalable and elastic](#scaling-an-environment). They can be adjusted accordingly based on your workload, upwards or downwards. For example, some known heavy scenarios such as using [large monorepos](#large-monorepos) or notable [additional workloads](#additional-workloads).
+{{< alert type="note" >}}
 
-For details about what each reference architecture is tested against, see the "Testing Methodology" section of each page.
+Before you select an initial architecture, review this section thoroughly. Consider other factors such as High Availability (HA) or use of large monorepos because they may impact the choice beyond just RPS or user count.
 
-### Initial sizing guide
-
-To determine which architecture to pick for the expected load, see the following initial sizing guide tables.
-
-> [!note]
-> Before you select an initial architecture, review this section thoroughly. Consider other factors such as High Availability (HA) or use of large monorepos because they may impact the choice beyond just RPS or user count.
-
-#### GitLab package (Omnibus)
-
-The following is the list of Linux package based reference architectures:
-
-| Size                     | Users  | API RPS | Web RPS | Git (Pull) RPS | Git (Push) RPS |
-|--------------------------|--------|---------|---------|----------------|----------------|
-| [X Small](1k_users.md)   | 1,000  | 20      | 2       | 2              | 1              |
-| [Small](2k_users.md)     | 2,000  | 40      | 4       | 4              | 1              |
-| [Medium](3k_users.md)    | 3,000  | 60      | 6       | 6              | 1              |
-| [Large](5k_users.md)     | 5,000  | 100     | 10      | 10             | 2              |
-| [X Large](10k_users.md)  | 10,000 | 200     | 20      | 20             | 4              |
-| [2X Large](25k_users.md) | 25,000 | 500     | 50      | 50             | 10             |
-| [3X Large](50k_users.md) | 50,000 | 1000    | 100     | 100            | 20             |
-
-#### Cloud native hybrid
-
-The following is a list of Cloud Native Hybrid reference architectures, where select recommended components can be run in Kubernetes:
-
-| Size                                                                                             | Users  | API RPS | Web RPS | Git (Pull) RPS | Git (Push) RPS |
-|--------------------------------------------------------------------------------------------------|--------|---------|---------|----------------|----------------|
-| [Small](2k_users.md#cloud-native-hybrid-reference-architecture-with-helm-charts-alternative)     | 2,000  | 40      | 4       | 4              | 1              |
-| [Medium](3k_users.md#cloud-native-hybrid-reference-architecture-with-helm-charts-alternative)    | 3,000  | 60      | 6       | 6              | 1              |
-| [Large](5k_users.md#cloud-native-hybrid-reference-architecture-with-helm-charts-alternative)     | 5,000  | 100     | 10      | 10             | 2              |
-| [X Large](10k_users.md#cloud-native-hybrid-reference-architecture-with-helm-charts-alternative)  | 10,000 | 200     | 20      | 20             | 4              |
-| [2X Large](25k_users.md#cloud-native-hybrid-reference-architecture-with-helm-charts-alternative) | 25,000 | 500     | 50      | 50             | 10             |
-| [3X Large](50k_users.md#cloud-native-hybrid-reference-architecture-with-helm-charts-alternative) | 50,000 | 1000    | 100     | 100            | 20             |
+{{< /alert >}}
 
 #### If in doubt, start large, monitor, and then scale down
 
@@ -162,9 +243,7 @@ In most cases, the downtime required for doing an upgrade shouldn't be substanti
 As an additional layer of HA resilience, you can deploy select components in Kubernetes, known as a Cloud Native Hybrid reference architecture. For stability
 reasons, stateful components such as Gitaly [cannot be deployed in Kubernetes](#stateful-components-in-kubernetes).
 
-> [!note]
-> Cloud Native Hybrid is an alternative and more advanced setup compared to a standard reference architecture.
-> Running services in Kubernetes is complex. Use this setup only if you have strong working knowledge and experience in Kubernetes.
+Cloud Native Hybrid is an alternative and more **advanced** setup compared to a standard reference architecture. Running services in Kubernetes is complex. **Use this setup** only if you have strong working knowledge and experience in Kubernetes.
 
 ### GitLab Geo (Cross Regional Distribution / Disaster Recovery)
 
@@ -177,11 +256,10 @@ requires at least two separate environments:
 
 If the primary site becomes unavailable, you can fail over to one of the secondary sites.
 
-> [!note]
-> Use this **advanced and complex** setup only if DR is
-> a key requirement for your environment. You must also make additional decisions
-> on how each site is configured. For example, if each secondary site would be the
-> same architecture as the primary or if each site is configured for HA.
+Use this **advanced and complex** setup only if DR is
+a key requirement for your environment. You must also make additional decisions
+on how each site is configured. For example, if each secondary site would be the
+same architecture as the primary or if each site is configured for HA.
 
 ### Large monorepos / Additional workloads
 
@@ -213,17 +291,17 @@ graph TD
     accDescr: Key considerations for selecting architecture including expected load, HA requirements, and additional workload factors.
 
    L0A(<b>What Reference Architecture should I use?</b>)
-   L1A(<b>What is your expected load?</b>)
+   L1A(<b>What is your <a href=#expected-load-rps--user-count>expected load</a>?</b>)
 
    L2A("60 RPS / 3,000 users or more?")
    L2B("40 RPS / 2,000 users or less?")
 
-   L3A("Do you need HA?<br>(or zero-downtime upgrades)")
+   L3A("<a href=#do-you-need-high-availability-ha>Do you need HA?</a><br>(or zero-downtime upgrades)")
    L3B[Do you have experience with<br/>and want additional resilience<br/>with select components in Kubernetes?]
 
    L4A><b>Recommendation</b><br><br>60 RPS / 3,000 user architecture with HA<br>and supported reductions]
-   L4B><b>Recommendation</b><br><br>Architecture closest to expected load with HA]
-   L4C><b>Recommendation</b><br><br>Cloud Native Hybrid architecture<br>closest to expected load]
+   L4B><b>Recommendation</b><br><br>Architecture closest to <a href=#expected-load-rps--user-count>expected load</a> with HA]
+   L4C><b>Recommendation</b><br><br>Cloud Native Hybrid architecture<br>closest to <a href=#expected-load-rps--user-count>expected load</a>]
    L4D>"<b>Recommendation</b><br><br>Standalone 20 RPS / 1,000 user or 40 RPS / 2,000 user<br/>architecture with Backups"]
 
    L0A --> L1A
@@ -236,18 +314,20 @@ graph TD
    L2B --> L3A
    L3A -->|Yes| L4A
    L3A -->|No| L4D
-   L5A("Do you need cross regional distribution</br> or disaster recovery?") --> |Yes| L6A><b>Additional Recommendation</b><br><br> GitLab Geo]
+   L5A("<a href=#gitlab-geo-cross-regional-distribution--disaster-recovery>Do you need cross regional distribution</br> or disaster recovery?"</a>) --> |Yes| L6A><b>Additional Recommendation</b><br><br> GitLab Geo]
    L4A ~~~ L5A
    L4B ~~~ L5A
    L4C ~~~ L5A
    L4D ~~~ L5A
 
-   L5B("Do you have Large Monorepos or expect</br> to have substantial additional workloads?") --> |Yes| L6B><b>Additional Recommendations</b><br><br>Start large, monitor and scale down<br><br> Contact GitLab representative or Support]
+   L5B("Do you have <a href=#large-monorepos>Large Monorepos</a> or expect</br> to have substantial <a href=#additional-workloads>additional workloads</a>?") --> |Yes| L6B><b>Additional Recommendations</b><br><br><a href=#if-in-doubt---start-large-monitor-and-scale-down>Start large, monitor and scale down</a><br><br> Contact GitLab representative or Support]
    L4A ~~~ L5B
    L4B ~~~ L5B
    L4C ~~~ L5B
    L4D ~~~ L5B
 
+classDef default fill:#FCA326
+linkStyle default fill:none,stroke:#7759C2
 ```
 
 ## Requirements
@@ -266,10 +346,17 @@ You can use any machine types that meet or exceed the specified requirements for
 
 This guidance is also applicable for any Cloud Provider services such as AWS RDS.
 
-> [!note]
-> Any "burstable" instance types are not recommended due to inconsistent performance.
+{{< alert type="note" >}}
+
+Any "burstable" instance types are not recommended due to inconsistent performance.
+
+{{< /alert >}}
+
+{{< alert type="note" >}}
 
 For details about what machine types we test against and how, refer to [validation and test results](#validation-and-test-results).
+
+{{< /alert >}}
 
 ### Supported disk types
 
@@ -308,23 +395,33 @@ Deploying across availability zones is supported and generally recommended for a
 
 Deploying across multiple self-hosted data centers is possible but requires careful consideration. This requires synchronous capable latency between centers, robust redundant network links to prevent split-brain scenarios, all centers located in the same geographic region, and deployment across an odd number of centers for proper quorum voting (like [availability zones](#availability-zones-cloud-providers)).
 
-> [!warning]
-> It may not be possible for GitLab Support to assist with infrastructure-related issues stemming from multi-data center deployments.
-> Choosing to deploy across centers is generally at your own risk.
-> Additionally, it is not supported to deploy a single [GitLab environment across different regions](#deploying-one-environment-over-multiple-regions).
-> Data centers should be in the same region.
+{{< alert type="note" >}}
+
+It may not be possible for GitLab Support to assist with infrastructure-related issues stemming from multi-data center deployments.
+Choosing to deploy across centers is generally at your own risk.
+
+{{< /alert >}}
+
+{{< alert type="warning" >}}
+
+It is not supported to deploy a single [GitLab environment across different regions](#deploying-one-environment-over-multiple-regions). Data centers should be in the same region.
+
+{{< /alert >}}
 
 ### Large Monorepos
 
 The architectures were tested with repositories of varying sizes that follow best practices.
 
-However, [large monorepos](../../user/project/repository/monorepos/_index.md) (several gigabytes or more) can significantly impact the performance of Git and in turn the environment itself.
+**However, [large monorepos](../../user/project/repository/monorepos/_index.md) (several gigabytes or more) can significantly impact the performance of Git and in turn the environment itself**.
 Their presence and how they are used can put a significant strain on the entire system from Gitaly to the underlying infrastructure.
 
 The performance implications are largely software in nature. Additional hardware resources lead to diminishing returns.
 
-> [!warning]
-> If this applies to you, we strongly recommend you follow the linked documentation and reach out to your GitLab representative or our [Support team](https://about.gitlab.com/support/) for further guidance.
+{{< alert type="warning" >}}
+
+If this applies to you, we strongly recommend you follow the linked documentation and reach out to your GitLab representative or our [Support team](https://about.gitlab.com/support/) for further guidance.
+
+{{< /alert >}}
 
 Large monorepos come with notable cost. If you have such a repository,
 follow these guidance to ensure good performance and to keep costs in check:
@@ -398,34 +495,87 @@ can be set up using the Linux package as the specifications reflect. For more de
 
 ## Recommended cloud providers and services
 
-> [!note]
-> The following lists are non-exhaustive. Other cloud providers not listed
-> here may work with the same specifications, but they have not been validated.
-> For the cloud provider services not listed here,
-> use caution because each implementation can be notably different.
-> Test thoroughly before using them in production.
+{{< alert type="note" >}}
+
+The following lists are non-exhaustive. Other cloud providers not listed
+here may work with the same specifications, but they have not been validated.
+For the cloud provider services not listed here,
+use caution because each implementation can be notably different.
+Test thoroughly before using them in production.
+
+{{< /alert >}}
 
 The following architectures are recommended for the following cloud providers based on testing and real life usage:
 
-| Reference Architecture | GCP         | AWS         | Azure                    | Bare Metal  |
-|------------------------|-------------|-------------|--------------------------|-------------|
-| Linux package          | {{< Yes >}} | {{< Yes >}} | {{< Yes >}} <sup>1</sup> | {{< Yes >}} |
-| Cloud Native Hybrid    | {{< Yes >}} | {{< Yes >}} |                          |             |
+<table>
+<thead>
+  <tr>
+    <th>Reference Architecture</th>
+    <th>GCP</th>
+    <th>AWS</th>
+    <th>Azure</th>
+    <th>Bare Metal</th>
+  </tr>
+</thead>
+<tbody>
+  <tr>
+    <td>Linux package</td>
+    <td>🟢</td>
+    <td>🟢</td>
+    <td>🟢<sup>1</sup></td>
+    <td>🟢</td>
+  </tr>
+  <tr>
+    <td>Cloud Native Hybrid</td>
+    <td>🟢</td>
+    <td>🟢</td>
+    <td></td>
+    <td></td>
+  </tr>
+</tbody>
+</table>
 
 Additionally, the following cloud provider services are recommended for use as part of the architectures:
 
-| Cloud Service  | GCP                                                    | AWS                                                | Azure                                                                                                   | Bare Metal               |
-|----------------|--------------------------------------------------------|----------------------------------------------------|---------------------------------------------------------------------------------------------------------|--------------------------|
-| Object Storage | [Cloud Storage](https://cloud.google.com/storage)      | [S3](https://aws.amazon.com/s3/)                   | [Azure Blob Storage](https://azure.microsoft.com/en-gb/products/storage/blobs)                          | [MinIO](https://min.io/) |
-| Database       | [Cloud SQL](https://cloud.google.com/sql) <sup>2</sup> | [RDS](https://aws.amazon.com/rds/)                 | [Azure Database for PostgreSQL Flexible Server](https://azure.microsoft.com/en-gb/products/postgresql/) |                          |
-| Redis          | [Memorystore](https://cloud.google.com/memorystore)    | [ElastiCache](https://aws.amazon.com/elasticache/) | [Azure Cache for Redis (Premium)](https://azure.microsoft.com/en-gb/products/cache)                     |                          |
+<table>
+<thead>
+  <tr>
+    <th>Cloud Service</th>
+    <th>GCP</th>
+    <th>AWS</th>
+    <th>Azure</th>
+    <th>Bare Metal</th>
+  </tr>
+</thead>
+<tbody>
+  <tr>
+    <td>Object Storage</td>
+    <td>🟢 &nbsp; <a href="https://cloud.google.com/storage" target="_blank">Cloud Storage</a></td>
+    <td>🟢 &nbsp; <a href="https://aws.amazon.com/s3/" target="_blank">S3</a></td>
+    <td>🟢 &nbsp; <a href="https://azure.microsoft.com/en-gb/products/storage/blobs" target="_blank">Azure Blob Storage</a></td>
+    <td>🟢 &nbsp; <a href="https://min.io/" target="_blank">MinIO</a></td>
+  </tr>
+  <tr>
+    <td>Database</td>
+    <td>🟢 &nbsp; <a href="https://cloud.google.com/sql" target="_blank" rel="noopener noreferrer">Cloud SQL<sup>1</sup></a></td>
+    <td>🟢 &nbsp; <a href="https://aws.amazon.com/rds/" target="_blank" rel="noopener noreferrer">RDS</a></td>
+    <td>🟢 &nbsp; <a href="https://azure.microsoft.com/en-gb/products/postgresql/" target="_blank" rel="noopener noreferrer">Azure Database for PostgreSQL Flexible Server</a></td>
+    <td></td>
+  </tr>
+  <tr>
+    <td>Redis</td>
+    <td>🟢 &nbsp; <a href="https://cloud.google.com/memorystore" target="_blank" rel="noopener noreferrer">Memorystore</a></td>
+    <td>🟢 &nbsp; <a href="https://aws.amazon.com/elasticache/" target="_blank" rel="noopener noreferrer">ElastiCache</a></td>
+      <td>🟢 &nbsp; <a href="https://azure.microsoft.com/en-gb/products/cache" target="_blank" rel="noopener noreferrer">Azure Cache for Redis (Premium)</a></td>
+    <td></td>
+  </tr>
+</tbody>
+</table>
 
 <!-- Disable ordered list rule https://github.com/DavidAnson/markdownlint/blob/main/doc/Rules.md#md029---ordered-list-item-prefix -->
 <!-- markdownlint-disable MD029 -->
-1. To ensure good performance, deploy the [Premium tier of Azure Cache for Redis](https://learn.microsoft.com/en-us/azure/azure-cache-for-redis/cache-overview#service-tiers).
-2. For optimal performance, especially in larger environments (500 RPS / 25k users or higher),
-   use the [Enterprise Plus edition](https://cloud.google.com/sql/docs/editions-intro) for GCP Cloud SQL.
-   You might have to adjust the maximum connections higher than the service's defaults, depending on your workload.
+1. For optimal performance, especially in larger environments (500 RPS / 25k users or higher), use the [Enterprise Plus edition](https://cloud.google.com/sql/docs/editions-intro) for GCP Cloud SQL. You might have to adjust the maximum connections higher than the service's defaults, depending on your workload.
+2. To ensure good performance, deploy the [Premium tier of Azure Cache for Redis](https://learn.microsoft.com/en-us/azure/azure-cache-for-redis/cache-overview#service-tiers).
 <!-- markdownlint-enable MD029 -->
 
 ### Best practices for the database services
@@ -455,6 +605,7 @@ Consider the following when using external database services:
 The following database cloud provider services are not recommended due to lack of support or known issues:
 
 - [Amazon Aurora](https://aws.amazon.com/rds/aurora/) is incompatible and not supported. For more details, see [14.4.0](https://archives.docs.gitlab.com/17.3/ee/update/versions/gitlab_14_changes/#1440).
+- [Azure Database for PostgreSQL Single Server](https://azure.microsoft.com/en-gb/products/postgresql/#overview) is not supported as the service is now deprecated and runs on an unsupported version of PostgreSQL. It also has notable performance and stability issues.
 - [Google AlloyDB](https://cloud.google.com/alloydb) and [Amazon RDS Multi-AZ DB cluster](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/multi-az-db-clusters-concepts.html) are not tested and are not recommended. Both solutions are not expected to work with GitLab Geo.
   - [Amazon RDS Multi-AZ DB instance](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZSingleStandby.html) is a separate product and is supported.
 
@@ -468,8 +619,11 @@ Use an [external Redis service](../redis/replication_and_failover_external.md#re
 
 Redis is primarily single threaded. For environments targeting the 200 RPS / 10,000 users class or larger, separate the instances into cache & persistent data to achieve optimum performance.
 
-> [!note]
-> Serverless variants of Redis services are not supported at this time.
+{{< alert type="note" >}}
+
+Serverless variants of Redis services are not supported at this time.
+
+{{< /alert >}}
 
 ### Best practices for object storage
 
@@ -487,7 +641,7 @@ issues.
 These architectures use the official Linux packages or [Helm Charts](https://docs.gitlab.com/charts/) to
 install and configure the various components. The components are
 installed on separate machines (virtualized or Bare Metal). Machine hardware
-requirements listed in the "Configuration" columns on specific reference architecture pages. Equivalent VM standard sizes are listed
+requirements listed in the **Configuration** column. Equivalent VM standard sizes are listed
 in the GCP/AWS/Azure columns of each [available architecture](#available-reference-architectures).
 
 You can run GitLab components on Docker, including Docker Compose. Docker is well supported and provides consistent specifications across environments.
@@ -548,8 +702,11 @@ Each reference architecture is tested against specific throughput targets based 
 
 The listed RPS targets were selected based on real customer data of total environmental loads corresponding to the user count, including CI and other workloads.
 
-> [!note]
-> Network latency between components in test environments was observed at <5 ms but note this is not intended as a hard requirement.
+{{< alert type="note" >}}
+
+Network latency between components in test environments was observed at <5 ms but note this is not intended as a hard requirement.
+
+{{< /alert >}}
 
 ### Test coverage and results
 
@@ -570,8 +727,11 @@ In this section you can find links to documentation for relevant areas and speci
 
 The reference architectures are designed as a starting point, and are elastic and scalable throughout. You might want to adjust the environment for your specific needs after deployment for reasons such as additional performance capacity or reduced costs. This behavior is expected. Scaling can be done iteratively or wholesale to the next architecture size, if metrics suggest that a component is exhausted.
 
-> [!note]
-> If a component is continuously exhausting its given resources, reach out to our [Support team](https://about.gitlab.com/support/) before performing any significant scaling.
+{{< alert type="note" >}}
+
+If a component is continuously exhausting its given resources, reach out to our [Support team](https://about.gitlab.com/support/) before performing any significant scaling.
+
+{{< /alert >}}
 
 For most components, vertical and horizontal scaling can be applied as usual. However, before doing so, be aware of the following caveats:
 
@@ -587,8 +747,11 @@ You should take an iterative approach when scaling downwards, to ensure there ar
 
 In some cases, scaling a component significantly may result in knock on effects for downstream components, impacting performance. The architectures are designed with balance in mind to ensure components that depend on each other are congruent in terms of specifications. Notably scaling a component may result in additional throughput being passed to the other components it depends on. As a result, you could have to scale these other dependent components as well. To determine this, monitor the saturation metrics of all dependent services before scaling. If multiple interdependent components show saturation, they should be scaled together in a coordinated manner rather than sequentially, preventing bottlenecks from simply shifting between components.
 
-> [!note]
-> The architectures have been designed to have elasticity to accommodate an upstream component being scaled. However, reach out to our [Support team](https://about.gitlab.com/support/) before you make any significant changes to your environment to be safe.
+{{< alert type="note" >}}
+
+The architectures have been designed to have elasticity to accommodate an upstream component being scaled. However, reach out to our [Support team](https://about.gitlab.com/support/) before you make any significant changes to your environment to be safe.
+
+{{< /alert >}}
 
 The following components can impact others when they have been significantly scaled:
 
@@ -613,15 +776,21 @@ For more information, see the following documentation:
 Upgrading a reference architecture environment is the same as any other GitLab environment. For more information, see
 [upgrade GitLab](../../update/_index.md). [Zero-downtime upgrades](#zero-downtime-upgrades) are also available.
 
-> [!note]
-> You should upgrade a reference architecture in the same order as you created it.
+{{< alert type="note" >}}
+
+You should upgrade a reference architecture in the same order as you created it.
+
+{{< /alert >}}
 
 ### Monitoring
 
 You can monitor your infrastructure and [GitLab](../monitoring/_index.md) using various options. See the selected monitoring solution's documentation for more information.
 
-> [!note]
-> GitLab application is bundled with [Prometheus and various Prometheus compatible exporters](../monitoring/prometheus/_index.md) that could be hooked into your solution.
+{{< alert type="note" >}}
+
+GitLab application is bundled with [Prometheus and various Prometheus compatible exporters](../monitoring/prometheus/_index.md) that could be hooked into your solution.
+
+{{< /alert >}}
 
 ## Update history
 
@@ -767,3 +936,19 @@ You can find a full history of changes [on the GitLab project](https://gitlab.co
 - [2021-02-12](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/51928): Added documentation for setting up Gitaly Cluster for the 10k Reference Architecture.
 - [2021-02-09](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/52249): Added the first iteration of the 10k Cloud Native Hybrid reference architecture.
 - [2021-01-07](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/50573): Added documentation for using Patroni as PostgreSQL replication manager.
+
+<style>
+table.ra-table td {
+  border-top: 1px solid #dbdbdb;
+  border-left: 1px solid #dbdbdb;
+  border-right: 1px solid #dbdbdb;
+  border-bottom: 1px solid #dbdbdb;
+}
+
+table.ra-table th {
+  border-top: 1px solid #dbdbdb;
+  border-left: 1px solid #dbdbdb;
+  border-right: 1px solid #dbdbdb;
+  border-bottom: 1px solid #dbdbdb;
+}
+</style>

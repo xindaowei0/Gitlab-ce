@@ -37,9 +37,12 @@ Users with the Developer role for the upstream public repository inherit those u
 permissions in your downstream private fork without action by you. These users can
 immediately push code to branches in your private fork to help fix the confidential issue.
 
-> [!warning]
-> Your private fork might expose confidential information if you create it in a different
-> namespace than the upstream repository. The two namespaces might not contain the same users.
+{{< alert type="warning" >}}
+
+Your private fork might expose confidential information if you create it in a different
+namespace than the upstream repository. The two namespaces might not contain the same users.
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -50,7 +53,7 @@ Prerequisites:
 
 To create a confidential merge request:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Plan** > **Issues** and find the issue you want to create a merge request for.
 1. Scroll below the issue description, and select **Create confidential merge request**.
 1. Select the item that meets your needs:

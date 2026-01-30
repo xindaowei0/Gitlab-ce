@@ -37,8 +37,11 @@ Follow the steps below on how to use this React Native Mobile App sample project
   1. Configure the required CI/CD variables in your project settings
   1. Make sure the project is marked as a CI/CD catalog project. For more information, see [publish a component project](../../ci/components/_index.md#publish-a-component-project).
 
-  > [!note]
-  > There is a public GitLab Snyk component on GitLab.com, if you are on SaaS, and you are able to access the public GitLab Snyk component, to set up your own Snyk CI/CD catalog project is not needed, and you can follow the documentation in the public GitLab Snyk component on GitLab.com to use the component directly.
+  {{< alert type="note" >}}
+
+  There is a public GitLab Snyk component on GitLab.com, if you are on SaaS, and you are able to access the public GitLab Snyk component, to set up your own Snyk CI/CD catalog project is not needed, and you can follow the documentation in the public GitLab Snyk component on GitLab.com to use the component directly.
+
+  {{< /alert >}}
 
 - Use the Change Control Workflow with ServiceNow solution pack to configure the DevOps Change Velocity integration with GitLab to automate change request creation in ServiceNow for deployments require change controls. See the documentation for the [change control workflow with ServiceNow solution component](../../solutions/components/integrated_servicenow.md), and work with your account team to get an access code to download the Change Control Workflow with ServiceNow solution package.
 - Copy the CI YAML files into your project:
@@ -72,24 +75,24 @@ generic packages to the package registry.
 
 The pipeline consists of the following stages and jobs:
 
-1. `prebuild`
-   - `unit test`
-   - `Snyk scans`
-1. `build`
-   - `build IoS package`
-   - `build Android package`
-1. `test`
-   - `dependency scanning`
-   - `SAST scanning`
-1. `functional-test`
-   - `upload_ios/android_app_to_sauce_labs`
-   - `automated_test_appium_saucelabs`
-1. `app-distribution`
-   - `app_distribution_sauce_android`
-   - `app_distribution_sauce_ios`
-1. `beta-release`
-   - `beta-release-dev`
-   - `beta-release-approval`
+1. prebuild
+   - unit test
+   - Snyk scans
+1. build
+   - build IoS package
+   - build Android package
+1. test
+   - dependency scanning
+   - SAST scanning
+1. functional-test
+   - upload_ios/android_app_to_sauce_labs
+   - automated_test_appium_saucelabs
+1. app-distribution
+   - app_distribution_sauce_android
+   - app_distribution_sauce_ios
+1. beta-release
+   - beta-release-dev
+   - beta-release-approval
 
 ## Prerequisites
 
@@ -166,7 +169,7 @@ In order for the pipeline to communicate with ServiceNow, the webhook integratio
 
 | Variable | Description | Example Value |
 |----------|-------------|---------------|
-| `SNOW_URL` | URL of your ServiceNow instance| `https://<SNOW_INSTANCE>.com/` |
+| `SNOW_URL` | URL of your SeriveNow instance| `https://<SNOW_INSTANCE>.com/` |
 | `SNOW_TOOLID` | ServiceNow instance ID  | `3b5w345629212105c5ddaccwonworw2` |
 | `SNOW_TOKEN` | API token to access ServiceNow| `Oxxxxxxxxxx` |
 

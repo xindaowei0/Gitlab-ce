@@ -213,11 +213,11 @@ describe('RelatedIssuesBlock', () => {
   describe('renders correct icon when', () => {
     [
       {
-        icon: 'work-item-issue',
+        icon: 'issues',
         issuableType: 'issue',
       },
       {
-        icon: 'work-item-epic',
+        icon: 'epic',
         issuableType: 'epic',
       },
     ].forEach(({ issuableType, icon }) => {
@@ -263,7 +263,7 @@ describe('RelatedIssuesBlock', () => {
         false,
       );
       expect(toggleButton.attributes('aria-expanded')).toBe('false');
-      expect(findRelatedIssuesBody().isVisible()).toBe(false);
+      expect(findRelatedIssuesBody().exists()).toBe(false);
     });
   });
 

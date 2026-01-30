@@ -7,42 +7,21 @@ import (
 	"io"
 	"net/http"
 	"slices"
-	"strings"
 	"sync"
 	"time"
 
-	redsync "github.com/go-redsync/redsync/v4"
-	redis "github.com/redis/go-redis/v9"
 	pb "gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/clients/gopb/contract"
 
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/api"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/log"
 
 	"github.com/gorilla/websocket"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 )
 
-const wsWriteDeadline = 60 * time.Second
 const wsCloseTimeout = 5 * time.Second
 const wsStopWorkflowTimeout = 10 * time.Second
-
-// ClientCapabilities is how gitlab-lsp -> workhorse -> Duo Workflow Service communicates
-// capabilities that can be used by Duo Workflow Service without breaking
-// backwards compatibility. We intersect the capabilities of all parties and
-// then new behavior can only depend on that behavior if it makes it all the
-// way through. Whenever you add to this list you must also update the constant in
-// ee/app/assets/javascripts/ai/duo_agentic_chat/utils/workflow_socket_utils.js
-// and gitlab-lsp .
-var ClientCapabilities = []string{
-	"shell_command",
-	"incremental_streaming",
-}
-
-var errFailedToAcquireLockError = errors.New("handleWebSocketMessages: failed to acquire lock")
-var errUsageQuotaExceededError = errors.New("handleWebSocketMessages: usage quota exceeded")
 
 var normalClosureErrCodes = []int{websocket.CloseGoingAway, websocket.CloseNormalClosure}
 
@@ -60,7 +39,6 @@ type websocketConn interface {
 	WriteMessage(int, []byte) error
 	WriteControl(int, []byte, time.Time) error
 	SetReadDeadline(time.Time) error
-	SetWriteDeadline(time.Time) error
 	Close() error
 }
 
@@ -70,39 +48,23 @@ type workflowStream interface {
 	CloseSend() error
 }
 
-type selfHostedWorkflowStream interface {
-	Send(*pb.TrackSelfHostedClientEvent) error
-	Recv() (*pb.TrackSelfHostedAction, error)
-	CloseSend() error
-}
-
 type runner struct {
-	rails              *api.API
-	backend            http.Handler
-	token              string
-	originalReq        *http.Request
-	marshalBuf         []byte
-	conn               websocketConn
-	wf                 workflowStream
-	client             *Client
-	sendMu             sync.Mutex
-	mcpManager         mcpManager
-	lockManager        *workflowLockManager
-	workflowID         string
-	mutex              *redsync.Mutex
-	lockFlow           bool
-	cloudServiceClient *Client
-	cloudServiceStream selfHostedWorkflowStream
+	rails       *api.API
+	backend     http.Handler
+	token       string
+	originalReq *http.Request
+	marshalBuf  []byte
+	conn        websocketConn
+	wf          workflowStream
+	client      *Client
+	sendMu      sync.Mutex
+	mcpManager  mcpManager
 }
 
-func newRunner(conn websocketConn, rails *api.API, backend http.Handler, r *http.Request, cfg *api.DuoWorkflow, rdb *redis.Client) (*runner, error) {
+func newRunner(conn websocketConn, rails *api.API, backend http.Handler, r *http.Request, cfg *api.DuoWorkflow) (*runner, error) {
 	userAgent := r.Header.Get("User-Agent")
 
-	if cfg.Service == nil {
-		return nil, fmt.Errorf("failed to initialize client: Service configuration is nil")
-	}
-
-	client, err := NewClient(cfg.Service, userAgent)
+	client, err := NewClient(cfg.ServiceURI, cfg.Headers, cfg.Secure, userAgent)
 	if err != nil {
 		return nil, fmt.Errorf("failed to initialize client: %v", err)
 	}
@@ -118,43 +80,16 @@ func newRunner(conn websocketConn, rails *api.API, backend http.Handler, r *http
 		log.WithRequest(r).WithError(err).Info("failed to initialize MCP server(s)")
 	}
 
-	lockFlow := cfg.LockConcurrentFlow
-
-	if lockFlow && rdb == nil {
-		log.WithRequest(r).Info("Workflow locking will be skipped as redis is not configured")
-		lockFlow = false
-	}
-
-	var cloudServiceClient *Client
-	var cloudServiceStream selfHostedWorkflowStream
-
-	if cfg.CloudServiceForSelfHosted != nil && cfg.CloudServiceForSelfHosted.URI != "" {
-		cloudServiceClient, err = NewClient(cfg.CloudServiceForSelfHosted, userAgent)
-		if err != nil {
-			return nil, fmt.Errorf("failed to initialize cloud service client: %v", err)
-		}
-
-		cloudServiceStream, err = cloudServiceClient.TrackSelfHostedExecuteWorkflow(r.Context())
-		if err != nil {
-			_ = cloudServiceClient.Close()
-			return nil, fmt.Errorf("failed to initialize cloud service stream: %v", err)
-		}
-	}
-
 	return &runner{
-		rails:              rails,
-		backend:            backend,
-		token:              cfg.Service.Headers["x-gitlab-oauth-token"],
-		originalReq:        r,
-		marshalBuf:         make([]byte, ActionResponseBodyLimit),
-		conn:               conn,
-		wf:                 wf,
-		client:             client,
-		mcpManager:         mcpManager,
-		lockManager:        newWorkflowLockManager(rdb),
-		lockFlow:           lockFlow,
-		cloudServiceClient: cloudServiceClient,
-		cloudServiceStream: cloudServiceStream,
+		rails:       rails,
+		backend:     backend,
+		token:       cfg.Headers["x-gitlab-oauth-token"],
+		originalReq: r,
+		marshalBuf:  make([]byte, ActionResponseBodyLimit),
+		conn:        conn,
+		wf:          wf,
+		client:      client,
+		mcpManager:  mcpManager,
 	}, nil
 }
 
@@ -163,17 +98,6 @@ func (r *runner) Execute(ctx context.Context) error {
 
 	go r.handleWebSocketMessages(errCh)
 	go r.handleAgentMessages(ctx, errCh)
-
-	// Unfortunately the lock is acquired in handleWebSocketMessage.  This is
-	// because the workflowID is not known until after we see the startReq. But
-	// we need to keep it as long as either of these connections is running. So
-	// we release it here instead.
-	defer func() {
-		if r.lockFlow {
-			log.WithRequest(r.originalReq).Info("Releasing lock for workflow")
-			r.lockManager.releaseLock(ctx, r.mutex, r.workflowID)
-		}
-	}()
 
 	return <-errCh
 }
@@ -207,11 +131,7 @@ func (r *runner) handleAgentMessages(ctx context.Context, errCh chan<- error) {
 			if err == io.EOF {
 				errCh <- nil // Expected error when a workflow ends
 			} else {
-				// Check if this is a RESOURCE_EXHAUSTED error indicating quota exceeded
-				if r.isUsageQuotaExceededError(err) {
-					err = errUsageQuotaExceededError
-				}
-				errCh <- fmt.Errorf("handleAgentMessages: failed to read a gRPC message: %w", err)
+				errCh <- fmt.Errorf("handleAgentMessages: failed to read a gRPC message: %v", err)
 			}
 			return
 		}
@@ -227,15 +147,7 @@ func (r *runner) Close() error {
 	r.sendMu.Lock()
 	defer r.sendMu.Unlock()
 
-	var cloudServiceErrs error
-	if r.cloudServiceStream != nil {
-		cloudServiceErrs = errors.Join(r.cloudServiceStream.CloseSend())
-	}
-	if r.cloudServiceClient != nil {
-		cloudServiceErrs = errors.Join(cloudServiceErrs, r.cloudServiceClient.Close())
-	}
-
-	return errors.Join(r.wf.CloseSend(), r.client.Close(), r.closeWebSocketConnection(), r.mcpManager.Close(), cloudServiceErrs)
+	return errors.Join(r.wf.CloseSend(), r.client.Close(), r.closeWebSocketConnection(), r.mcpManager.Close())
 }
 
 func (r *runner) closeWebSocketConnection() error {
@@ -271,19 +183,7 @@ func (r *runner) handleWebSocketMessage(message []byte) error {
 	}
 
 	if startReq := response.GetStartRequest(); startReq != nil {
-		// Acquire distributed lock when workflow starts
-		if r.lockFlow {
-			if err := r.acquireWorkflowLock(startReq); err != nil {
-				return err
-			}
-		}
-
 		startReq.McpTools = append(startReq.McpTools, r.mcpManager.Tools()...)
-		startReq.PreapprovedTools = append(startReq.PreapprovedTools, r.mcpManager.PreApprovedTools()...)
-		startReq.ClientCapabilities = intersectClientCapabilities(startReq.ClientCapabilities)
-		log.WithRequest(r.originalReq).WithFields(log.Fields{
-			"client_capabilities": startReq.ClientCapabilities,
-		}).Info("Sending startRequest")
 	}
 
 	log.WithContextFields(r.originalReq.Context(), log.Fields{
@@ -301,37 +201,6 @@ func (r *runner) handleWebSocketMessage(message []byte) error {
 		return fmt.Errorf("handleWebSocketMessage: failed to write a gRPC message: %v", err)
 	}
 
-	return nil
-}
-
-// Returns the intersection of what gitlab-lsp passed in and what workhorse
-// supports.
-func intersectClientCapabilities(fromClient []string) []string {
-	var result = []string{}
-
-	for _, cap := range ClientCapabilities {
-		if slices.Contains(fromClient, cap) {
-			result = append(result, cap)
-		}
-	}
-
-	return result
-}
-
-func (r *runner) acquireWorkflowLock(startReq *pb.StartWorkflowRequest) error {
-	r.workflowID = startReq.WorkflowID
-
-	if r.workflowID == "" {
-		log.WithRequest(r.originalReq).Error("No workflow ID provided in StartWorkflowRequest")
-		return fmt.Errorf("handleWebSocketMessage: no workflow ID provided in StartWorkflowRequest")
-	}
-
-	mutex, err := r.lockManager.acquireLock(r.originalReq.Context(), r.workflowID)
-	if err != nil {
-		return errFailedToAcquireLockError
-	}
-
-	r.mutex = mutex
 	return nil
 }
 
@@ -394,54 +263,6 @@ func (r *runner) handleAgentAction(ctx context.Context, action *pb.Action) error
 		if err := r.threadSafeSend(event); err != nil {
 			return fmt.Errorf("handleAgentAction: failed to send gRPC message: %v", err)
 		}
-	case *pb.Action_TrackLlmCallForSelfHosted:
-		if r.cloudServiceStream == nil {
-			return fmt.Errorf("handleAgentAction: cloud service stream not initialized")
-		}
-
-		trackAction := action.GetTrackLlmCallForSelfHosted()
-
-		log.WithContextFields(ctx, log.Fields{
-			"request_id":  action.GetRequestID(),
-			"workflow_id": trackAction.WorkflowID,
-		}).Info("Sending TrackLlmCallForSelfHosted to cloud service")
-
-		clientEvent := &pb.TrackSelfHostedClientEvent{
-			RequestID:            action.GetRequestID(),
-			WorkflowID:           trackAction.WorkflowID,
-			FeatureQualifiedName: trackAction.FeatureQualifiedName,
-			FeatureAiCatalogItem: trackAction.FeatureAiCatalogItem,
-		}
-
-		if err := r.cloudServiceStream.Send(clientEvent); err != nil {
-			return fmt.Errorf("handleAgentAction: failed to send to cloud service: %v", err)
-		}
-
-		selfHostedAction, err := r.cloudServiceStream.Recv()
-		if err != nil {
-			return fmt.Errorf("handleAgentAction: failed to receive from cloud service: %v", err)
-		}
-
-		log.WithContextFields(ctx, log.Fields{
-			"request_id": selfHostedAction.GetRequestID(),
-		}).Info("Received acknowledgment from cloud service")
-
-		event := &pb.ClientEvent{
-			Response: &pb.ClientEvent_ActionResponse{
-				ActionResponse: &pb.ActionResponse{
-					RequestID: action.GetRequestID(),
-					ResponseType: &pb.ActionResponse_PlainTextResponse{
-						PlainTextResponse: &pb.PlainTextResponse{
-							Response: "authenticated",
-						},
-					},
-				},
-			},
-		}
-
-		if err := r.threadSafeSend(event); err != nil {
-			return fmt.Errorf("handleAgentAction: failed to send gRPC message: %v", err)
-		}
 	default:
 		return r.sendActionToWs(action)
 	}
@@ -454,11 +275,6 @@ func (r *runner) sendActionToWs(action *pb.Action) error {
 	r.marshalBuf, err = marshaler.MarshalAppend(r.marshalBuf[:0], action)
 	if err != nil {
 		return fmt.Errorf("sendActionToWs: failed to unmarshal action: %v", err)
-	}
-
-	deadline := time.Now().Add(wsWriteDeadline)
-	if deadlineErr := r.conn.SetWriteDeadline(deadline); deadlineErr != nil {
-		return fmt.Errorf("sendActionToWs: failed to set write deadline: %v", deadlineErr)
 	}
 
 	if err = r.conn.WriteMessage(websocket.BinaryMessage, r.marshalBuf); err != nil {
@@ -474,23 +290,6 @@ func (r *runner) threadSafeSend(event *pb.ClientEvent) error {
 	r.sendMu.Lock()
 	defer r.sendMu.Unlock()
 	return r.wf.Send(event)
-}
-
-// isUsageQuotaExceededError checks if the error is a gRPC RESOURCE_EXHAUSTED error
-// indicating that the consumer has exceeded their usage quota.
-func (r *runner) isUsageQuotaExceededError(err error) bool {
-	// Extract gRPC status from the error
-	st, ok := status.FromError(err)
-	if !ok {
-		return false
-	}
-
-	// Check if the error code is RESOURCE_EXHAUSTED and contains the quota exceeded message
-	if st.Code() == codes.ResourceExhausted {
-		return strings.Contains(st.Message(), "USAGE_QUOTA_EXCEEDED")
-	}
-
-	return false
 }
 
 func (r *runner) stopWorkflow(reason string, closeErr error) error {

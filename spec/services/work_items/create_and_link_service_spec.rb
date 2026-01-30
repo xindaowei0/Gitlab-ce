@@ -15,7 +15,7 @@ RSpec.describe WorkItems::CreateAndLinkService, feature_category: :portfolio_man
     {
       title: 'Awesome work item',
       description: 'please fix',
-      work_item_type_id: build(:work_item_system_defined_type, :task).id
+      work_item_type_id: WorkItems::Type.default_by_type(:task).id
     }
   end
 
@@ -23,7 +23,7 @@ RSpec.describe WorkItems::CreateAndLinkService, feature_category: :portfolio_man
     # Ensure support bot user is created so creation doesn't count towards query limit
     # and we don't try to obtain an exclusive lease within a transaction.
     # See https://gitlab.com/gitlab-org/gitlab/-/issues/509629
-    create(:support_bot)
+    Users::Internal.support_bot_id
   end
 
   shared_examples 'successful work item and link creator' do

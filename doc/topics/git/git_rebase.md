@@ -29,12 +29,15 @@ While most rebases are performed against `main`, you can rebase against any othe
 branch. You can also specify a different remote repository.
 For example, `upstream` instead of `origin`.
 
-> [!warning]
-> `git rebase` rewrites the commit history. It can cause conflicts in
-> shared branches and complex merge conflicts.
-> Instead of rebasing your branch against the default branch,
-> consider using `git pull origin master`. Pulling has similar
-> effects with less risk of compromising others' work.
+{{< alert type="warning" >}}
+
+`git rebase` rewrites the commit history. It can cause conflicts in
+shared branches and complex merge conflicts.
+Instead of rebasing your branch against the default branch,
+consider using `git pull origin master`. Pulling has similar
+effects with less risk of compromising others' work.
+
+{{< /alert >}}
 
 ## Rebase
 
@@ -229,10 +232,13 @@ Prerequisites:
    git commit -m "Resolve merge conflicts"
    ```
 
-   > [!warning]
-   > You can run `git rebase --abort` to stop the process before this point.
-   > Git aborts the rebase and rolls back the branch to the state
-   > before running `git rebase`. After you run `git rebase --continue`, you cannot abort the rebase.
+   {{< alert type="warning" >}}
+
+   You can run `git rebase --abort` to stop the process before this point.
+   Git aborts the rebase and rolls back the branch to the state
+   before running `git rebase`. After you run `git rebase --continue`, you cannot abort the rebase.
+
+   {{< /alert >}}
 
 1. Continue the rebase:
 
@@ -305,8 +311,8 @@ For CI/CD pipeline troubleshooting information, see [Debugging CI/CD pipelines](
 
 The `/rebase` command schedules a background task. The task attempts to rebase
 the changes in the source branch on the latest commit of the target branch.
-If, after using the
-[`/rebase` quick action](../../user/project/quick_actions.md#rebase),
+If, after using the `/rebase`
+[quick action](../../user/project/quick_actions.md#issues-merge-requests-and-epics),
 you see this error, a rebase cannot be scheduled:
 
 ```plaintext

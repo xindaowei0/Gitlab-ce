@@ -150,10 +150,6 @@ For example: `185/72937` granules means only a small subset of the table was sca
 
 Ensure performance validation uses real-world (or synthetic) data from large namespaces (e.g., `gitlab-org` or `gitlab-org/gitlab`).
 
-## New materialized views review
-
-Make sure materialized view is created with the `POPULATE` keyword or has a backfill migration for large datasets.
-
 ## Table Engine Specific Behavior
 
 With the **MergeTree** family, the *primary key* (i.e., `ORDER BY`) defines the sort/index, **not** a uniqueness constraint. Rows with the same primary-key values can coexist. If your ingestion pipeline may produce duplicates or updates, you must handle them at read time (or pick an engine that collapses versions).
@@ -185,8 +181,11 @@ Best practice:
 - Provide a version column (monotonic, typically a `DateTime64`).
 - Optional deleted flag (`Bool` type) for soft deletes.
 
-> [!note]
-> If you omit the version parameter, the deduplicated row after a merge is arbitrary.
+{{< alert type="note" >}}
+
+If you omit the version parameter, the deduplicated row after a merge is arbitrary.
+
+{{< /alert >}}
 
 ```sql
 CREATE TABLE items
@@ -217,11 +216,14 @@ FROM (
 WHERE deleted = false
 ```
 
-In the ClickHouse console or in the test cases you may use the `FINAL` modifier.
+In the clickhouse console or in the test cases you may use the `FINAL` modifier.
 
 ```sql
 SELECT * FROM items FINAL;
 ```
 
-> [!note]
-> Avoid FINAL in production queries. FINAL forces on-the-fly collapsing/merging and can be very expensive I/O-wise. Prefer the query-time dedup pattern mentioned above.
+{{< alert type="note" >}}
+
+Avoid FINAL in production queries. FINAL forces on-the-fly collapsing/merging and can be very expensive I/O-wise. Prefer the query-time dedup pattern mentioned above.
+
+{{< /alert >}}

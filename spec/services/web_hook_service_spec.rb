@@ -403,7 +403,7 @@ RSpec.describe WebHookService, :request_store, :clean_gitlab_redis_shared_state,
       it 'handles exceptions' do
         expect(service_instance.execute).to have_attributes(
           status: :error,
-          message: 'bad URI (is not URI?): "http://server.com/my path/"'
+          message: 'bad URI(is not URI?): "http://server.com/my path/"'
         )
         expect { service_instance.execute }.not_to raise_error
       end
@@ -515,7 +515,7 @@ RSpec.describe WebHookService, :request_store, :clean_gitlab_redis_shared_state,
             expect(service_instance.execute).to have_attributes(
               status: :error,
               message: 'Error while parsing rendered custom webhook template: invalid escaped character ' \
-                       '(after description) at line 1, column 17 [parse.c:435] in ' \
+                       '(after description) at line 1, column 17 [parse.c:315] in ' \
                        '\'{"description":"\\This has a backslash"}'
             )
             expect { service_instance.execute }.not_to raise_error
@@ -579,7 +579,7 @@ RSpec.describe WebHookService, :request_store, :clean_gitlab_redis_shared_state,
           expect(service_instance.execute).to have_attributes(
             status: :error,
             message: 'Error while parsing rendered custom webhook template: quoted string not terminated ' \
-                     '(after test) at line 1, column 16 [parse.c:497] in \'{"test":"oldrev}'
+                     '(after test) at line 1, column 16 [parse.c:377] in \'{"test":"oldrev}'
           )
           expect { service_instance.execute }.not_to raise_error
         end

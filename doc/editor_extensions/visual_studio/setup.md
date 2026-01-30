@@ -34,7 +34,7 @@ After you install the extension, connect it to your GitLab account by creating a
 
 If you are on GitLab Self-Managed, create a personal access token.
 
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Edit profile**.
 1. On the left sidebar, select **Personal access tokens**.
 1. Select **Add new token**.
@@ -82,20 +82,3 @@ You can access the extension's custom commands with keyboard shortcuts, which yo
 1. On the top bar, go to **Tools** > **Options**.
 1. Go to **Environment** > **Keyboard**. Search for `GitLab.`.
 1. Select a command, and assign it a keyboard shortcut.
-
-### Configure GitLab Duo
-
-GitLab Duo Chat and GitLab Duo Code Suggestions are enabled by default when you meet the
-prerequisites:
-
-- You have the GitLab Duo add-on and a seat assigned.
-- You open a project that is linked to a remote repository on GitLab, or you set a
-  default GitLab Duo namespace in the extension:
-  1. In Visual Studio, go to **Tools** > **Options** > **GitLab**.
-  1. Under **GitLab**, select **General**.
-  1. Enter a value for **Default namespace (DAP)**.
-  1. Select **OK**.
-- For GitLab Duo Chat (Agentic) and GitLab Duo Code Suggestions, you meet the additional
-  prerequisites:
-  - [GitLab Duo Chat (Agentic)](../../user/gitlab_duo_chat/agentic_chat.md#use-gitlab-duo-chat-in-visual-studio)
-  - [GitLab Duo Code Suggestions](../../user/project/repository/code_suggestions/set_up.md#prerequisites)

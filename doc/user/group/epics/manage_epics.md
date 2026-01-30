@@ -142,22 +142,21 @@ Prerequisites:
 
 To update multiple epics at the same time:
 
-1. On the top bar, select **Search or go to** and find your project.
-1. Select **Plan** > **Epics**.
-1. Select **Bulk edit**. On the right, a sidebar with editable fields appears.
+1. In a group, go to **Epics** > **List**.
+1. Select **Bulk edit**. A sidebar on the right appears with editable fields.
 1. Select the checkboxes next to each epic you want to edit.
-1. From the sidebar, edit the available fields.
+1. Select the appropriate fields and their values from the sidebar.
 1. Select **Update selected**.
 
 When bulk editing epics in a group, you can edit the following attributes:
 
 - State (open or closed)
 - [Assignees](#assignees)
+- [Milestone](../../project/milestones/_index.md)
 - [Labels](../../project/labels.md)
 - [Health status](#health-status)
 - [Notification](../../profile/notifications.md) subscription
 - [Confidentiality](#make-an-epic-confidential)
-- [Milestone](../../project/milestones/_index.md)
 - [Parent](#add-a-parent-epic-to-an-epic)
 
 ## Prevent truncating descriptions with **Read more**
@@ -237,9 +236,9 @@ Prerequisites:
 
 To change the assignee on an epic:
 
-1. In the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Plan** > **Epics**, then select your epic to view it.
-1. In the right sidebar, in the **Assignees** section, select **Edit**.
+1. On the right sidebar, in the **Assignees** section, select **Edit**.
 1. From the dropdown list, select the users to add as an assignee.
 1. Select any area outside the dropdown list.
 
@@ -292,10 +291,10 @@ Prerequisites:
 
 To change an epic's color:
 
-1. In the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Plan** > **Epics**.
 1. Select **New epic** or select an existing epic.
-1. In the right sidebar, in the **Color** section, select **Edit**.
+1. On the right sidebar, in the **Color** section, select **Edit**.
 1. Select an existing color or enter an RGB or hex value.
 1. Select any area outside the dialog.
 
@@ -337,7 +336,7 @@ To close an epic:
 
 - In the upper-right corner, select **More actions** ({{< icon name="ellipsis_v" >}}), then **Close epic**.
 
-You can also use the [`/close` quick action](../../project/quick_actions.md#close).
+You can also use the `/close` [quick action](../../project/quick_actions.md).
 
 ## Reopen a closed epic
 
@@ -356,17 +355,19 @@ Prerequisites:
 To do so, either:
 
 - In the upper-right corner, select **More actions** ({{< icon name="ellipsis_v" >}}) and then **Reopen epic**.
-- Use the [`/reopen` quick action](../../project/quick_actions.md#reopen).
+- Use the `/reopen` [quick action](../../project/quick_actions.md).
 
 You can also create an epic by
 [promoting an issue](../../project/issues/managing_issues.md#promote-an-issue-to-an-epic).
 
 ## Go to an epic from an issue
 
+<!-- Update this section after flag work_item_view_for_issues is removed to refer to the Parent section in the sidebar -->
+
 If an issue belongs to an epic, you can go to the parent epic from:
 
 - Breadcrumbs at the top of the issue.
-- The **Parent** section in the right sidebar.
+- The **Epic** section in the right sidebar.
 
 ## View epics list
 
@@ -383,10 +384,8 @@ Prerequisites:
 
 To view epics in a group:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Plan** > **Epics**.
-
-To set which attributes are shown for epics on the epics list, [configure display preferences](../../work_items/_index.md#configure-list-display-preferences).
 
 ### Who can view an epic
 
@@ -400,9 +399,47 @@ Whether you can view an epic depends on the [group visibility level](../../publi
 the epic's [confidentiality status](#make-an-epic-confidential):
 
 - Public group and a non-confidential epic: Anyone can view the epic.
-- Private group and non-confidential epic: You must have at least the Guest role for the group, or be a member of a project in the group or one of its subgroups.
+- Private group and non-confidential epic: You must have at least the Guest role for the group.
 - Confidential epic (regardless of group visibility): You must have at least the Planner
   role for the group.
+
+### Configure epic display preferences
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/393559) in GitLab 18.2.
+
+{{< /history >}}
+
+You can customize how epics are displayed in the epic list by showing or hiding specific metadata
+fields and configuring view preferences.
+
+GitLab saves your display preferences at different levels:
+
+- **Fields**: Saved per namespace. You can have different field visibility settings for different
+  groups and projects based on your workflow needs. For example, you can show assignee and labels
+  in one group, but hide them in another group.
+- **Your preferences**: Saved globally across all projects and groups. This ensures consistent
+  behavior for how you prefer to view work items.
+
+To configure epic display preferences:
+
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. Select **Plan** > **Epics**.
+1. In the upper-right corner, select **Display options** ({{< icon name="preferences" >}}).
+1. Under **Fields**, turn on or turn off the metadata you want to display:
+   - **Assignee**: Who the epic is assigned to.
+   - **Labels**: Epic labels.
+   - **Milestone**: Milestone information.
+   - **Dates**: Due dates and date ranges.
+   - **Health**: Health status indicators.
+   - **Blocked/Blocking**: Blocking relationship indicators.
+   - **Comments**: Comment counts.
+   - **Popularity**: Popularity metrics.
+1. Under **Your preferences**, turn on or turn off **Open items in side panel** to choose how
+   epics open when you select them:
+   - On (default): Epics open in a drawer on the right side of the screen.
+   - Off: Epics open in a full page view.
 
 ### Open epics in a drawer
 
@@ -414,7 +451,7 @@ the epic's [confidentiality status](#make-an-epic-confidential):
 
 {{< /history >}}
 
-When you select an epic from the Epics page or an epic board, it opens in a details panel.
+When you select an epic from the Epics page or an epic board, it opens in a drawer.
 You can then view and edit its details without losing context of the epic list or board.
 
 When using the drawer:
@@ -424,6 +461,9 @@ When using the drawer:
 - You can edit the epic directly in the drawer.
 - To close the drawer, select the close icon ({{< icon name="close" >}}) or press **Escape**.
 
+If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off),
+the epic opens in a details panel.
+
 #### Open an epic in full page view
 
 To open an epic in the full page view:
@@ -431,11 +471,20 @@ To open an epic in the full page view:
 - Open the epic in a new tab. From the list of epics, either:
   - Right-click the epic and open it in a new browser tab.
   - Hold <kbd>Command</kbd> or <kbd>Control</kbd> and select the epic.
-- Select an epic, and from the drawer, either:
-  - In the upper-left corner, select the issue reference, for example `my_project#123`.
-  - In the upper-right corner, select **Open in full page** ({{< icon name="maximize" >}}).
+- Select an epic, and from the drawer, in the upper-left corner, select **Open in full page** ({{< icon name="maximize" >}}).
 
-To always open issues in full page view, see [set preference whether to open items in a drawer](../../work_items/_index.md#configure-list-display-preferences).
+#### Set preference whether to open epics in a drawer
+
+To configure how epics open on the Epics page:
+
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. Select **Plan** > **Epics**.
+1. In the upper-right corner, select **Display options** ({{< icon name="preferences" >}}).
+1. Toggle **Open items in side panel**:
+   - **On** (default): Epics open in a drawer overlay.
+   - **Off**: Epics open in a full page view.
+
+Your preference is saved and remembered across all your sessions and devices.
 
 ### Cached epic count
 
@@ -466,7 +515,7 @@ You can filter the list of epics by:
 
 To filter:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Plan** > **Epics**.
 1. Select the field **Search or filter results**.
 1. From the dropdown list, select the scope or enter plain text to search by epic title or description.
@@ -528,11 +577,14 @@ or newest items to be shown first.
 
 If you're working on items that contain private information, you can make an epic confidential.
 
-> [!note]
-> A confidential epic can only contain [confidential issues](../../project/issues/confidential_issues.md)
-> and confidential child epics. However, merge requests are public, if created in a public project.
-> Read [Merge requests for confidential issues](../../project/merge_requests/confidential.md)
-> to learn how to create a confidential merge request.
+{{< alert type="note" >}}
+
+A confidential epic can only contain [confidential issues](../../project/issues/confidential_issues.md)
+and confidential child epics. However, merge requests are public, if created in a public project.
+Read [Merge requests for confidential issues](../../project/merge_requests/confidential.md)
+to learn how to create a confidential merge request.
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -543,7 +595,7 @@ To make an epic confidential:
 - **When creating an epic**: Select the checkbox next to **Turn on confidentiality**.
 - **In an existing epic**: In the upper-right corner, select **More actions** ({{< icon name="ellipsis_v" >}}). Then select **Turn on confidentiality**.
 
-You can also use the [`/confidential` quick action](../../project/quick_actions.md#confidential).
+You can also use the `/confidential` [quick action](../../project/quick_actions.md).
 
 ## Manage issues assigned to an epic
 
@@ -635,7 +687,7 @@ Prerequisites:
 
 To change the health status of an epic:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Plan** > **Epics**.
 1. Select an epic.
 1. In the right sidebar, in the **Health status** section, select **Edit**.
@@ -643,12 +695,7 @@ To change the health status of an epic:
 
 The epic's health status is updated.
 
-You can also set and clear health statuses using the [`/health_status`](../../project/quick_actions.md#health_status) and [`/clear_health_status`](../../project/quick_actions.md#clear_health_status) quick actions.
-
-### Participants
-
-Participants are users who interacted with an epic.
-For information about viewing participants, see [participants](../../participants.md).
+You can also set and clear health statuses using the `/health_status` and `/clear_health_status` [quick actions](../../project/quick_actions.md#issues-merge-requests-and-epics).
 
 ### Add an issue to an epic
 
@@ -799,7 +846,7 @@ Prerequisites:
 
 To add a parent epic:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Plan** > **Epics**.
 1. Select an epic.
 1. In the right sidebar, in the **Parent** section, select **Edit**.

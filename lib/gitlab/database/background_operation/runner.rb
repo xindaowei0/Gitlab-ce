@@ -11,12 +11,9 @@ module Gitlab
 
         def run_operation_job(worker)
           next_job = find_or_create_next_job(worker)
+          return finish_active_operation(worker) unless next_job
 
-          if next_job
-            execute_job_and_handle_failure(worker, next_job)
-          else
-            finish_active_operation(worker)
-          end
+          execute_job_and_handle_failure(worker, next_job)
         end
 
         private
@@ -24,7 +21,6 @@ module Gitlab
         attr_reader :connection, :executor
 
         def execute_job_and_handle_failure(worker, job)
-          worker.execute!
           executor.perform(job)
           adjust_operation(worker)
 
@@ -65,7 +61,7 @@ module Gitlab
           next_min, next_max = next_bounds
           max_cursor = worker.max_cursor
 
-          return if cursor_greater_than_or_equal?(next_min, max_cursor)
+          return if cursor_greater_than?(next_min, max_cursor)
 
           next_max = cursor_min(next_max, max_cursor)
           [next_min, next_max]
@@ -81,8 +77,8 @@ module Gitlab
           end
         end
 
-        def cursor_greater_than_or_equal?(cursor1, cursor2)
-          (cursor1 <=> cursor2) >= 0
+        def cursor_greater_than?(cursor1, cursor2)
+          (cursor1 <=> cursor2) > 0
         end
 
         def cursor_min(cursor1, cursor2)

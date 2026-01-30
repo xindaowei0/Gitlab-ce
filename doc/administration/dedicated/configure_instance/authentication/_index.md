@@ -18,24 +18,27 @@ GitLab Dedicated has two separate authentication contexts:
 - Switchboard authentication: How administrators sign in to manage GitLab Dedicated instances.
 - Instance authentication: How end users sign in to your GitLab Dedicated instance.
 
-Switchboard is the management console for your GitLab Dedicated instance, separate from the instance itself.
-
 ## Switchboard authentication
 
-Administrators use Switchboard to manage instances, users, and configuration.
+Administrators use GitLab Dedicated Switchboard to manage instances, users, and configuration.
 
 Switchboard supports these authentication methods:
 
 - Single sign-on (SSO) with SAML or OIDC
 - Standard GitLab.com accounts
 
+For information about Switchboard user management, see [manage users and notifications](../users_notifications.md).
+
 ### Configure Switchboard SSO
 
 Enable single sign-on (SSO) for Switchboard to integrate with your organization's identity provider.
 Switchboard supports both SAML and OIDC protocols.
 
-> [!note]
-> This configures SSO for Switchboard administrators who manage your GitLab Dedicated instance.
+{{< alert type="note" >}}
+
+This configures SSO for Switchboard administrators who manage your GitLab Dedicated instance.
+
+{{< /alert >}}
 
 To configure SSO for Switchboard:
 
@@ -63,17 +66,13 @@ GitLab provides the following information for you to configure in your identity 
 | Callback/ACS URL    | The URL where your identity provider should send SAML responses after authentication. |
 | Required attributes | Attributes that must be included in the SAML response. At minimum, an attribute mapped to `email` is required. |
 
-When configuring your identity provider, make sure to encrypt SAML assertions.
-GitLab can provide encryption and signing certificates when needed.
+If you require encrypted responses, GitLab can provide the necessary certificates upon request.
 
-Refer to your identity provider's documentation for certificate import steps.
-For Entra ID (Azure AD), see:
+{{< alert type="note" >}}
 
-- [Configure Microsoft Entra SAML token encryption](https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/howto-saml-token-encryption?tabs=azure-portal)
-- [Enforce signed SAML authentication requests](https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/howto-enforce-signed-saml-authentication)
+GitLab Dedicated does not support IdP-initiated SAML.
 
-> [!note]
-> GitLab Dedicated does not support IdP-initiated SAML.
+{{< /alert >}}
 
 #### OIDC parameters for Switchboard
 
@@ -95,22 +94,6 @@ GitLab provides the following information for you to configure in your identity 
 | Required claims        | The specific user information that must be included in the authentication token payload. At minimum, a claim mapped to the user's email address is required. |
 
 Additional configuration details might be required depending on your OIDC provider.
-
-### Troubleshooting
-
-When configuring SAML SSO for Switchboard, you might encounter the following issues.
-
-#### Error: `Invalid SAML response received...`
-
-This error occurs because Switchboard expects encrypted SAML assertions,
-but your identity provider is not configured to encrypt them:
-
-```plaintext
-Invalid SAML response received: Responses must contain exactly one Encrypted Assertion
-```
-
-To resolve this issue, ensure the encryption certificate provided by GitLab
-is imported and enabled in your IdP application settings.
 
 ## Instance authentication
 

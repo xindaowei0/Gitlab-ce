@@ -18,14 +18,15 @@ the [Azure Marketplace](https://azuremarketplace.microsoft.com/en-us/marketplace
 This tutorial describes installing GitLab
 Enterprise Edition in a single Virtual Machine (VM).
 
-## Prerequisites
+## Prerequisite
 
-- An Azure account. Use one of the following methods:
-  - If you or your company already have an account with a subscription, use that account.
-  - [Create a free account](https://azure.microsoft.com/en-us/free/), which grants you a $200 credit to explore Azure for 30 days. For more information, see [Azure free account](https://azure.microsoft.com/en-us/pricing/offers/ms-azr-0044p/).
-  - If you have an MSDN subscription, activate your Azure subscriber benefits. Your MSDN
-    subscription gives you recurring Azure credits every month.
-- Administrator access to maintain your GitLab instance.
+You need an account on Azure. Use of the following methods to obtain an account:
+
+- If you or your company already have an account with a subscription, use that account.
+  If not, you can [create a free account](https://azure.microsoft.com/en-us/free/), which grants you a $200 credit to explore Azure for 30 days. For more information, see [Azure free account](https://azure.microsoft.com/en-us/pricing/offers/ms-azr-0044p/).
+- If you have an MSDN subscription, you can activate your Azure subscriber benefits. Your MSDN
+  subscription gives you recurring Azure credits every month, so you can use
+  those credits and try out GitLab.
 
 ## Deploy and configure GitLab
 
@@ -43,13 +44,16 @@ create a new VM:
 For the sake of this guide, let's create the VM from scratch, so
 select **Create**.
 
-> [!note]
-> Be aware that Azure incurs compute charges whenever your VM is
-> active (known as "allocated"), even if you're using free trial
-> credits.
-> [how to properly shutdown an Azure VM to save money](https://build5nines.com/properly-shutdown-azure-vm-to-save-money/).
-> See the [Azure pricing calculator](https://azure.microsoft.com/en-us/pricing/calculator/)
-> to learn how much resources can cost.
+{{< alert type="note" >}}
+
+Be aware that Azure incurs compute charges whenever your VM is
+active (known as "allocated"), even if you're using free trial
+credits.
+[how to properly shutdown an Azure VM to save money](https://build5nines.com/properly-shutdown-azure-vm-to-save-money/).
+See the [Azure pricing calculator](https://azure.microsoft.com/en-us/pricing/calculator/)
+to learn how much resources can cost.
+
+{{< /alert >}}
 
 After you create the virtual machine, use the information in the following
 sections to configure it.
@@ -185,9 +189,12 @@ To set up the GitLab external URL:
    ssh -i <private key path> gitlab-azure@gitlab-prod.eastus.cloudapp.azure.com
    ```
 
-   > [!note]
-   > If you need to reset your credentials, read
-   > [how to reset SSH credentials for a user on an Azure VM](https://learn.microsoft.com/en-us/troubleshoot/azure/virtual-machines/linux/troubleshoot-ssh-connection#reset-ssh-credentials-for-a-user).
+   {{< alert type="note" >}}
+
+   If you need to reset your credentials, read
+   [how to reset SSH credentials for a user on an Azure VM](https://learn.microsoft.com/en-us/troubleshoot/azure/virtual-machines/linux/troubleshoot-ssh-connection#reset-ssh-credentials-for-a-user).
+
+   {{< /alert >}}
 
 1. Open `/etc/gitlab/gitlab.rb` with your editor.
 1. Find `external_url` and replace it with your own domain name. For the sake
@@ -250,7 +257,7 @@ in this section whenever you need to update GitLab.
 
 To determine the version of GitLab you're currently running:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Overview** > **Dashboard**.
 1. Find the version under the **Components** table.
 
@@ -274,10 +281,13 @@ To update GitLab to the latest version:
    and can take time to complete. During this time, the terminal shows various update tasks being
    completed in your terminal.
 
-   > [!note]
-   > If you get an error like
-   > `E: The repository 'https://packages.gitlab.com/gitlab/gitlab-ee/debian buster InRelease' is not signed.`,
-   > see the [troubleshooting section](#update-the-gpg-key-for-the-gitlab-repositories).
+   {{< alert type="note" >}}
+
+   If you get an error like
+   `E: The repository 'https://packages.gitlab.com/gitlab/gitlab-ee/debian buster InRelease' is not signed.`,
+   see the [troubleshooting section](#update-the-gpg-key-for-the-gitlab-repositories).
+
+   {{< /alert >}}
 
 1. After the update process is complete, a message like the
    following appears:
@@ -305,9 +315,12 @@ This section describes common errors you can encounter.
 
 ### Update the GPG key for the GitLab repositories
 
-> [!note]
-> This is a temporary fix until the GitLab image is updated with the new
-> GPG key.
+{{< alert type="note" >}}
+
+This is a temporary fix until the GitLab image is updated with the new
+GPG key.
+
+{{< /alert >}}
 
 The pre-configured GitLab image in Azure (provided by Bitnami) uses
 a GPG key [deprecated in April 2020](https://about.gitlab.com/blog/2020/03/30/gpg-key-for-gitlab-package-repositories-metadata-changing/).

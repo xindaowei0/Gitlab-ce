@@ -1,5 +1,5 @@
 ---
-stage: Analytics
+stage: Plan
 group: Optimize
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Value stream analytics
@@ -146,8 +146,11 @@ The following table gives an overview of the pre-defined stages in value stream 
 | Review    | The median time taken to review a merge request that has a closing issue pattern, between its creation and until it's merged. |
 | Staging   | The median time between merging a merge request that has a closing issue pattern until the very first deployment to a [production environment](#production-environment). If there isn't a production environment, this is not tracked. |
 
-> [!note]
-> Value stream analytics works on timestamp data and aggregates only the final start and stop events of the stage. For items that move back and forth between stages multiple times, the stage time is calculated solely from the final events' timestamps.
+{{< alert type="note" >}}
+
+Value stream analytics works on timestamp data and aggregates only the final start and stop events of the stage. For items that move back and forth between stages multiple times, the stage time is calculated solely from the final events' timestamps.
+
+{{< /alert >}}
 
 ### Example workflow
 
@@ -211,8 +214,11 @@ For example, a stage tracks when the `in progress` label is added and removed, w
 With the original calculation method, the duration is five hours (from 9:00 to 14:00).
 With cumulative label event duration calculation enabled, the duration is three hours (9:00 to 10:00 and 12:00 to 14:00).
 
-> [!note]
-> When you upgrade your GitLab version to 16.10 (or to a higher version), existing label-based value stream analytics stages are automatically reaggregated using the background aggregation process.
+{{< alert type="note" >}}
+
+When you upgrade your GitLab version to 16.10 (or to a higher version), existing label-based value stream analytics stages are automatically reaggregated using the background aggregation process.
+
+{{< /alert >}}
 
 #### Reaggregate data after upgrade
 
@@ -291,7 +297,7 @@ Prerequisites:
 
 To view value stream analytics for your group or project:
 
-1. On the top bar, select **Search or go to** and find your project or group.
+1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Analyze** > **Value stream analytics**.
 1. To view metrics for a particular stage, select a stage below the **Filter results** text box.
 1. Optional. Filter the results:
@@ -305,8 +311,8 @@ To view value stream analytics for your group or project:
 
       The charts and list display workflow items created during the date range.
 1. Optional. Sort results by ascending or descending:
-   - To sort by most recent or oldest workflow item, select the **Last event** header.
-   - To sort by most or least amount of time spent in each stage, select the **Duration** header.
+      - To sort by most recent or oldest workflow item, select the **Last event** header.
+      - To sort by most or least amount of time spent in each stage, select the **Duration** header.
 
 A badge next to the workflow items table header shows the number of workflow items that
 completed during the selected stage.
@@ -316,8 +322,11 @@ The table shows a list of related workflow items for the selected stage. Based o
 - Issues
 - Merge requests
 
-> [!note]
-> The end date for each predefined date range is the current day, and is included in the number of days selected. For example, the start date for `Last 30 days` is 29 days prior to the current day for a total of 30 days.
+{{< alert type="note" >}}
+
+The end date for each predefined date range is the current day, and is included in the number of days selected. For example, the start date for `Last 30 days` is 29 days prior to the current day for a total of 30 days.
+
+{{< /alert >}}
 
 ### Data filters
 
@@ -383,7 +392,7 @@ Prerequisites:
 
 To view lifecycle metrics:
 
-1. On the top bar, select **Search or go to** and find your project or group.
+1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Analyze** > **Value stream analytics**.
    Lifecycle metrics display below the **Filter results** text box.
 1. Optional. Filter the results:
@@ -397,7 +406,7 @@ To view lifecycle metrics:
 
 To view the [Value Streams Dashboard](../../analytics/value_streams_dashboard.md) and [DORA metrics](../../analytics/dora_metrics.md):
 
-1. On the top bar, select **Search or go to** and find your project or group.
+1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Analyze** > **Value stream analytics**.
 1. Below the **Filter results** text box, in the **Lifecycle metrics** row, select **Value Streams Dashboard / DORA**.
 1. Optional. To open the new page, append this path `/analytics/dashboards/value_streams_dashboard` to the group URL
@@ -409,7 +418,7 @@ Value stream analytics shows the median time spent by issues or merge requests i
 
 To view the median time spent in each stage by a group:
 
-1. On the top bar, select **Search or go to** and find your project or group.
+1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Analyze** > **Value stream analytics**.
 1. Optional. Filter the results:
    1. Select the **Filter results** text box.
@@ -420,9 +429,12 @@ To view the median time spent in each stage by a group:
       - In the **To** field, select an end date.
 1. To view the metrics for each stage, above the **Filter results** text box, hover over a stage.
 
-> [!note]
-> The date range selector filters items by the event time. The event time is when the
-> selected stage finished for the given item.
+{{< alert type="note" >}}
+
+The date range selector filters items by the event time. The event time is when the
+selected stage finished for the given item.
+
+{{< /alert >}}
 
 ## View tasks by type
 
@@ -439,7 +451,7 @@ The chart uses the global page filters to display data based on the selected gro
 
 To view tasks by type:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Analyze** > **Value stream analytics**.
 1. Below the **Filter results** text box, select **Overview**. The **Tasks by type** chart displays below the **Total time** chart.
 1. Optional. To filter the tasks by type, select **Settings** ({{< icon name="settings" >}}), then **Issues** or **Merge Requests**.
@@ -465,7 +477,7 @@ To view tasks by type:
 
 To create a value stream with default stages:
 
-1. On the top bar, select **Search or go to** and find your project or group.
+1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Analyze** > **Value Stream analytics**.
 1. Select **New Value Stream**.
 1. Enter a name for the value stream.
@@ -478,14 +490,17 @@ To create a value stream with default stages:
    - Select a **Start event** and a **Stop event**.
 1. Select **New value stream**.
 
-> [!note]
-> If you have recently upgraded to GitLab Premium, it can take up to 30 minutes for data to collect and display.
+{{< alert type="note" >}}
+
+If you have recently upgraded to GitLab Premium, it can take up to 30 minutes for data to collect and display.
+
+{{< /alert >}}
 
 ### With custom stages
 
 To create a value stream with custom stages:
 
-1. On the top bar, select **Search or go to** and find your project or group.
+1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Analyze** > **Value Stream analytics**.
 1. Select **New value stream**.
 1. For each stage:
@@ -495,7 +510,7 @@ To create a value stream with custom stages:
 1. To re-order the stages, select the up or down arrows.
 1. Select **New value stream**.
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For a video explanation, see [Optimizing merge request review process with Value Stream Analytics](https://www.youtube.com/watch?v=kblpge6xeL8).
 <!-- Video published on 2024-07-29 -->
 
@@ -542,7 +557,7 @@ The first value stream uses standard timestamp-based events for defining the sta
 
 After you create a value stream, you can customize it to suit your purposes. To edit a value stream:
 
-1. On the top bar, select **Search or go to** and find your project or group.
+1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Analyze** > **Value stream analytics**.
 1. From the value stream dropdown list, select the value stream you want to edit.
 1. Next to the value stream dropdown list, select **Edit**.
@@ -566,7 +581,7 @@ After you create a value stream, you can customize it to suit your purposes. To 
 
 To delete a custom value stream:
 
-1. On the top bar, select **Search or go to** and find your project or group.
+1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Analyze** > **Value stream analytics**.
 1. From the value stream dropdown list, select the value stream you want to delete, then **Delete (name of value stream)**.
 1. To confirm, select **Delete**.
@@ -583,7 +598,7 @@ To delete a custom value stream:
 The **Total time chart** shows the average number of days it takes for development cycles to complete.
 The chart shows data for the last 500 workflow items.
 
-1. On the top bar, select **Search or go to** and find your project or group.
+1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Analyze** > **Value stream analytics**.
 1. Above the **Filter results** box, select a stage:
    - To view a summary of the cycle time for all stages, select **Overview**.
@@ -680,9 +695,12 @@ group(fullPath: "your-group-path") {
 
 Depending how you want to consume the data, you can request metrics for one specific stage or all stages in your value stream.
 
-> [!note]
-> Requesting metrics for all stages might be too slow for some installations.
-> The recommended approach is to request metrics stage by stage.
+{{< alert type="note" >}}
+
+Requesting metrics for all stages might be too slow for some installations.
+The recommended approach is to request metrics stage by stage.
+
+{{< /alert >}}
 
 Requesting metrics for the stage:
 
@@ -713,9 +731,12 @@ group(fullPath: "your-group-path") {
 }
 ```
 
-> [!note]
-> You should always request metrics with a given time frame.
-> The longest supported time frame is 180 days.
+{{< alert type="note" >}}
+
+You should always request metrics with a given time frame.
+The longest supported time frame is 180 days.
+
+{{< /alert >}}
 
 The `metrics` node supports additional filtering options:
 

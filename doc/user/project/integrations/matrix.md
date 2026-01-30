@@ -22,20 +22,14 @@ You can configure GitLab to send notifications to a Matrix room.
 
 ## Set up the Matrix integration in GitLab
 
-Prerequisites:
-
-- Administrator access for instance enablement.
-- The Owner role for group enablement.
-- The Maintainer or Owner role for project enablement.
-
 After you join to a Matrix room, you can configure GitLab to send notifications:
 
 1. To enable the integration:
    - **For your group or project**:
-     1. On the top bar, select **Search or go to** and find your project or group.
+     1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
      1. Select **Settings** > **Integrations**.
    - **For your instance**:
-     1. In the upper-right corner, select **Admin**.
+     1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
      1. Select **Settings** > **Integrations**.
 1. Select **Matrix**.
 1. Under **Enable integration**, select the **Active** checkbox.
@@ -46,8 +40,6 @@ After you join to a Matrix room, you can configure GitLab to send notifications:
    - In **Room identifier**, paste the Matrix room identifier.
    - Optional. Select the **Notify only broken pipelines** checkbox
      to receive notifications for failed pipelines only.
-   - Optional. Select the **Notify only when status changes** checkbox
-     to receive notifications only when the pipeline status for the ref changes.
    - Optional. From the **Branches for which notifications are to be sent** dropdown list,
      select the branches you want to receive notifications for.
 1. Optional. Select **Test settings**.

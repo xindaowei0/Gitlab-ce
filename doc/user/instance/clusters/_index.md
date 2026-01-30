@@ -12,9 +12,12 @@ title: Instance Kubernetes clusters (certificate-based) (deprecated)
 
 {{< /details >}}
 
-> [!warning]
-> This feature was [deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8) in GitLab 14.5. To connect clusters to GitLab,
-> use the [GitLab agent for Kubernetes](../../clusters/agent/_index.md).
+{{< alert type="warning" >}}
+
+This feature was [deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8) in GitLab 14.5. To connect clusters to GitLab,
+use the [GitLab agent for Kubernetes](../../clusters/agent/_index.md).
+
+{{< /alert >}}
 
 Similar to Kubernetes clusters for [projects](../../project/clusters/_index.md)
 and [groups](../../group/clusters/_index.md), instance Kubernetes clusters enable
@@ -23,7 +26,7 @@ across multiple projects.
 
 To view Kubernetes clusters for your instance:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Kubernetes**.
 
 ## Cluster precedence

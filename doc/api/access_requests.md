@@ -12,11 +12,25 @@ title: Group and project access requests API
 
 {{< /details >}}
 
-Use this API to interact with access requests for groups and projects.
+Use this API to interact with access requests for group and projects.
 
-## List all access requests for a group or project
+## Valid access levels
 
-Lists all access requests for a specified group or project that are viewable by the authenticated user.
+The access levels are defined in the `Gitlab::Access` module, and the
+following levels are recognized:
+
+- No access (`0`)
+- Minimal access (`5`)
+- Guest (`10`)
+- Planner (`15`)
+- Reporter (`20`)
+- Developer (`30`)
+- Maintainer (`40`)
+- Owner (`50`).
+
+## List access requests for a group or project
+
+Gets a list of access requests viewable by the authenticated user.
 
 ```plaintext
 GET /groups/:id/access_requests
@@ -66,7 +80,7 @@ Example response:
 
 ## Request access to a group or project
 
-Requests access for the authenticated user to a specified group or project.
+Requests access for the authenticated user to a group or project.
 
 ```plaintext
 POST /groups/:id/access_requests
@@ -103,7 +117,7 @@ Example response:
 
 ## Approve an access request
 
-Approves an access request for a specified user in a specified group or project.
+Approves an access request for the given user.
 
 ```plaintext
 PUT /groups/:id/access_requests/:user_id/approve
@@ -114,7 +128,7 @@ PUT /projects/:id/access_requests/:user_id/approve
 |----------------|----------------|----------|-------------|
 | `id`           | integer or string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
 | `user_id`      | integer        | yes      | The user ID of the access requester |
-| `access_level` | integer        | no       | A valid [access level](../user/permissions.md#default-roles) Possible values: `0` (No access), `5` (Minimal access), `10` (Guest), `15` (Planner), `20` (Reporter), `30` (Developer), `40` (Maintainer), `50` (Owner). Default: `30`. |
+| `access_level` | integer        | no       | A valid access level (defaults: `30`, the Developer role) |
 
 Example request:
 
@@ -142,7 +156,7 @@ Example response:
 
 ## Deny an access request
 
-Denies an access request for a specified user in a specified group or project.
+Denies an access request for the given user.
 
 ```plaintext
 DELETE /groups/:id/access_requests/:user_id

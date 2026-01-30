@@ -89,18 +89,16 @@ The logs for a given service may be managed and rotated by:
 - `logrotate` and `svlogd`
 - Or not at all
 
-The following table includes information about which daemon is responsible for managing and rotating logs for
-the included services:
-
-- Logs [managed by `svlogd`](https://docs.gitlab.com/omnibus/settings/logs.html#runit-logs) are written to a file called `current`.
-  Their archived versions are compressed into `@<hexadecimal-ID>.s` files.
-- The `logrotate` service built into GitLab [manages all other logs](https://docs.gitlab.com/omnibus/settings/logs.html#logrotate).
-  Their archived versions are compressed into `<original-name>.<number>.gz` files.
+The following table includes information about what's responsible for managing and rotating logs for
+the included services. Logs
+[managed by `svlogd`](https://docs.gitlab.com/omnibus/settings/logs.html#runit-logs)
+are written to a file called `current`. The `logrotate` service built into GitLab
+[manages all logs](https://docs.gitlab.com/omnibus/settings/logs.html#logrotate)
+except those captured by `runit`.
 
 | Log type                                        | Managed by logrotate    | Managed by svlogd/runit |
 |:------------------------------------------------|:------------------------|:------------------------|
 | [Alertmanager logs](#alertmanager-logs)         | {{< icon name="dotted-circle" >}} No  | {{< icon name="check-circle" >}} Yes  |
-| [Consul logs](#consul-logs)                     | {{< icon name="dotted-circle" >}} No  | {{< icon name="check-circle" >}} Yes  |
 | [crond logs](#crond-logs)                       | {{< icon name="dotted-circle" >}} No  | {{< icon name="check-circle" >}} Yes  |
 | [Gitaly](#gitaly-logs)                          | {{< icon name="check-circle" >}} Yes  | {{< icon name="check-circle" >}} Yes  |
 | [GitLab Exporter for Linux package installations](#gitlab-exporter-logs) | {{< icon name="dotted-circle" >}} No  | {{< icon name="check-circle" >}} Yes  |
@@ -120,10 +118,7 @@ the included services:
 | [Redis logs](#redis-logs)                       | {{< icon name="dotted-circle" >}} No  | {{< icon name="check-circle" >}} Yes  |
 | [Registry logs](#registry-logs)                 | {{< icon name="dotted-circle" >}} No  | {{< icon name="check-circle" >}} Yes  |
 | [Sentinel logs](#sentinel-logs)                 | {{< icon name="dotted-circle" >}} No  | {{< icon name="check-circle" >}} Yes  |
-| [Sidekiq logs](#sidekiq-logs)                   | {{< icon name="dotted-circle" >}} No  | {{< icon name="check-circle" >}} Yes  |
 | [Workhorse logs](#workhorse-logs)               | {{< icon name="check-circle" >}} Yes  | {{< icon name="check-circle" >}} Yes  |
-
-For more information on the services that generate these logs, see the [GitLab architecture overview](../../development/architecture.md).
 
 ## Accessing logs on Helm chart installations
 
@@ -273,11 +268,14 @@ The ActionCable connection or channel class is used as the `controller`.
 }
 ```
 
-> [!note]
-> If an error occurs, an
-> `exception` field is included with `class`, `message`, and
-> `backtrace`. Previous versions included an `error` field instead of
-> `exception.class` and `exception.message`. For example:
+{{< alert type="note" >}}
+
+If an error occurs, an
+`exception` field is included with `class`, `message`, and
+`backtrace`. Previous versions included an `error` field instead of
+`exception.class` and `exception.message`. For example:
+
+{{< /alert >}}
 
 ```json
 {
@@ -405,11 +403,14 @@ associated SSH key can download the project in question by using a `git fetch` o
 - `params`: Key-value pairs passed in a query string or HTTP body (sensitive parameters, such as passwords and tokens, are filtered out)
 - `ua`: The User-Agent of the requester
 
-> [!note]
-> As of [`Grape Logging`](https://github.com/aserafin/grape_logging) v1.8.4,
-> the `view_duration_s` is calculated by [`duration_s - db_duration_s`](https://github.com/aserafin/grape_logging/blob/v1.8.4/lib/grape_logging/middleware/request_logger.rb#L117-L119).
-> Therefore, `view_duration_s` can be affected by multiple different factors, like read-write
-> process on Redis or external HTTP, not only the serialization process.
+{{< alert type="note" >}}
+
+As of [`Grape Logging`](https://github.com/aserafin/grape_logging) v1.8.4,
+the `view_duration_s` is calculated by [`duration_s - db_duration_s`](https://github.com/aserafin/grape_logging/blob/v1.8.4/lib/grape_logging/middleware/request_logger.rb#L117-L119).
+Therefore, `view_duration_s` can be affected by multiple different factors, like read-write
+process on Redis or external HTTP, not only the serialization process.
+
+{{< /alert >}}
 
 ## `application.log` (deprecated)
 
@@ -543,9 +544,12 @@ only. For example:
 
 {{< /details >}}
 
-> [!note]
-> GitLab Free tracks a small number of different audit events.
-> GitLab Premium tracks many more.
+{{< alert type="note" >}}
+
+GitLab Free tracks a small number of different audit events.
+GitLab Premium tracks many more.
+
+{{< /alert >}}
 
 This log is located:
 
@@ -728,6 +732,8 @@ Example log entries for `/var/log/gitlab/gitaly/current`:
 This file is in `/var/log/gitlab/gitaly/current` and is produced by [runit](https://smarden.org/runit/).
 `runit` is packaged with the Linux package and a brief explanation of its purpose
 is available [in the Linux package documentation](https://docs.gitlab.com/omnibus/architecture/#runit).
+[Log files are rotated](https://smarden.org/runit/svlogd.8), renamed in
+Unix timestamp format, and `gzip`-compressed (like `@1584057562.s`).
 
 ### `grpc.log`
 
@@ -774,7 +780,7 @@ This log is located:
 - In the `/home/git/gitlab/log/importer.log` file on self-compiled installations.
 - On the Sidekiq pods under the `subcomponent="importer"` key on Helm chart installations.
 
-This file logs the progress of [project imports and migrations](../../user/import/_index.md).
+This file logs the progress of [project imports and migrations](../../user/project/import/_index.md).
 
 ## `exporter.log`
 
@@ -1173,10 +1179,13 @@ The `llm.log` file logs information related to
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
-> This feature is available for testing, but not ready for production use.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
+
+{{< /alert >}}
 
 To log the LLM prompt input and response output, enable the `expanded_ai_logging` feature flag. This flag is intended for use on GitLab.com only, and not on GitLab Self-Managed instances.
 
@@ -1230,7 +1239,7 @@ This log is located:
 
 {{< /history >}}
 
-The `secret_push_protection.log` file logs information related to [secret push protection](../../user/application_security/secret_detection/secret_push_protection/_index.md) feature.
+The `secret_push_protection.log` file logs information related to [Secret Push Protection](../../user/application_security/secret_detection/secret_push_protection/_index.md) feature.
 
 This log is located:
 
@@ -1265,30 +1274,6 @@ This log is located:
 - In the `/var/log/gitlab/gitlab-rails/active_context.log` file on Linux package installations.
 - In the `/home/git/gitlab/log/active_context.log` file on self-compiled installations.
 - On the Sidekiq pods under the `subcomponent="activecontext"` key on Helm chart installations.
-
-## `ai_catalog.log`
-
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/576627) in GitLab 18.8.
-
-{{< /history >}}
-
-The `ai_catalog.log` file logs information related to the
-[AI Catalog](../../user/duo_agent_platform/ai_catalog.md), including when AI Catalog flows and agents are executed.
-
-This log is located:
-
-- In the `/var/log/gitlab/gitlab-rails/ai_catalog.log` file on Linux package installations.
-- In the `/home/git/gitlab/log/ai_catalog.log` file on self-compiled installations.
-- On the Sidekiq pods under the `subcomponent="ai_catalog"` key on Helm chart installations.
 
 ## `user_experience_slis.log`
 
@@ -1400,10 +1385,13 @@ For example:
 
 ## Product Usage Data log
 
-> [!note]
-> We recommend against using the raw logs for analysing feature usage, as the data quality has not yet been certified for accuracy.
->
-> The list of events can change in each version based on new features or changes to existing features. Certified in-product adoption reports will be available after the data is ready for analysis.
+{{< alert type="note" >}}
+
+We recommend against using the raw logs for analysing feature usage, as the data quality has not yet been certified for accuracy.
+
+The list of events can change in each version based on new features or changes to existing features. Certified in-product adoption reports will be available after the data is ready for analysis.
+
+{{< /alert >}}
 
 This log is located:
 
@@ -1488,10 +1476,6 @@ For Linux package installations, Sentinel logs are in `/var/log/gitlab/sentinel/
 
 For Linux package installations, Alertmanager logs are in `/var/log/gitlab/alertmanager/current`.
 
-## Consul logs
-
-For Linux package installations, Consul logs are in `/var/log/gitlab/consul/current`.
-
 <!-- vale gitlab_base.Spelling = NO -->
 
 ## crond logs
@@ -1558,8 +1542,11 @@ When [troubleshooting](../troubleshooting/_index.md) issues that aren't localize
 previously listed components, it's helpful to simultaneously gather multiple logs and statistics
 from a GitLab instance.
 
-> [!note]
-> GitLab Support often asks for one of these, and maintains the required tools.
+{{< alert type="note" >}}
+
+GitLab Support often asks for one of these, and maintains the required tools.
+
+{{< /alert >}}
 
 ### Briefly tail the main logs
 

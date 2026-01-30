@@ -1,5 +1,4 @@
 ---
 name: play_pipeline_schedule
 description: Grants the ability to play a scheduled pipeline immediately
-boundaries:
-  - project
+feature_category: continuous_integration

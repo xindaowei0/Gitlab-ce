@@ -27,7 +27,7 @@ Your profile also includes settings, which you use to customize your GitLab expe
 
 To access your profile:
 
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select your name or username.
 
 You can also access a users' profile page by using the ID instead of the username at `https://gitlab.example.com/-/u/<id>`.
@@ -48,7 +48,7 @@ To find the user ID:
 
 To access your user settings:
 
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Edit profile**.
 
 ## Generate or change your Support PIN
@@ -58,19 +58,19 @@ The PIN expires seven days after creation.
 
 To generate a new Support PIN:
 
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Edit profile**.
 1. On the left sidebar, select **Account**.
 1. Select **Generate New PIN**.
 
-## Access your Support PIN
+## Access your Support Pin
 
-If you've created a Support PIN previously,
+If you've created a Support Pin previously,
 the PIN is accessible in your profile and expires seven days after creation.
 
 To access your Support PIN:
 
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Edit profile**.
 1. On the left sidebar, select **Account**.
 
@@ -97,7 +97,7 @@ Prerequisites:
 
 To change your username:
 
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Edit profile**.
 1. On the left sidebar, select **Account**.
 1. In the **Change username** section, enter a new username as the path.
@@ -107,7 +107,7 @@ To change your username:
 
 To add a new email address to your account:
 
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Edit profile**.
 1. On the left sidebar, select **Emails**.
 1. Select **Add new email**.
@@ -119,9 +119,12 @@ The new email address is added as a secondary email address.
 You can use secondary email addresses to reset passwords but not to authenticate.
 You can update your [primary email address](#change-your-primary-email).
 
-> [!note]
-> [Making your email non-public](#set-your-public-email) does not prevent it from being used for commit matching and
-> [group and project imports](../import/_index.md).
+{{< alert type="note" >}}
+
+[Making your email non-public](#set-your-public-email) does not prevent it from being used for commit matching,
+[project imports](../project/import/_index.md), and [group migrations](../group/import/_index.md).
+
+{{< /alert >}}
 
 ## Delete email addresses from your user profile
 
@@ -139,13 +142,16 @@ sent to the primary email address instead.
 
 Unverified secondary email addresses are automatically deleted after three days.
 
-> [!note]
-> Because of [issue 438600](https://gitlab.com/gitlab-org/gitlab/-/issues/438600), group notifications are still sent to
-> the deleted email address.
+{{< alert type="note" >}}
+
+Because of [issue 438600](https://gitlab.com/gitlab-org/gitlab/-/issues/438600), group notifications are still sent to
+the deleted email address.
+
+{{< /alert >}}
 
 To delete an email address from your account:
 
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Edit profile**.
 1. On the left sidebar, select **Emails**.
 1. Select **Delete** ({{< icon name="remove" >}}) and confirm you want to **Remove**.
@@ -156,12 +162,15 @@ You can also [use the API to delete a secondary email address](../../api/user_em
 
 You can make your user profile visible to only you and GitLab administrators.
 
-> [!note]
-> A GitLab administrator can [disable](../../administration/settings/account_and_limit_settings.md#prevent-users-from-making-their-profiles-private) this setting, forcing all profiles to be made public.
+{{< alert type="note" >}}
+
+A GitLab administrator can [disable](../../administration/settings/account_and_limit_settings.md#prevent-users-from-making-their-profiles-private) this setting, forcing all profiles to be made public.
+
+{{< /alert >}}
 
 To make your profile private:
 
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Edit profile**.
 1. Select the **Private profile** checkbox.
 1. Select **Update profile settings**.
@@ -172,10 +181,13 @@ The following is hidden from your user profile page (`https://gitlab.example.com
 - Date when account was created
 - Tabs for activity, groups, contributed projects, personal projects, starred projects, snippets
 
-> [!note]
-> Making your user profile page private does not hide all your public resources from
-> the REST or GraphQL APIs. For example, the email address associated with your commit
-> signature is accessible unless you [use an automatically-generated private commit email](#use-an-automatically-generated-private-commit-email).
+{{< alert type="note" >}}
+
+Making your user profile page private does not hide all your public resources from
+the REST or GraphQL APIs. For example, the email address associated with your commit
+signature is accessible unless you [use an automatically-generated private commit email](#use-an-automatically-generated-private-commit-email).
+
+{{< /alert >}}
 
 ### User visibility
 
@@ -196,7 +208,7 @@ the README file with information, it's included on your profile page.
 
 To create a new project and add its README to your profile:
 
-1. In the upper-right corner, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
+1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Create blank project**.
 1. Enter the project details:
    - In the **Project name** field, enter the name for your new project.
@@ -220,57 +232,32 @@ to match your username.
 
 ## Add external accounts to your user profile page
 
-You can add links to certain other external accounts you might have, like Discord and X (formerly Twitter).
-They can help other users connect with you on other platforms.
-
-To add links to other accounts:
-
-1. In the upper-right corner, select your avatar.
-1. Select **Edit profile**.
-1. In the **Main settings** section, add your:
-   - Discord [user ID](https://support.discord.com/hc/en-us/articles/206346498-Where-can-I-find-my-User-Server-Message-ID-).
-   - BlueSky [`did:plc` identifier](https://atproto.com/specs/did). To find your identifier, [resolve your user handle](https://bsky.social/xrpc/com.atproto.identity.resolveHandle?handle=USER_HANDLE).
-   - Discord [user ID](https://support.discord.com/hc/en-us/articles/206346498-Where-can-I-find-my-User-Server-Message-ID-).
-   - GitHub username.
-   - LinkedIn profile name.
-   - [Mastodon handle](#add-a-mastodon-handle).
-   - [ORCID](https://orcid.org/).
-   - X (formerly Twitter) @username.
-
-   Your user ID or username must be 500 characters or less.
-1. Select **Update profile settings**.
-
-### Add a Mastodon handle
-
 {{< history >}}
 
 - Mastodon user account [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/132892) in GitLab 16.6 [with a flag](../../administration/feature_flags/list.md) named `mastodon_social_ui`. Disabled by default.
 - Mastodon user account [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/428163) in GitLab 16.7. Feature flag `mastodon_social_ui` removed.
 - Ability to verify Mastodon account using your GitLab user profile [added](https://gitlab.com/gitlab-org/gitlab/-/issues/433391) in GitLab 17.4 [with a flag](../../administration/feature_flags/list.md) named `verify_mastodon_user`. Disabled by default.
-- Ability to verify Mastodon account using your GitLab user profile [generally available](https://gitlab.com/gitlab-org/gitlab/-/work_items/504194) in GitLab 18.8. Feature flag `verify_mastodon_user` removed.
 
 {{< /history >}}
 
-To add a Mastodon handle:
+You can add links to certain other external accounts you might have, like Discord and X (formerly Twitter).
+They can help other users connect with you on other platforms.
 
-1. Add Mastodon handle to your GitLab profile.
-   1. Sign in to GitLab.
-   1. In the upper-right corner, select your avatar.
-   1. Select **Edit profile**.
-   1. In the **Social accounts** section, go to **Mastodon** and enter your handle. For example: `@alex.garcia@exampleServer`.
-   1. Select **Update profile settings**.
-1. Get the verification URI.
-   1. In the upper-right corner, select your avatar.
-   1. Select your name or username.
-   1. On the right side, select your Mastodon handle.
-   1, Copy the URI from the page that opens.
-1. Add verification to Mastodon.
-   1. Go to your Mastodon profile settings.
-   1. In the **Extra fields** section, enter the URI from earlier.
-   1. Save your Mastodon profile changes.
+To add links to other accounts:
 
-Verify that a green checkmark is displayed next to your GitLab site's extra field in Mastodon.
-If a green checkmark is not displayed, you may need to perform additional troubleshooting.
+1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
+1. Select **Edit profile**.
+1. In the **Main settings** section, add your:
+   - Discord [user ID](https://support.discord.com/hc/en-us/articles/206346498-Where-can-I-find-my-User-Server-Message-ID-).
+   - LinkedIn profile name.
+   - BlueSky [`did:plc` identifier](https://atproto.com/specs/did). To find your identifier, [resolve your user handle](https://bsky.social/xrpc/com.atproto.identity.resolveHandle?handle=USER_HANDLE).
+   - Mastodon handle. In GitLab 17.4 and later, you can use your [GitLab profile](#access-your-user-profile) to verify your Mastodon account.
+   - Discord username.
+   - X (formerly Twitter) @username.
+   - [ORCID](https://orcid.org/).
+
+   Your user ID or username must be 500 characters or less.
+1. Select **Update profile settings**.
 
 ## Show private contributions on your user profile page
 
@@ -278,7 +265,7 @@ In the user contribution calendar graph and recent activity list, you can see yo
 
 To show private contributions:
 
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Edit profile**.
 1. In the **Main settings** section, select the **Include private contributions on my profile** checkbox.
 1. Select **Update profile settings**.
@@ -290,7 +277,7 @@ your name in your profile.
 
 To specify your pronouns:
 
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Edit profile**.
 1. In the **Pronouns** text box, enter your pronouns. The text must be 50 characters or less.
 1. Select **Update profile settings**.
@@ -302,7 +289,7 @@ your name.
 
 To add your name pronunciation:
 
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Edit profile**.
 1. In the **Pronunciation** text box, enter how your name is pronounced. The pronunciation must be plain text and 255 characters or less.
 1. Select **Update profile settings**.
@@ -319,7 +306,7 @@ Your status consists of the following elements. You can use each separately to i
 
 To set your current status:
 
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Set status**. If you've previously set a status, select **Edit status** instead.
 1. Optional. Enter a status message.
 1. Optional. Select the **Set yourself as busy** checkbox.
@@ -337,7 +324,7 @@ You can set your local time zone to:
 
 To set your time zone:
 
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Edit profile**.
 1. In the **Time settings** section, select your time zone from the dropdown list.
 
@@ -350,7 +337,7 @@ Your primary email is used by default.
 
 To change your commit email:
 
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Edit profile**.
 1. In the **Commit email** dropdown list, select an email address.
 1. Select **Update profile settings**.
@@ -363,7 +350,7 @@ allows commits made with your original primary email to remain associated with y
 
 To change your primary email:
 
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Edit profile**.
 1. In the **Email** field, enter your new email address.
 1. Select **Update profile settings**.
@@ -373,7 +360,7 @@ To change your primary email:
 
 You can select one of your [configured email addresses](#add-emails-to-your-user-profile) to be displayed on your public profile:
 
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Edit profile**.
 1. In the **Public email** field, select one of the available email addresses.
 1. Select **Update profile settings**.
@@ -385,7 +372,7 @@ so you can keep your email information private.
 
 To use a private commit email:
 
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Edit profile**.
 1. In the **Commit email** dropdown list, select **Use a private email**.
 1. Select **Update profile settings**.
@@ -424,14 +411,17 @@ blocked users don't appear in the followers list on user profiles.
 
 You can disable following and being followed by other users.
 
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Edit profile**.
 1. Select **Preferences**.
 1. Clear the **Enable follow users** checkbox.
 1. Select **Save changes**.
 
-> [!note]
-> When this feature is being disabled, all current followed/following connections are deleted.
+{{< alert type="note" >}}
+
+When this feature is being disabled, all current followed/following connections are deleted.
+
+{{< /alert >}}
 
 ## View a user's activity
 
@@ -447,7 +437,7 @@ A list of **Most Recent Activity** contributions is displayed.
 
 To view your activity:
 
-1. On the top bar, select **Search or go to**.
+1. On the left sidebar, select **Search or go to**. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Your work**.
 1. Select **Activity**.
 1. Optional. To filter your activity by contribution type, in the **Your Activity** tab, select a tab:
@@ -469,7 +459,7 @@ Instead of using a regular username and password to sign in to GitLab, you can u
 
 To connect a sign-in service to use for signing in to GitLab:
 
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Edit profile**.
 1. Select **Account**.
 1. Locate the **Service sign-in** section.
@@ -481,7 +471,7 @@ To connect a sign-in service to use for signing in to GitLab:
 
 To disconnect a sign-in service used for signing in to GitLab:
 
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Edit profile**.
 1. Select **Account**.
 1. Locate the **Service sign-in** section.
@@ -532,17 +522,19 @@ When it expires or isn't available, GitLab:
 
 When both the `remember_user_token` and `_gitlab_session` cookies are gone or expired, you must sign in again.
 
-> [!note]
-> When any session is signed out, or when a session is revoked
-> from the [active sessions list](active_sessions.md), all **Remember me** tokens are revoked.
-> While other sessions remain active, the **Remember me** feature doesn't restore
-> a session if the browser is closed or the existing session expires.
+{{< alert type="note" >}}
+
+When any session is signed out, or when a session is revoked
+from the [active sessions list](active_sessions.md), all **Remember me** tokens are revoked.
+While other sessions remain active, the **Remember me** feature doesn't restore
+a session if the browser is closed or the existing session expires.
+
+{{< /alert >}}
 
 ## Related topics
 
 - [Create users](account/create_accounts.md)
 - [Sign in to your GitLab account](../../administration/auth/_index.md)
-- [Locked user accounts](../../security/unlock_user.md)
 - [Change your password](user_passwords.md)
 - Receive emails for:
   - [Sign-ins from unknown IP addresses or devices](notifications.md#notifications-for-unknown-sign-ins)

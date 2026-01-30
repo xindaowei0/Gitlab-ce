@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Group clusters API (certificate-based) (deprecated)
 ---
@@ -12,8 +12,11 @@ title: Group clusters API (certificate-based) (deprecated)
 
 {{< /details >}}
 
-> [!warning]
-> This feature was [deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8) in GitLab 14.5.
+{{< alert type="warning" >}}
+
+This feature was [deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8) in GitLab 14.5.
+
+{{< /alert >}}
 
 Similarly to [project-level](../user/project/clusters/_index.md) and
 [instance-level](../user/instance/clusters/_index.md) Kubernetes clusters,
@@ -24,7 +27,7 @@ Users need at least the Maintainer role for the group to use these endpoints.
 
 ## List group clusters
 
-Lists all group clusters for a specified group.
+Returns a list of group clusters.
 
 ```plaintext
 GET /groups/:id/clusters
@@ -92,9 +95,9 @@ Example response:
 ]
 ```
 
-## Retrieve a group cluster
+## Get a single group cluster
 
-Retrieves a specified group cluster.
+Gets a single group cluster.
 
 ```plaintext
 GET /groups/:id/clusters/:cluster_id
@@ -162,9 +165,9 @@ Example response:
 }
 ```
 
-## Create a group cluster
+## Add existing cluster to group
 
-Creates a group cluster for a specified group by adding an existing Kubernetes cluster.
+Adds an existing Kubernetes cluster to the group.
 
 ```plaintext
 POST /groups/:id/clusters/user
@@ -242,9 +245,9 @@ Example response:
 }
 ```
 
-## Update a group cluster
+## Edit group cluster
 
-Updates a specified group cluster.
+Updates an existing group cluster.
 
 ```plaintext
 PUT /groups/:id/clusters/:cluster_id
@@ -266,10 +269,13 @@ Parameters:
 | `platform_kubernetes_attributes[ca_cert]` | string         | no       | TLS certificate. Required if API is using a self-signed TLS certificate.                   |
 | `environment_scope`                       | string         | no       | The associated environment to the cluster. Premium and Ultimate only.                      |
 
-> [!note]
-> `name`, `api_url`, `ca_cert` and `token` can only be updated if the cluster was added
-> through the ["Add existing Kubernetes cluster"](../user/project/clusters/add_existing_cluster.md) option or
-> through the ["Create a group cluster"](#create-a-group-cluster) endpoint.
+{{< alert type="note" >}}
+
+`name`, `api_url`, `ca_cert` and `token` can only be updated if the cluster was added
+through the ["Add existing Kubernetes cluster"](../user/project/clusters/add_existing_cluster.md) option or
+through the ["Add existing cluster to group"](#add-existing-cluster-to-group) endpoint.
+
+{{< /alert >}}
 
 Example request:
 
@@ -335,9 +341,9 @@ Example response:
 }
 ```
 
-## Delete a group cluster
+## Delete group cluster
 
-Deletes a specified group cluster. Does not remove existing resources within the connected Kubernetes cluster.
+Deletes an existing group cluster. Does not remove existing resources within the connected Kubernetes cluster.
 
 ```plaintext
 DELETE /groups/:id/clusters/:cluster_id

@@ -29,10 +29,13 @@ Prerequisites:
 - You must complete the setup steps in [Tutorial: Set up the GitLab agent for Kubernetes](set_up_gitlab_agent_and_proxies.md).
 - The agent configuration must have the `remote_development` module enabled, and the required fields of this module must be correctly set.
 
-  > [!note]
-  > If you disable the `remote_development` module on an agent that has active workspaces,
-  > those workspaces become unusable. For more information, see
-  > [workspace settings](settings.md#enabled).
+  {{< alert type="note" >}}
+
+  If you disable the `remote_development` module on an agent that has active workspaces,
+  those workspaces become unusable. For more information, see
+  [workspace settings](settings.md#enabled).
+
+  {{< /alert >}}
 - The agent must be allowed in a group for the purpose of creating workspaces. During workspace creation, users can select allowed agents that are associated with any parent group of the workspace project.
 - The workspace creator must have the Developer role to the project of the agent.
 
@@ -50,10 +53,12 @@ Group owners and administrators can control which cluster agents host workspaces
 For example, if the path to your workspace project is `top-level-group/subgroup-1/subgroup-2/workspace-project`, you can use any configured agent for either `top-level-group`, `subgroup-1` or `subgroup-2` group.
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
+%%{init: { "theme": "neutral", "fontFamily": "GitLab Sans" }}%%
 graph TD
     accTitle: Agent authorization hierarchy for workspaces
     accDescr: Workspace projects inherit access to agents from all parent groups in the hierarchy.
+
+    classDef active fill:lightgreen, stroke:#green, color:green, stroke-width:1px;
 
     topGroup[Top-Level Group, allowed Agent 1]
     subgroup1[Subgroup 1, allowed Agent 2]
@@ -81,7 +86,7 @@ Prerequisites:
 
 To allow a cluster agent for workspaces in a group:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. On the left sidebar, select **Settings** > **Workspaces**.
 1. In the **Group agents** section, select the **All agents** tab.
 1. From the list of available agents, find the agent with status **Blocked**, and select **Allow**.
@@ -98,7 +103,7 @@ Prerequisites:
 
 To remove an allowed cluster agent from a group:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. On the left sidebar, select **Settings** > **Workspaces**.
 1. In the **Group agents** section, select the **Allowed agents** tab.
 1. From the list of allowed agents, find the agent you want to remove, and select **Block**.
@@ -106,9 +111,12 @@ To remove an allowed cluster agent from a group:
 
 GitLab updates the status of the selected agent to **Blocked**, and removes the agent from the **Allowed agents** tab.
 
-> [!note]
-> Removing an allowed cluster agent from a group does not immediately stop running workspaces using
-> the agent. Running workspaces stop when they are automatically terminated or manually stopped.
+{{< alert type="note" >}}
+
+Removing an allowed cluster agent from a group does not immediately stop running workspaces using
+the agent. Running workspaces stop when they are automatically terminated or manually stopped.
+
+{{< /alert >}}
 
 ## Allow a cluster agent for workspaces on the instance
 
@@ -126,7 +134,7 @@ Prerequisites:
 
 To allow a cluster agent for workspaces on the instance:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. On the left sidebar, select **Settings** > **General**.
 1. Expand **Available agents for workspaces**.
 1. From the list of agents with workspaces enabled, find the agent you want to allow, and select the
@@ -146,14 +154,17 @@ Prerequisites:
 
 To remove an allowed cluster agent from the instance:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. On the left sidebar, select **Settings** > **General**.
 1. Expand **Available agents for workspaces**.
 1. From the list of allowed agents, find the agent you want to remove, and clear the availability toggle.
 
-> [!note]
-> Removing an allowed cluster agent from an instance does not immediately stop running workspaces using
-> the agent. Running workspaces stop when they are automatically terminated or manually stopped.
+{{< alert type="note" >}}
+
+Removing an allowed cluster agent from an instance does not immediately stop running workspaces using
+the agent. Running workspaces stop when they are automatically terminated or manually stopped.
+
+{{< /alert >}}
 
 ## Legacy agent authorization strategy
 

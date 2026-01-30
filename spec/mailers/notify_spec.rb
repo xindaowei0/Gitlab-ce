@@ -198,15 +198,15 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
 
           it 'includes the reason in the footer' do
             text = EmailsHelper.instance_method(:notification_reason_text).bind_call(self, reason: NotificationReason::ASSIGNED, format: :html)
-            is_expected.to have_body_text(CGI.unescapeHTML(text))
+            is_expected.to have_body_text(text)
 
             new_subject = described_class.reassigned_merge_request_email(recipient.id, merge_request.id, [previous_assignee1.id], current_user.id, NotificationReason::MENTIONED)
             text = EmailsHelper.instance_method(:notification_reason_text).bind_call(self, reason: NotificationReason::MENTIONED, format: :html)
-            expect(new_subject).to have_body_text(CGI.unescapeHTML(text))
+            expect(new_subject).to have_body_text(text)
 
             new_subject = described_class.reassigned_merge_request_email(recipient.id, merge_request.id, [previous_assignee1.id], current_user.id, nil)
             text = EmailsHelper.instance_method(:notification_reason_text).bind_call(self, format: :html)
-            expect(new_subject).to have_body_text(CGI.unescapeHTML(text))
+            expect(new_subject).to have_body_text(text)
           end
         end
       end
@@ -554,6 +554,44 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
       end
     end
 
+    describe 'project access changed' do
+      let(:owner) { create(:user, name: "Chang O'Keefe") }
+      let(:project) { create(:project, :public, namespace: owner.namespace) }
+      let(:project_member) { create(:project_member, project: project, user: user) }
+      let(:organization) { project.organization }
+
+      subject { described_class.member_access_granted_email('project', project_member.id) }
+
+      it_behaves_like 'an email sent from GitLab'
+      it_behaves_like 'it should not have Gmail Actions links'
+      it_behaves_like "a user cannot unsubscribe through footer link"
+      it_behaves_like 'appearance header and footer enabled'
+      it_behaves_like 'appearance header and footer not enabled'
+
+      it 'contains all the useful information', :aggregate_failures do
+        is_expected.to have_subject "Access to the #{project.full_name} project was granted"
+        is_expected.to have_body_text project.full_name
+        is_expected.to have_body_text project.web_url
+        is_expected.to have_body_text organization.name
+        is_expected.to have_body_text organization.web_url
+        is_expected.to have_body_text project_member.human_access
+        is_expected.to have_body_text 'leave the project'
+        is_expected.to have_body_text project_url(project, leave: 1)
+      end
+
+      context 'when ui_for_organizations_enabled? is false', :ui_for_organizations_disabled do
+        it 'contains all the useful information', :aggregate_failures do
+          is_expected.to have_subject "Access to the #{project.full_name} project was granted"
+          is_expected.to have_body_text project.full_name
+          is_expected.to have_body_text project.web_url
+          is_expected.to have_body_text project_member.human_access
+          is_expected.to have_body_text 'default role'
+          is_expected.to have_body_text 'leave the project'
+          is_expected.to have_body_text project_url(project, leave: 1)
+        end
+      end
+    end
+
     describe 'pipeline variables migration complete' do
       let(:updated_count) { 5 }
       let(:skipped_count) { 2 }
@@ -691,7 +729,6 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
         it 'contains an introduction' do
           issuable_url = "project_#{note.noteable_type.underscore}_url"
           issuable_url = "project_wiki_url" if note.for_wiki_page?
-          issuable_url = "project_work_item_url" if note.noteable.try(:use_work_item_url?)
           anchor = "note_#{note.id}"
 
           is_expected.to have_body_text(
@@ -785,7 +822,7 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
 
       describe 'on an issue' do
         let(:note) { create_note }
-        let(:note_on_issue_path) { "#{::Gitlab::UrlBuilder.instance.issue_path(issue)}#note_#{note.id}" }
+        let(:note_on_issue_path) { project_issue_path(project, issue, anchor: "note_#{note.id}") }
 
         def create_note
           create(:discussion_note_on_issue, noteable: issue, project: project, author: note_author)
@@ -970,18 +1007,12 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
         create(:issue_email_participant, issue: issue, email: 'service.desk@example.com')
       end
 
-      let_it_be(:support_bot) { create(:support_bot) }
-
       before do
         issue.update!(external_author: 'service.desk@example.com')
       end
 
       describe 'thank you email', feature_category: :service_desk do
         subject { described_class.service_desk_thank_you_email(issue.id) }
-
-        it_behaves_like 'an email with X-GitLab headers containing IDs' do
-          let(:model) { issue }
-        end
 
         it_behaves_like 'an unsubscribeable thread'
         it_behaves_like 'appearance header and footer enabled'
@@ -1000,15 +1031,7 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
         end
 
         it 'uses service bot name by default' do
-          expect_sender(support_bot)
-        end
-
-        it 'has legacy Issue headers' do
-          aggregate_failures do
-            is_expected.to have_header('X-GitLab-Issue-ID', issue.id.to_s)
-            is_expected.to have_header('X-GitLab-Issue-IID', issue.iid.to_s)
-            is_expected.to have_header('X-GitLab-Issue-State', issue.state.to_s)
-          end
+          expect_sender(Users::Internal.support_bot)
         end
 
         context 'when custom outgoing name is set' do
@@ -1025,7 +1048,7 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
           let_it_be(:settings) { create(:service_desk_setting, project: project, outgoing_name: '') }
 
           it 'uses service bot name' do
-            expect_sender(support_bot)
+            expect_sender(Users::Internal.support_bot)
           end
         end
 
@@ -1048,7 +1071,7 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
           end
 
           it 'uses custom email and service bot name in "from" header' do
-            expect_sender(support_bot, sender_email: 'supersupport@example.com')
+            expect_sender(Users::Internal.support_bot, sender_email: 'supersupport@example.com')
           end
 
           it 'uses SMTP delivery method and has correct settings' do
@@ -1061,10 +1084,6 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
         let_it_be(:first_note) { create(:discussion_note_on_issue, note: 'Hello world') }
 
         subject { described_class.service_desk_new_note_email(issue.id, first_note.id, issue_email_participant) }
-
-        it_behaves_like 'an email with X-GitLab headers containing IDs' do
-          let(:model) { issue }
-        end
 
         it_behaves_like 'an unsubscribeable thread'
         it_behaves_like 'appearance header and footer enabled'
@@ -1083,172 +1102,6 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
           aggregate_failures do
             is_expected.to have_referable_subject(issue, include_project: false, reply: true)
             is_expected.to have_body_text(first_note.note)
-          end
-        end
-
-        it 'has legacy Issue headers' do
-          aggregate_failures do
-            is_expected.to have_header('X-GitLab-Issue-ID', issue.id.to_s)
-            is_expected.to have_header('X-GitLab-Issue-IID', issue.iid.to_s)
-            is_expected.to have_header('X-GitLab-Issue-State', issue.state.to_s)
-          end
-        end
-
-        context 'when custom email is enabled' do
-          let_it_be(:credentials) { build(:service_desk_custom_email_credential, project: project).save!(validate: false) }
-          let_it_be(:verification) { create(:service_desk_custom_email_verification, project: project) }
-
-          let_it_be(:settings) do
-            create(
-              :service_desk_setting,
-              project: project,
-              custom_email: 'supersupport@example.com'
-            )
-          end
-
-          before_all do
-            verification.mark_as_finished!
-            project.reset
-            settings.update!(custom_email_enabled: true)
-          end
-
-          it 'uses custom email and author\'s name in "from" header' do
-            expect_sender(first_note.author, sender_email: project.service_desk_setting.custom_email)
-          end
-
-          it 'uses SMTP delivery method and has correct settings' do
-            expect_service_desk_custom_email_delivery_options(settings)
-          end
-        end
-      end
-    end
-
-    context 'for service desk tickets' do
-      let_it_be(:ticket) do
-        create(:work_item, :ticket, project: project, external_author: 'service.desk@example.com')
-      end
-
-      let_it_be(:issue_email_participant) do
-        create(:issue_email_participant, issue: ticket, email: 'service.desk@example.com')
-      end
-
-      let_it_be(:support_bot) { create(:support_bot) }
-
-      describe 'thank you email', feature_category: :service_desk do
-        subject { described_class.service_desk_thank_you_email(ticket.id) }
-
-        it_behaves_like 'an email with X-GitLab headers containing IDs' do
-          let(:model) { ticket }
-        end
-
-        it_behaves_like 'an unsubscribeable thread'
-        it_behaves_like 'appearance header and footer enabled'
-        it_behaves_like 'appearance header and footer not enabled'
-        it_behaves_like 'a mail with default delivery method'
-
-        it 'has the correct recipient' do
-          is_expected.to deliver_to('service.desk@example.com')
-        end
-
-        it 'has the correct subject and body' do
-          aggregate_failures do
-            is_expected.to have_referable_subject(ticket, include_project: false, reply: true)
-            is_expected.to have_body_text("Thank you for your support request! We are tracking your request as ticket #{ticket.to_reference}, and will respond as soon as we can.")
-          end
-        end
-
-        it 'uses service bot name by default' do
-          expect_sender(support_bot)
-        end
-
-        it 'has legacy Issue headers' do
-          aggregate_failures do
-            is_expected.to have_header('X-GitLab-Issue-ID', ticket.id.to_s)
-            is_expected.to have_header('X-GitLab-Issue-IID', ticket.iid.to_s)
-            is_expected.to have_header('X-GitLab-Issue-State', ticket.state.to_s)
-          end
-        end
-
-        context 'when custom outgoing name is set' do
-          let_it_be(:settings) { create(:service_desk_setting, project: project, outgoing_name: 'some custom name') }
-
-          it 'uses custom name in "from" header' do
-            sender = subject.header[:from].addrs[0]
-            expect(sender.display_name).to eq('some custom name')
-            expect(sender.address).to eq(gitlab_sender)
-          end
-        end
-
-        context 'when custom outgoing name is empty' do
-          let_it_be(:settings) { create(:service_desk_setting, project: project, outgoing_name: '') }
-
-          it 'uses service bot name' do
-            expect_sender(support_bot)
-          end
-        end
-
-        context 'when custom email is enabled' do
-          let_it_be(:credentials) { build(:service_desk_custom_email_credential, project: project).save!(validate: false) }
-          let_it_be(:verification) { create(:service_desk_custom_email_verification, project: project) }
-
-          let_it_be(:settings) do
-            create(
-              :service_desk_setting,
-              project: project,
-              custom_email: 'supersupport@example.com'
-            )
-          end
-
-          before_all do
-            verification.mark_as_finished!
-            project.reset
-            settings.update!(custom_email_enabled: true)
-          end
-
-          it 'uses custom email and service bot name in "from" header' do
-            expect_sender(support_bot, sender_email: 'supersupport@example.com')
-          end
-
-          it 'uses SMTP delivery method and has correct settings' do
-            expect_service_desk_custom_email_delivery_options(settings)
-          end
-        end
-      end
-
-      describe 'new note email', feature_category: :service_desk do
-        let_it_be(:first_note) { create(:discussion_note_on_work_item, noteable: ticket, project: project, note: 'Hello world') }
-
-        subject { described_class.service_desk_new_note_email(ticket.id, first_note.id, issue_email_participant) }
-
-        it_behaves_like 'an email with X-GitLab headers containing IDs' do
-          let(:model) { ticket }
-        end
-
-        it_behaves_like 'an unsubscribeable thread'
-        it_behaves_like 'appearance header and footer enabled'
-        it_behaves_like 'appearance header and footer not enabled'
-        it_behaves_like 'a mail with default delivery method'
-
-        it 'has the correct recipient' do
-          is_expected.to deliver_to('service.desk@example.com')
-        end
-
-        it 'uses author\'s name in "from" header' do
-          expect_sender(first_note.author)
-        end
-
-        it 'has the correct subject and body' do
-          aggregate_failures do
-            is_expected.to have_referable_subject(ticket, include_project: false, reply: true)
-            is_expected.to have_body_text(first_note.note)
-          end
-        end
-
-        it 'has legacy Issue headers' do
-          aggregate_failures do
-            is_expected.to have_header('X-GitLab-Issue-ID', ticket.id.to_s)
-            is_expected.to have_header('X-GitLab-Issue-IID', ticket.iid.to_s)
-            is_expected.to have_header('X-GitLab-Issue-State', ticket.state.to_s)
           end
         end
 
@@ -1766,6 +1619,43 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
   end
 
   context 'for a group' do
+    describe 'group access changed' do
+      let(:organization) { group.organization }
+      let(:group_member) { create(:group_member, group: group, user: user) }
+      let(:recipient) { user }
+
+      subject { described_class.member_access_granted_email('group', group_member.id) }
+
+      it_behaves_like 'an email sent from GitLab'
+      it_behaves_like 'an email sent to a user'
+      it_behaves_like 'it should not have Gmail Actions links'
+      it_behaves_like "a user cannot unsubscribe through footer link"
+      it_behaves_like 'appearance header and footer enabled'
+      it_behaves_like 'appearance header and footer not enabled'
+
+      it 'contains all the useful information', :aggregate_failures do
+        is_expected.to have_subject "Access to the #{group.name} group was granted"
+        is_expected.to have_body_text group.name
+        is_expected.to have_body_text group.web_url
+        is_expected.to have_body_text organization.name
+        is_expected.to have_body_text organization.web_url
+        is_expected.to have_body_text group_member.human_access
+        is_expected.to have_body_text 'leave the group'
+        is_expected.to have_body_text group_url(group, leave: 1)
+      end
+
+      context 'when ui_for_organizations_enabled? is false', :ui_for_organizations_disabled do
+        it 'contains all the useful information', :aggregate_failures do
+          is_expected.to have_subject "Access to the #{group.name} group was granted"
+          is_expected.to have_body_text group.name
+          is_expected.to have_body_text group.web_url
+          is_expected.to have_body_text group_member.human_access
+          is_expected.to have_body_text 'leave the group'
+          is_expected.to have_body_text group_url(group, leave: 1)
+        end
+      end
+    end
+
     def invite_to_group(group, inviter:, user: nil)
       create(
         :group_member,
@@ -2290,20 +2180,6 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
       expect(allowed_notification).to have_referable_subject(issue)
       expect(rate_limit_notification.to).to contain_exactly(recipient.notification_email)
       expect(rate_limit_notification).to have_subject(/Notifications temporarily disabled/)
-    end
-  end
-
-  context 'with SMTP connection errors' do
-    it 'raises an SMTPConnectionError' do
-      expect_next_instance_of(Mail::TestMailer) do |instance|
-        expect(instance).to receive(:deliver!).and_raise(EOFError)
-      end
-
-      expect do
-        perform_enqueued_jobs do
-          described_class.new_issue_email(assignee.id, issue.id).deliver_later
-        end
-      end.to raise_error(ApplicationMailer::SMTPConnectionError)
     end
   end
 end

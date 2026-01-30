@@ -2,7 +2,9 @@
 stage: Runtime
 group: Organizations
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Projects members API
+title: Manage members using the Projects API
+
+description: Interact with project members.
 ---
 
 {{< details >}}
@@ -15,6 +17,21 @@ title: Projects members API
 Use this endpoint to interact with project members.
 
 For information about group members, see the [Group members API](group_members.md).
+
+## Roles
+
+The [role](../user/permissions.md) assigned to a user or group is defined
+in the `Gitlab::Access` module as `access_level`.
+
+- No access (`0`)
+- Minimal access (`5`)
+- Guest (`10`)
+- Planner (`15`)
+- Reporter (`20`)
+- Developer (`30`)
+- Maintainer (`40`)
+- Owner (`50`)
+- Admin (`60`)
 
 ## Known issues
 
@@ -67,8 +84,7 @@ Example response:
     },
     "expires_at": "2012-10-22",
     "access_level": 30,
-    "group_saml_identity": null,
-    "is_using_seat": true
+    "group_saml_identity": null
   },
   {
     "id": 2,
@@ -120,10 +136,13 @@ Members from an invited group are returned if either:
 - The requester is also a member of the invited group.
 - The requester is a member of the shared group or project.
 
-> [!note]
-> The invited group members have shared membership in the shared group or project.
-> This means that if the requester is a member of a shared group or project, but not a member of an invited private group,
-> then using this endpoint the requester can get all the shared group or project members, including the invited private group members.
+{{< alert type="note" >}}
+
+The invited group members have shared membership in the shared group or project.
+This means that if the requester is a member of a shared group or project, but not a member of an invited private group,
+then using this endpoint the requester can get all the shared group or project members, including the invited private group members.
+
+{{< /alert >}}
 
 This function takes pagination parameters `page` and `per_page` to restrict the list of users.
 
@@ -283,10 +302,13 @@ Example response:
 
 Gets a member of a project, including members inherited or invited through ancestor groups. See the corresponding [endpoint to list all inherited members](#list-all-members-of-a-project-including-inherited-and-invited-members) for details.
 
-> [!note]
-> The invited group members have shared membership in the shared group or project.
-> This means that if the requester is a member of a shared group or project, but not a member of an invited private group,
-> then using this endpoint the requester can get all the shared group or project members, including the invited private group members.
+{{< alert type="note" >}}
+
+The invited group members have shared membership in the shared group or project.
+This means that if the requester is a member of a shared group or project, but not a member of an invited private group,
+then using this endpoint the requester can get all the shared group or project members, including the invited private group members.
+
+{{< /alert >}}
 
 ```plaintext
 GET /projects/:id/members/all/:user_id
@@ -332,18 +354,16 @@ Example response:
 
 Adds a member to a project.
 
-To give a group access to a project, see [share a project with group](projects.md#share-a-project-with-a-group).
-
 ```plaintext
 POST /projects/:id/members
 ```
 
 | Attribute        | Type              | Required                           | Description |
-| ---------------- | ----------------- | ---------------------------------- | ----------- |
+|------------------|-------------------|------------------------------------|-------------|
 | `id`             | integer or string | yes                                | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
 | `user_id`        | integer or string | yes, if `username` is not provided | The user ID of the new member or multiple IDs separated by commas. |
 | `username`       | string            | yes, if `user_id` is not provided  | The username of the new member or multiple usernames separated by commas. |
-| `access_level`   | integer           | yes                                | A valid [access level](../user/permissions.md#default-roles) Possible values: `0` (No access), `5` (Minimal access), `10` (Guest), `15` (Planner), `20` (Reporter), `30` (Developer), `40` (Maintainer), or `50` (Owner). Default: `30`. |
+| `access_level`   | integer           | yes                                | [A valid access level](access_requests.md#valid-access-levels). |
 | `expires_at`     | string            | no                                 | A date string in the format `YEAR-MONTH-DAY`. |
 | `invite_source`  | string            | no                                 | The source of the invitation that starts the member creation process. GitLab team members can view more information in this confidential issue: `https://gitlab.com/gitlab-org/gitlab/-/issues/327120`. |
 | `member_role_id` | integer           | no                                 | Ultimate only. The ID of a custom member role. |
@@ -380,8 +400,11 @@ Example response:
 }
 ```
 
-> [!note]
-> If [administrator approval for role promotions](../administration/settings/sign_up_restrictions.md#turn-on-administrator-approval-for-role-promotions) is turned on, membership requests that promote existing users into a billable role require administrator approval.
+{{< alert type="note" >}}
+
+If [administrator approval for role promotions](../administration/settings/sign_up_restrictions.md#turn-on-administrator-approval-for-role-promotions) is turned on, membership requests that promote existing users into a billable role require administrator approval.
+
+{{< /alert >}}
 
 To enable **Manage Non-Billable Promotions**,
 you must first enable the `enable_member_promotion_management` application setting.
@@ -429,10 +452,10 @@ PUT /projects/:id/members/:user_id
 ```
 
 | Attribute        | Type              | Required | Description |
-| ---------------- | ----------------- | -------- | ----------- |
+|------------------|-------------------|----------|-------------|
 | `id`             | integer or string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
 | `user_id`        | integer           | yes      | The user ID of the member. |
-| `access_level`   | integer           | yes       | A valid [access level](../user/permissions.md#default-roles) Possible values: `0` (No access), `5` (Minimal access), `10` (Guest), `15` (Planner), `20` (Reporter), `30` (Developer), `40` (Maintainer), or `50` (Owner). Default: `30`. |
+| `access_level`   | integer           | yes      | A [valid access level](access_requests.md#valid-access-levels). |
 | `expires_at`     | string            | no       | A date string in the format `YEAR-MONTH-DAY`. |
 | `member_role_id` | integer           | no       | Ultimate only. The ID of a custom member role. If no value is specified, removes all roles. |
 
@@ -467,8 +490,11 @@ Example response:
 }
 ```
 
-> [!note]
-> If [administrator approval for role promotions](../administration/settings/sign_up_restrictions.md#turn-on-administrator-approval-for-role-promotions) is turned on, membership requests that promote existing users into a billable role require administrator approval.
+{{< alert type="note" >}}
+
+If [administrator approval for role promotions](../administration/settings/sign_up_restrictions.md#turn-on-administrator-approval-for-role-promotions) is turned on, membership requests that promote existing users into a billable role require administrator approval.
+
+{{< /alert >}}
 
 To enable **Manage non-billable promotions**,
 you must first enable the `enable_member_promotion_management` application setting.
@@ -490,7 +516,7 @@ Removes a user from a project where the user has been explicitly assigned a role
 The user needs to be a group member to qualify for removal.
 For example, if the user was added directly to a project in the group but not this
 group explicitly, you cannot use this endpoint to remove them. For more information, see
-[Remove a billable member from a group](group_members.md#remove-a-billable-group-member).
+[Remove a billable member from a group](group_members.md#remove-a-billable-member-from-a-group).
 
 ```plaintext
 DELETE /projects/:id/members/:user_id

@@ -11,25 +11,19 @@ import micromatch from 'micromatch';
 import { s__, sprintf } from '~/locale';
 import { RecycleScroller } from 'vendor/vue-virtual-scroller';
 import { isElementClipped } from '~/lib/utils/common_utils';
+import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
 import { MR_FOCUS_FILE_BROWSER } from '~/behaviors/shortcuts/keybindings';
-import { useCodeReview } from '~/diffs/stores/code_review';
-import { useFileBrowser } from '~/diffs/stores/file_browser';
-import FileRow from '~/vue_shared/components/file_row.vue';
-import FileRowStats from '~/diffs/components/file_row_stats.vue';
-import ChangedFileIcon from '~/vue_shared/components/changed_file_icon.vue';
+import DiffFileRow from './diff_file_row.vue';
 
 export default {
-  name: 'TreeList',
   directives: {
     GlTooltip: GlTooltipDirective,
   },
   components: {
-    ChangedFileIcon,
-    FileRowStats,
     GlBadge,
     GlButtonGroup,
     GlButton,
-    FileRow,
+    DiffFileRow,
     RecycleScroller,
     GlSearchBoxByType,
   },
@@ -57,16 +51,6 @@ export default {
       required: false,
       default: true,
     },
-    currentDiffFileId: {
-      type: String,
-      required: false,
-      default: null,
-    },
-    linkedFilePath: {
-      type: String,
-      required: false,
-      default: null,
-    },
   },
   data() {
     return {
@@ -74,8 +58,15 @@ export default {
     };
   },
   computed: {
-    ...mapState(useFileBrowser, ['renderTreeList', 'tree', 'allBlobs', 'flatBlobsList']),
-    ...mapState(useCodeReview, ['reviewedIds']),
+    ...mapState(useLegacyDiffs, [
+      'renderTreeList',
+      'currentDiffFileId',
+      'viewedDiffFileIds',
+      'fileTree',
+      'allBlobs',
+      'linkedFile',
+      'flatBlobsList',
+    ]),
     flatUngroupedList() {
       return this.flatBlobsList.reduce((acc, blob, index) => {
         const loading = this.isLoading(blob.fileHash);
@@ -98,7 +89,7 @@ export default {
       let search = this.search.toLowerCase().trim();
 
       if (search === '') {
-        return this.renderTreeList ? this.tree : this.allBlobs;
+        return this.renderTreeList ? this.fileTree : this.allBlobs;
       }
 
       const searchSplit = search.split(',').filter((t) => t);
@@ -139,8 +130,6 @@ export default {
           level: item.isHeader ? 0 : level,
           key: item.key || item.path,
           loading,
-          active: item.fileHash === this.currentDiffFileId,
-          viewed: this.reviewedIds[item.codeReviewId] ?? this.reviewedIds[item.id],
         });
         const isHidden = hidden || (isTree && !item.opened);
         item.tree.forEach(createFlatten(level + 1, isHidden));
@@ -152,7 +141,7 @@ export default {
     },
     flatListWithLinkedFile() {
       const result = [...this.flatFilteredTreeList];
-      const linkedFileIndex = result.findIndex((item) => item.path === this.linkedFilePath);
+      const linkedFileIndex = result.findIndex((item) => item.path === this.linkedFile.file_path);
       const [linkedFileItem] = result.splice(linkedFileIndex, 1);
 
       if (linkedFileItem.parentPath === '/')
@@ -186,40 +175,36 @@ export default {
     treeList() {
       if (!this.renderTreeList && !this.groupBlobsListItems && !this.search)
         return this.flatUngroupedList;
-      const list = this.linkedFilePath ? this.flatListWithLinkedFile : this.flatFilteredTreeList;
+      const list = this.linkedFile ? this.flatListWithLinkedFile : this.flatFilteredTreeList;
       if (this.search) return list;
       return list.filter((item) => !item.hidden);
     },
   },
   watch: {
-    currentDiffFileId: {
-      async handler(hash) {
-        if (!hash) return;
+    currentDiffFileId(hash) {
+      if (hash) {
         this.openFileTree(hash);
-        await this.$nextTick();
-        this.showSelectedItem(hash);
-      },
-      immediate: true,
+        this.preventClippingSelectedFile(hash);
+      }
     },
   },
   methods: {
-    ...mapActions(useFileBrowser, ['setRenderTreeList', 'setTreeOpen']),
-    showSelectedItem(hash) {
+    ...mapActions(useLegacyDiffs, ['setRenderTreeList', 'setTreeOpen']),
+    preventClippingSelectedFile(hash) {
       // let the layout stabilize, we need to wait for:
       // scroll to file, sticky elements update, file browser height update
       // file browser height might be shrunk, so we need to scroll to the selected file
       setTimeout(() => {
-        const itemElement = this.$el.querySelector(`[data-file-row="${hash}"]`);
-        if (!itemElement) {
-          if (!this.$refs.scroller) return;
-          this.$refs.scroller.scrollToItem(
-            this.treeList.findIndex((item) => item.fileHash === hash),
-          );
-          return;
-        }
-        if (!isElementClipped(itemElement)) return;
-        itemElement.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+        this.scrollVirtualScrollerToFileHash(hash);
       }, 20);
+    },
+    scrollVirtualScrollerToFileHash(hash) {
+      const item = document.querySelector(`[data-file-row="${hash}"]`);
+      if (item && !isElementClipped(item, this.$refs.scroller.$el)) return;
+      const index = this.treeList.findIndex((f) => f.fileHash === hash);
+      if (index !== -1) {
+        this.$refs.scroller?.scrollToItem?.(index);
+      }
     },
     openFileTree(hash) {
       const file = this.flatFilteredTreeList.find((f) => f.fileHash === hash);
@@ -229,7 +214,7 @@ export default {
           .split('/')
           .slice(0, -1)
           .reduce((acc, part) => [...acc, acc.length ? `${acc.at(-1)}/${part}` : part], [])
-          .forEach((path) => this.setTreeOpen(path, true));
+          .forEach((path) => this.setTreeOpen({ path, opened: true }));
       }
     },
     isLoading(fileHash) {
@@ -271,7 +256,7 @@ export default {
           :title="__('List view')"
           :aria-label="__('List view')"
           data-testid="list-view-toggle"
-          @click="setRenderTreeList(false)"
+          @click="setRenderTreeList({ renderTreeList: false })"
         />
         <gl-button
           v-gl-tooltip.hover
@@ -280,7 +265,7 @@ export default {
           :title="__('Tree view')"
           :aria-label="__('Tree view')"
           data-testid="tree-view-toggle"
-          @click="setRenderTreeList(true)"
+          @click="setRenderTreeList({ renderTreeList: true })"
         />
       </gl-button-group>
     </div>
@@ -308,29 +293,20 @@ export default {
         data-testid="tree-list-scroll"
       >
         <template #default="{ item }">
-          <file-row
+          <diff-file-row
             :file="item"
             :level="item.level"
-            :class="{
-              'tree-list-parent': item.level > 0,
-              'is-active': item.active,
-              'is-loading': item.loading,
-            }"
+            :viewed-files="viewedDiffFileIds"
+            :hide-file-stats="hideFileStats"
+            :current-diff-file-id="currentDiffFileId"
+            :style="{ '--level': item.level }"
+            :class="{ 'tree-list-parent': item.level > 0 }"
             :tabindex="item.loading ? -1 : 0"
-            :bold-text="item.type === 'blob' && !item.viewed"
-            class="diff-file-row gl-relative"
+            class="gl-relative"
             :data-file-row="item.fileHash"
-            @clickTree="$emit('toggleFolder', item.path)"
-            @clickFile="!item.loading && $emit('clickFile', item)"
-            @clickSubmodule="!item.loading && $emit('clickFile', item)"
-          >
-            <file-row-stats
-              v-if="!hideFileStats && item.type === 'blob'"
-              :file="item"
-              class="gl-mr-2"
-            />
-            <changed-file-icon :file="item" :size="16" :show-tooltip="true" :as-button="false" />
-          </file-row>
+            @toggleTreeOpen="$emit('toggleFolder', $event)"
+            @clickFile="!item.loading && $emit('clickFile', $event)"
+          />
         </template>
         <template #after>
           <div class="tree-list-gutter"></div>

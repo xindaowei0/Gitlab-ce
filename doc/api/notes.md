@@ -451,7 +451,7 @@ Parameters:
 | `merge_request_iid`           | integer           | yes      | The IID of a project merge request |
 | `created_at`                  | string            | no       | Date time string, ISO 8601 formatted. Example: `2016-03-11T03:45:40Z` (requires administrator or project/group owner rights) |
 | `internal`                    | boolean           | no       | The internal flag of a note. Default is false. |
-| `merge_request_diff_head_sha` | string            | no       | Required for the [`/merge` quick action](../user/project/quick_actions.md#merge). The SHA of the head commit, which ensures the merge request wasn't updated after the API request was sent. |
+| `merge_request_diff_head_sha` | string            | no       | Required for the `/merge` [quick action](../user/project/quick_actions.md). The SHA of the head commit, which ensures the merge request wasn't updated after the API request was sent. |
 
 ```shell
 curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
@@ -511,21 +511,27 @@ curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" \
 
 {{< /details >}}
 
-> [!warning]
-> The Epics REST API was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/460668) in GitLab 17.0
-> and is planned for removal in v5 of the API.
-> From GitLab 17.4 to 18.0, if [the new look for epics](../user/group/epics/_index.md#epics-as-work-items) is enabled, and in GitLab 18.1 and later, use the
-> Work Items API instead. For more information, see [migrate epic APIs to work items](graphql/epic_work_items_api_migration_guide.md).
-> This change is a breaking change.
+{{< alert type="warning" >}}
+
+The Epics REST API was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/460668) in GitLab 17.0
+and is planned for removal in v5 of the API.
+From GitLab 17.4 to 18.0, if [the new look for epics](../user/group/epics/_index.md#epics-as-work-items) is enabled, and in GitLab 18.1 and later, use the
+Work Items API instead. For more information, see [migrate epic APIs to work items](graphql/epic_work_items_api_migration_guide.md).
+This change is a breaking change.
+
+{{< /alert >}}
 
 ### List all epic notes
 
 Gets a list of all notes for a single epic. Epic notes are comments users can post to an epic.
 
-> [!note]
-> The epics notes API uses the epic ID instead of epic IID. If you use the epic's IID, GitLab returns either a 404
-> error or notes for the wrong epic. It's different from the [issue notes API](#issues) and
-> [merge requests notes API](#merge-requests).
+{{< alert type="note" >}}
+
+The epics notes API uses the epic ID instead of epic IID. If you use the epic's IID, GitLab returns either a 404
+error or notes for the wrong epic. It's different from the [issue notes API](#issues) and
+[merge requests notes API](#merge-requests).
+
+{{< /alert >}}
 
 ```plaintext
 GET /groups/:id/epics/:epic_id/notes
@@ -666,9 +672,12 @@ curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" \
 
 Gets a list of all notes for a project wiki page. Project wiki notes are comments users can post to a wiki page.
 
-> [!note]
-> The wiki page notes API uses the wiki page meta ID instead of wiki page slug. If you use the page's slug, GitLab returns a 404
-> error. You can retrieve the meta ID from the [project wikis API](wikis.md).
+{{< alert type="note" >}}
+
+The wiki page notes API uses the wiki page meta ID instead of wiki page slug. If you use the page's slug, GitLab returns a 404
+error. You can retrieve the meta ID from the [project wikis API](wikis.md).
+
+{{< /alert >}}
 
 ```plaintext
 GET /projects/:id/wiki_pages/:wiki_page_meta_id/notes
@@ -816,9 +825,12 @@ curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" \
 
 Gets a list of all notes for a group wiki page. Group wiki notes are comments users can post to a wiki page.
 
-> [!note]
-> The wiki page notes API uses the wiki page meta ID instead of wiki page slug. If you use the page's slug, GitLab returns a 404
-> error. You can retrieve the meta ID from the [group wikis API](group_wikis.md).
+{{< alert type="note" >}}
+
+The wiki page notes API uses the wiki page meta ID instead of wiki page slug. If you use the page's slug, GitLab returns a 404
+error. You can retrieve the meta ID from the [group wikis API](group_wikis.md).
+
+{{< /alert >}}
 
 ```plaintext
 GET /groups/:id/wiki_pages/:wiki_page_meta_id/notes

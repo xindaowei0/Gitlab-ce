@@ -28,8 +28,11 @@ If the secondary site is not able to reconnect, use the following steps to remov
    sudo gitlab-psql -d gitlabhq_production
    ```
 
-   > [!note]
-   > Using `gitlab-rails dbconsole` does not work, because managing replication slots requires superuser permissions.
+   {{< alert type="note" >}}
+
+   Using `gitlab-rails dbconsole` does not work, because managing replication slots requires superuser permissions.
+
+   {{< /alert >}}
 
 1. View the replication slots and remove them if they are inactive:
 
@@ -266,5 +269,5 @@ The workaround is to cause some database writes. For example, you can sign in to
 An alternative workaround is to run the SQL query `CHECKPOINT;` on the database of the primary site:
 
 ```shell
-sudo gitlab-psql -xc 'CHECKPOINT;'
+sudo gitlab-psql -xc 'CHECKPOINT;
 ```

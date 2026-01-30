@@ -9,7 +9,6 @@ import { InternalEvents } from '~/tracking';
 import {
   EVENT_USER_CLICKS_LINK_ON_ACTIVITY_FEED,
   TRACKING_SCOPE_YOUR_ACTIVITY,
-  TRACKING_SCOPE_YOUR_PROJECTS,
   TRACKING_SCOPE_STARRED_PROJECTS,
   TRACKING_SCOPE_FOLLOWED_USERS,
 } from '../tracking_constants';
@@ -24,12 +23,6 @@ const FILTER_OPTIONS = [
       'HomepageActivityWidget|Your contributions, like commits and work on issues and merge requests.',
     ),
     scope: TRACKING_SCOPE_YOUR_ACTIVITY,
-  },
-  {
-    value: 'your_projects',
-    text: s__('HomepageActivityWidget|Your projects'),
-    description: s__('HomepageActivityWidget|Activity in projects you own or are a member of.'),
-    scope: TRACKING_SCOPE_YOUR_PROJECTS,
   },
   {
     value: 'starred',
@@ -183,13 +176,19 @@ export default {
       </gl-collapsible-listbox>
     </div>
 
-    <div v-if="isLoading" class="gl-flex gl-flex-col gl-gap-y-4 gl-py-4">
-      <div v-for="i in 5" :key="i" class="gl-flex gl-items-center gl-justify-between">
-        <gl-skeleton-loader :width="300" :lines="1" :equal-width-lines="true" />
-        <gl-skeleton-loader :width="50" :lines="1" :equal-width-lines="true" />
-      </div>
-    </div>
+    <gl-skeleton-loader v-if="isLoading" :width="200">
+      <rect width="5" height="3" rx="1" y="2" />
+      <rect width="160" height="3" rx="1" x="8" y="2" />
+      <rect width="20" height="3" rx="1" x="180" y="2" />
 
+      <rect width="5" height="3" rx="1" y="9" />
+      <rect width="160" height="3" rx="1" x="8" y="9" />
+      <rect width="20" height="3" rx="1" x="180" y="9" />
+
+      <rect width="5" height="3" rx="1" y="16" />
+      <rect width="160" height="3" rx="1" x="8" y="16" />
+      <rect width="20" height="3" rx="1" x="180" y="16" />
+    </gl-skeleton-loader>
     <p v-else-if="hasError" class="gl-mb-0 gl-pt-3">
       {{
         s__(

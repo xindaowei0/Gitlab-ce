@@ -160,9 +160,12 @@ they add an extra layer of security.
 1. Open a new file with your editor under `/etc/sysctl.d`, for example
    `/etc/sysctl.d/99-gitlab-hardening.conf`, and add the following.
 
-   > [!note]
-   > The naming and source directory decide the order of processing, which is
-   > important because the last parameter processed might override earlier ones.
+   {{< alert type="note" >}}
+
+   The naming and source directory decide the order of processing, which is
+   important because the last parameter processed might override earlier ones.
+
+   {{< /alert >}}
 
    ```plaintext
    ##
@@ -375,7 +378,7 @@ Prerequisites:
 
 To require email verification for locked accounts:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **Sign-in restrictions**.
 1. Select the **Email verification for locked accounts** checkbox.

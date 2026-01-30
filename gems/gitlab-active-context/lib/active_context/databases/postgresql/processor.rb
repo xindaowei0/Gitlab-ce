@@ -24,14 +24,13 @@ module ActiveContext
         # Processes a query node and returns the corresponding ActiveRecord relation
         def process(node)
           case node.type
-          when :all     then process_all
-          when :filter  then process_filter(node.value)
-          when :prefix  then process_prefix(node.value)
-          when :missing then process_missing(node)
-          when :and     then process_and(node.children)
-          when :or      then process_or(node.children)
-          when :knn     then process_knn(node)
-          when :limit   then process_limit(node)
+          when :all    then process_all
+          when :filter then process_filter(node.value)
+          when :prefix then process_prefix(node.value)
+          when :and    then process_and(node.children)
+          when :or     then process_or(node.children)
+          when :knn    then process_knn(node)
+          when :limit  then process_limit(node)
           else
             raise ArgumentError, "Unsupported node type: #{node.type}"
           end
@@ -48,12 +47,7 @@ module ActiveContext
         def process_filter(conditions)
           relation = base_relation
           conditions.each do |key, value|
-            quoted_column = quote_column(key)
-            relation = if value.is_a?(Array)
-                         relation.where("#{quoted_column} IN (#{sql_placeholders(value)})", *value)
-                       else
-                         relation.where("#{quoted_column} = ?", value)
-                       end
+            relation = relation.where(key => value)
           end
           relation
         end
@@ -61,17 +55,10 @@ module ActiveContext
         def process_prefix(conditions)
           relation = base_relation
           conditions.each do |key, value|
-            quoted_column = quote_column(key)
             sanitized_value = model.sanitize_sql_like(value)
-            relation = relation.where("#{quoted_column} LIKE ?", "#{sanitized_value}%")
+            relation = relation.where("#{model.connection.quote_column_name(key)} LIKE ?", "#{sanitized_value}%")
           end
           relation
-        end
-
-        def process_missing(node)
-          quoted_column = quote_column(node.value)
-
-          process_and(node.children).where("#{quoted_column} IS NULL")
         end
 
         def process_and(children)
@@ -124,29 +111,16 @@ module ActiveContext
           vector_str = "[#{vector.join(',')}]"
 
           relation
-            .order(
-              Arel.sql("#{quote_column(column)} <=> #{model.connection.quote(vector_str)}")
-            )
+            .order(Arel.sql("#{model.connection.quote_column_name(column)} <=> #{model.connection.quote(vector_str)}"))
             .limit(limit)
         end
 
         def process_limit(node)
           child_relation = process(node.children.first)
 
-          # Subquery needed when KNN (k) and LIMIT are both present
-          child_sql = child_relation.to_sql
-          limit_value = node.value
-
-          Struct.new(:to_sql).new("SELECT subq.* FROM (#{child_sql}) subq LIMIT #{limit_value}")
-        end
-
-        def quote_column(column)
-          quoted = model.connection.quote_column_name(column)
-          "#{model.connection.quote_table_name(model.table_name)}.#{quoted}"
-        end
-
-        def sql_placeholders(values)
-          Array.new(values.size, '?').join(', ')
+          # Create a subquery
+          subquery = child_relation.arel.as('subq')
+          model.unscoped.select('subq.*').from(subquery).limit(node.value)
         end
       end
     end

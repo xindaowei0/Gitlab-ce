@@ -163,7 +163,6 @@ module API
                  'Instance-level runner details via this endpoint are available to all signed in users.'
           success Entities::Ci::RunnerDetails
           failure [[401, 'Unauthorized'], [403, 'No access granted'], [404, 'Runner not found']]
-          tags %w[runners]
         end
         params do
           requires :id, type: Integer, desc: 'The ID of a runner'
@@ -179,7 +178,6 @@ module API
         desc "Get a list of all runner's managers" do
           success Entities::Ci::RunnerManager
           failure [[403, 'Forbidden']]
-          tags %w[runners]
         end
         params do
           requires :id, type: Integer, desc: 'The ID of a runner'
@@ -220,7 +218,6 @@ module API
           summary "Update details of a runner"
           success Entities::Ci::RunnerDetails
           failure [[400, 'Bad Request'], [401, 'Unauthorized'], [403, 'No access granted'], [404, 'Runner not found']]
-          tags %w[runners]
         end
         params do
           requires :id, type: Integer, desc: 'The ID of a runner'
@@ -366,7 +363,7 @@ module API
         params do
           requires :runner_id, type: Integer, desc: 'The ID of a runner'
         end
-        route_setting :authorization, permissions: :assign_runner, boundary_type: :project
+        route_setting :authorization, permissions: :create_runner, boundary_type: :project
         post ':id/runners' do
           authorize! :create_runners, user_project # Ensure the user is allowed to create a runner on the target project
 
@@ -394,7 +391,7 @@ module API
         params do
           requires :runner_id, type: Integer, desc: 'The ID of a runner'
         end
-        route_setting :authorization, permissions: :unassign_runner, boundary_type: :project
+        route_setting :authorization, permissions: :delete_runner, boundary_type: :project
         delete ':id/runners/:runner_id' do
           runner_project = user_project.runner_projects.find_by_runner_id(params[:runner_id])
           authenticate_disable_runner!(runner_project)

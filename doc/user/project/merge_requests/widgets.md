@@ -46,7 +46,7 @@ for environments. If it's the first deployment of the branch, the link
 returns a `404` error until done. During the deployment, GitLab disables the
 stop button. If the pipeline fails to deploy, GitLab hides the deployment information.
 
-![Merge request widgets showing the post-merge pipeline status](img/post_merge_pipeline_v16_0.png)
+![Merge request pipeline](img/post_merge_pipeline_v16_0.png)
 
 For more information, [read about pipelines](../../../ci/pipelines/_index.md).
 
@@ -78,7 +78,7 @@ faster to preview proposed modifications.
 {{< /details >}}
 
 To view a list of licenses that detected for your project's dependencies,
-configure [license compliance](../../compliance/license_scanning_of_cyclonedx_files/_index.md)
+configure [License Compliance](../../compliance/license_scanning_of_cyclonedx_files/_index.md)
 for your project.
 
 ![Example of the license compliance information shown on a merge request.](img/license_compliance_widget_v15_3.png)
@@ -109,9 +109,14 @@ see the status of these checks in merge requests
 
 ## Application security scanning
 
-If you enable any application security scanning tools,
-GitLab shows the results in the security scanning widget.
-For more information, see [security scanning results](../../application_security/detect/security_scanning_results.md).
+If you enable any application security scanning tools, GitLab shows the results in the security
+scanning widget. For more information, see
+[security scanning output in merge request widget](../../application_security/detect/security_scanning_results.md).
 
-Security reports from [child pipelines](../../../ci/pipelines/downstream_pipelines.md#view-child-pipeline-reports-in-merge-requests)
-are displayed in the security scanning widget alongside the results for the parent pipeline.
+{{< alert type="note" >}}
+
+The results of security scans that run in [child pipelines](../../../ci/pipelines/downstream_pipelines.md#parent-child-pipelines)
+do not display in the security scanning widget. Support for this is proposed in [epic 18377](https://gitlab.com/groups/gitlab-org/-/epics/18377).
+If you want security scan results to display in the widget, run the scanning jobs in the parent pipeline.
+
+{{< /alert >}}

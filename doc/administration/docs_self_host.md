@@ -16,11 +16,14 @@ description: Host the product documentation yourself.
 If you are not able to access the GitLab product documentation at `docs.gitlab.com`,
 you can host the documentation yourself instead.
 
-> [!note]
-> The local help of your instance does not include all the docs (for example, it
-> doesn't include docs for GitLab Runner or GitLab Operator), and it's not
-> searchable or browsable. It's intended to only support direct links to specific
-> pages from within your instance.
+{{< alert type="note" >}}
+
+The local help of your instance does not include all the docs (for example, it
+doesn't include docs for GitLab Runner or GitLab Operator), and it's not
+searchable or browsable. It's intended to only support direct links to specific
+pages from within your instance.
+
+{{< /alert >}}
 
 ## Container registry URL
 
@@ -53,7 +56,7 @@ Make sure you either:
 
 - Allow port `4000` in your firewall.
 - Use a different port.
-  In following examples, replace the leftmost `4000` with a different port number.
+In following examples, replace the leftmost `4000` with a different port number.
 
 To run the GitLab product documentation website in a Docker container:
 
@@ -130,11 +133,14 @@ To host the product documentation site with GitLab Pages:
 
 ### Self-host the product documentation on your own web server
 
-> [!note]
-> The website you create must be hosted under a subdirectory that matches
-> your installed GitLab version (for example, `17.8/`). The
-> [Docker images](https://gitlab.com/gitlab-org/technical-writing/docs-gitlab-com/container_registry/8244403)
-> use this version by default.
+{{< alert type="note" >}}
+
+The website you create must be hosted under a subdirectory that matches
+your installed GitLab version (for example, `17.8/`). The
+[Docker images](https://gitlab.com/gitlab-org/technical-writing/docs-gitlab-com/container_registry/8244403)
+use this version by default.
+
+{{< /alert >}}
 
 Because the product documentation site is static, you can take the contents of
 `/usr/share/nginx/html` from inside the container, and use your own web server to host
@@ -151,7 +157,7 @@ In this example:
 
 - `17.8/` is the directory where the documentation is hosted.
 - `index.html` is a simple HTML file that redirects to the directory containing the documentation.
-  In this case, `17.8/`.
+In this case, `17.8/`.
 
 To extract the HTML files of the documentation site:
 
@@ -197,7 +203,7 @@ documentation URL requests as needed. For example, if your GitLab version is
 
 To test the setting, in GitLab, select a **Learn more** link. For example:
 
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Preferences**.
 1. In the **Syntax highlighting theme** section, select **Learn more**.
 

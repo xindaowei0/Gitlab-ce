@@ -131,7 +131,7 @@ Prerequisites:
 
 To add a user to a project:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Manage** > **Members**.
 1. Select **Invite members**.
 1. If the user:
@@ -146,9 +146,12 @@ To add a user to a project:
    If you selected an access expiration date, the project member gets an email notification
    seven days before their access expires.
 
-   > [!warning]
-   > Maintainers have full permissions until their role expires, including the ability to
-   > extend their own access expiration date.
+   {{< alert type="warning" >}}
+
+   Maintainers have full permissions until their role expires, including the ability to
+   extend their own access expiration date.
+
+   {{< /alert >}}
 
 1. Select **Invite**.
    If you invited the user using their:
@@ -166,13 +169,13 @@ role for the group. For example, the maximum role you can set is:
 - Owner (`50`), if you have the Owner role for the project.
 - Maintainer (`40`), if you have the Maintainer role on the project.
 
-The Owner [role](../../permissions.md#project-permissions) can be added for the group only.
+The Owner [role](../../permissions.md#project-members-permissions) can be added for the group only.
 
 ## View project members
 
 To view members of a project:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Manage** > **Members**.
 
 A table displays the member's:
@@ -194,7 +197,7 @@ If [administrator approval for role promotions](../../../administration/settings
 
 To view users pending promotion:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Manage** > **Members**.
 1. Select **Role promotions** tab.
 
@@ -216,8 +219,11 @@ Instead of adding users one by one, you can [share a project with an entire grou
 You can import another project's direct members to your own project.
 Imported project members retain the same permissions as the project you import them from.
 
-> [!note]
-> Only direct members of a project are imported. Inherited or shared members of a project are not imported.
+{{< alert type="note" >}}
+
+Only direct members of a project are imported. Inherited or shared members of a project are not imported.
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -230,7 +236,7 @@ If the importing member's role for the target project is:
 
 To import a project's members:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Manage** > **Members**.
 1. Select **Import from a project**.
 1. Select the project. You can view only the projects for which you're a maintainer.
@@ -256,7 +262,7 @@ Prerequisites:
 
 To remove a member from a project:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Manage** > **Members**.
 1. Next to the project member you want to remove, select **Remove member**.
 1. Optional. On the confirmation dialog, select the
@@ -289,14 +295,14 @@ You can filter and sort members in a project.
 
 ### Display direct members
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Manage** > **Members**.
 1. In the **Filter members** box, select `Membership` `=` `Direct`.
 1. Press <kbd>Enter</kbd>.
 
 ### Display indirect members
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Manage** > **Members**.
 1. In the **Filter members** box, select `Membership` `=` `Indirect`.
 1. Press <kbd>Enter</kbd>.
@@ -305,7 +311,7 @@ You can filter and sort members in a project.
 
 To search for a project member:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Manage** > **Members**.
 1. In the search box, enter the member's name, username, or email.
 1. Press <kbd>Enter</kbd>.
@@ -323,7 +329,7 @@ You can sort members in ascending or descending order by:
 
 To sort members:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Manage** > **Members**.
 1. At the top of the member list, from the dropdown list, select the item you want to sort by.
 
@@ -331,7 +337,7 @@ To sort members:
 
 GitLab users can request to become a member of a project.
 
-1. On the top bar, select **Search or go to**.
+1. On the left sidebar, select **Search or go to** and find the project you want to be a member of. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. In the upper right, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}) and select **Request Access**.
 
 An email is sent to the most recently active project Maintainers or Owners.
@@ -346,7 +352,7 @@ If a project does not have any direct Owners or Maintainers, the most recently a
 You can withdraw an access request to a project before the request is approved.
 To withdraw the access request:
 
-1. On the top bar, select **Search or go to**.
+1. On the left sidebar, select **Search or go to** and find the project you requested access to. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Next to the project name, select **Withdraw Access Request**.
 
 ## Prevent users from requesting access to a project
@@ -358,15 +364,18 @@ Prerequisites:
 - You must have the Owner role for the project.
 - The project must be public.
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **General**.
 1. Expand **Visibility, project features, permissions**.
 1. Under **Project visibility**, ensure the **Users can request access** checkbox is not selected.
 1. Select **Save changes**.
 
-> [!note]
-> Disabling the **Allow users to request access** setting prevents new access requests.
-> Existing pending requests are not removed and can still be approved or denied.
+{{< alert type="note" >}}
+
+Disabling the **Allow users to request access** setting prevents new access requests.
+Existing pending requests are not removed and can still be approved or denied.
+
+{{< /alert >}}
 
 ## Membership and visibility rights
 
@@ -375,15 +384,15 @@ and rights into the group or project.
 
 The following table lists the membership and visibility rights of project members.
 
-| Action                                    | Direct project member | Inherited project member | Direct shared project member | Inherited shared project member |
-|-------------------------------------------|-----------------------|--------------------------|------------------------------|---------------------------------|
-| Generate boards                           | {{< yes >}}           | {{< yes >}}              | {{< yes >}}                  | {{< yes >}}                     |
-| View issues of parent groups <sup>1</sup> | {{< yes >}}           | {{< yes >}}              | {{< yes >}}                  | {{< yes >}}                     |
-| View labels of parent groups              | {{< yes >}}           | {{< yes >}}              | {{< yes >}}                  | {{< yes >}}                     |
-| View milestones of parent groups          | {{< yes >}}           | {{< yes >}}              | {{< yes >}}                  | {{< yes >}}                     |
-| Be shared into other groups               | {{< yes >}}           | {{< no >}}               | {{< no >}}                   | {{< no >}}                      |
-| Be imported into other projects           | {{< yes >}}           | {{< no >}}               | {{< no >}}                   | {{< no >}}                      |
-| Share the project with other members      | {{< yes >}}           | {{< yes >}}              | {{< yes >}}                  | {{< yes >}}                     |
+| Action | Direct project member | Inherited project member | Direct shared project member | Inherited shared project member |
+| --- | ------------------- | ---------------------- | -------------------------- | ----------------------------- |
+| Generate boards | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes |
+| View issues of parent groups <sup>1</sup> | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes |
+| View labels of parent groups | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes |
+| View milestones of parent groups | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes |
+| Be shared into other groups | {{< icon name="check-circle" >}} Yes | {{< icon name="dotted-circle" >}} No | {{< icon name="dotted-circle" >}} No |  {{< icon name="dotted-circle" >}} No |
+| Be imported into other projects | {{< icon name="check-circle" >}} Yes | {{< icon name="dotted-circle" >}} No | {{< icon name="dotted-circle" >}} No | {{< icon name="dotted-circle" >}} No |
+| Share the project with other members | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes |
 
 **Footnotes**:
 
@@ -391,12 +400,12 @@ The following table lists the membership and visibility rights of project member
 
 The following table lists the membership and visibility rights of group members.
 
-| Action                           | Direct group member | Inherited group member | Direct shared group member | Inherited shared group member |
-|----------------------------------|---------------------|------------------------|----------------------------|-------------------------------|
-| Generate boards                  | {{< yes >}}         | {{< yes >}}            | {{< yes >}}                | {{< yes >}}                   |
-| View issues of parent groups     | {{< yes >}}         | {{< yes >}}            | {{< yes >}}                | {{< yes >}}                   |
-| View labels of parent groups     | {{< yes >}}         | {{< yes >}}            | {{< yes >}}                | {{< yes >}}                   |
-| View milestones of parent groups | {{< yes >}}         | {{< yes >}}            | {{< yes >}}                | {{< yes >}}                   |
+| Action | Direct group member | Inherited group member | Direct shared group member | Inherited shared group member |
+| --- | ------------------- | ---------------------- | -------------------------- | ----------------------------- |
+| Generate boards | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes |
+| View issues of parent groups | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes |
+| View labels of parent groups | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes |
+| View milestones of parent groups | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes |
 
 In the following example, `User` is a:
 
@@ -410,6 +419,7 @@ In the following example, `User` is a:
 graph TD
   accTitle: Diagram of group inheritance
   accDescr: User inheritance, both direct and indirect through subgroups
+  classDef user stroke:green,color:green;
 
   root --> subgroup --> subsubgroup
   root-2 --> subgroup-2 --> subsubgroup-2

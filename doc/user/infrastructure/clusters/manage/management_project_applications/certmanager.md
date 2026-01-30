@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Install cert-manager with a cluster management project
 ---
@@ -31,11 +31,14 @@ And update the `applications/cert-manager/helmfile.yaml` with a valid email addr
         email: example@example.com
 ```
 
-> [!note]
-> If your Kubernetes version is earlier than 1.20 and you are
-> [migrating from GitLab Managed Apps to a cluster management project](../../../../clusters/migrating_from_gma_to_project_template.md),
-> then you can instead use `- path: applications/cert-manager-legacy/helmfile.yaml` to
-> take over an existing release of cert-manager v0.10.
+{{< alert type="note" >}}
+
+If your Kubernetes version is earlier than 1.20 and you are
+[migrating from GitLab Managed Apps to a cluster management project](../../../../clusters/migrating_from_gma_to_project_template.md),
+then you can instead use `- path: applications/cert-manager-legacy/helmfile.yaml` to
+take over an existing release of cert-manager v0.10.
+
+{{< /alert >}}
 
 cert-manager:
 

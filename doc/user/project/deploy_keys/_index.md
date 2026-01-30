@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Deploy keys
 description: Public SSH keys, repository access, bot users, and read-only access.
@@ -71,6 +71,7 @@ In addition:
   - Gains access to the protected branch, as well as to the deploy key itself.
   - Can push to the protected branch, if the deploy key has read-write permission.
     This is true even if the branch is protected against changes from all users.
+- If the creator of the deploy key is blocked or removed from the instance, the user can still pull changes from the group or project, but not push.
 
 As with all sensitive information, you should ensure only those who need access to the secret can read it.
 For human interactions, use credentials tied to users such as personal access tokens.
@@ -82,7 +83,7 @@ To help detect a potential secret leak, you can use the
 
 To view the deploy keys available to a project:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Repository**.
 1. Expand **Deploy keys**.
 
@@ -102,7 +103,7 @@ Prerequisites:
 - [Generate an SSH key pair](../../ssh.md#generate-an-ssh-key-pair). Put the private SSH
   key on the host that requires access to the repository.
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Repository**.
 1. Expand **Deploy keys**.
 1. Select **Add new key**.
@@ -133,7 +134,7 @@ Prerequisites:
 
 To create a public deploy key:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Deploy keys**.
 1. Select **New deploy key**.
 1. Complete the fields.
@@ -150,7 +151,7 @@ Prerequisites:
 
 To grant a public deploy key access to a project:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Repository**.
 1. Expand **Deploy keys**.
 1. Select **Publicly accessible deploy keys**.
@@ -167,7 +168,7 @@ Prerequisites:
 
 To edit the project access permissions of a deploy key:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Repository**.
 1. Expand **Deploy keys**.
 1. In the key's row, select **Edit** ({{< icon name="pencil" >}}).
@@ -184,7 +185,7 @@ Prerequisites:
 
 To disable a deploy key:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Repository**.
 1. Expand **Deploy keys**.
 1. Select **Disable** ({{< icon name="cancel" >}}).
@@ -203,28 +204,13 @@ What happens to the deploy key when it is disabled depends on the following:
 
 ## Troubleshooting
 
-### Deploy key is rejected
-
-A deploy key is rejected when:
-
-- The key owner is blocked.
-- The key has expired.
-
-When a deploy key is rejected, it cannot be used for any repository operations,
-including pulls and pushes.
-
-To resolve this issue:
-
-- If the key owner is blocked, either unblock the user or [change the key owner](#set-the-owner-of-a-deploy-key) to an active user.
-- If the key has expired, create a new deploy key.
-
 ### Deploy key cannot push to a protected branch
 
 There are a few scenarios where a deploy key fails to push to a
 [protected branch](../repository/branches/protected.md).
 
 - The owner associated to a deploy key does not have [membership](../members/_index.md) to the project of the protected branch.
-- The owner associated to a deploy key has [project membership permissions](../../permissions.md#project-permissions) lower than required to **View project code**.
+- The owner associated to a deploy key has [project membership permissions](../../permissions.md#project-members-permissions) lower than required to **View project code**.
 - The deploy key does not have [read-write permissions for the project](#edit-project-access-permissions-of-a-deploy-key).
 - The deploy key has been [revoked](#revoke-project-access-of-a-deploy-key).
 - **No one** is selected in [the **Allowed to push and merge** section](../repository/branches/protected.md#protect-a-branch) of the protected branch.
@@ -280,7 +266,7 @@ end
 
 #### Set the owner of a deploy key
 
-Deploy keys belong to a specific user and are rejected when the user is blocked or removed from the instance.
+Deploy keys belong to a specific user and are deactivated when the user is blocked or removed from the instance.
 To keep a deploy key working when a user is removed, change its owner to an active user.
 
 If you have the fingerprint of the deploy key, you can change the user associated with a deploy key with the following commands:

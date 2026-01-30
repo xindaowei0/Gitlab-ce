@@ -38,8 +38,8 @@ On GitLab.com, you cannot override the job timeout for GitLab hosted instance ru
 
 To set the maximum job timeout:
 
-1. In the upper-right corner, select **Admin**.
-1. Select **CI/CD** > **Runners**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
+1. Select **CI/CD > Runners**.
 1. To the right of the runner, you want to edit, select **Edit** ({{< icon name="pencil" >}}).
 1. In the **Maximum job timeout** field, enter a value in seconds. The minimum value is 600 seconds (10 minutes).
 1. Select **Save changes**.
@@ -52,7 +52,7 @@ Prerequisites:
 
 To set the maximum job timeout:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Build** > **Runners**.
 1. To the right of the runner you want to edit, select **Edit** ({{< icon name="pencil" >}}).
 1. In the **Maximum job timeout** field, enter a value in seconds. The minimum value is 600 seconds (10 minutes).
@@ -66,7 +66,7 @@ Prerequisites:
 
 To set the maximum job timeout:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **CI/CD**.
 1. Expand **Runners**.
 1. To the right of the runner you want to edit, select **Edit** ({{< icon name="pencil" >}}).
@@ -193,14 +193,17 @@ To work around this issue, ensure that the instance runner settings are consiste
 
 ## Reset the runner registration token for a project (deprecated)
 
-> [!warning]
-> The option to pass runner registration tokens and support for certain configuration arguments is considered legacy
-> and is not recommended.
-> Use the [runner creation workflow](https://docs.gitlab.com/runner/register/#register-with-a-runner-authentication-token)
-> to generate an authentication token to register runners. This process provides full
-> traceability of runner ownership and enhances your runner fleet's security.
-> For more information, see
-> [Migrating to the new runner registration workflow](new_creation_workflow.md).
+{{< alert type="warning" >}}
+
+The option to pass runner registration tokens and support for certain configuration arguments is considered legacy
+and is not recommended.
+Use the [runner creation workflow](https://docs.gitlab.com/runner/register/#register-with-a-runner-authentication-token)
+to generate an authentication token to register runners. This process provides full
+traceability of runner ownership and enhances your runner fleet's security.
+For more information, see
+[Migrating to the new runner registration workflow](new_creation_workflow.md).
+
+{{< /alert >}}
 
 If you think that a registration token for a project was revealed, you should
 reset it. A registration token can be used to register another runner for the project.
@@ -208,7 +211,7 @@ That new runner may then be used to obtain the values of secret variables or to 
 
 To reset the registration token:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **CI/CD**.
 1. Expand **Runners**.
 1. To the right of **New project runner**, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}).
@@ -272,7 +275,7 @@ Prerequisites:
 
 To automatically rotate runner authentication tokens:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **CI/CD**.
 1. Expand **Continuous Integration and Deployment**.
 1. Set a **Runners expiration** time for runners, leave empty for no expiration.
@@ -296,8 +299,8 @@ Prerequisites:
 
 - You must be an administrator.
 
-1. In the upper-right corner, select **Admin**.
-1. Select **CI/CD** > **Runners**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
+1. Select **CI/CD > Runners**.
 1. To the right of the runner you want to protect, select **Edit** ({{< icon name="pencil" >}}).
 1. Select the **Protected** checkbox.
 1. Select **Save changes**.
@@ -308,7 +311,7 @@ Prerequisites:
 
 - You must have the Owner role for the group.
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Build** > **Runners**.
 1. To the right of the runner you want to protect, select **Edit** ({{< icon name="pencil" >}}).
 1. Select the **Protected** checkbox.
@@ -320,7 +323,7 @@ Prerequisites:
 
 - You must have the Owner role for the project.
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **CI/CD**.
 1. Expand **Runners**.
 1. To the right of the runner you want to protect, select **Edit** ({{< icon name="pencil" >}}).
@@ -344,8 +347,8 @@ Prerequisites:
 
 To control the jobs that an instance runner can run:
 
-1. In the upper-right corner, select **Admin**.
-1. Select **CI/CD** > **Runners**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
+1. Select **CI/CD > Runners**.
 1. To the right of the runner you want to edit, select **Edit** ({{< icon name="pencil" >}}).
 1. Set the runner to run tagged or untagged jobs:
    - To run tagged jobs, in the **Tags** field, enter the job tags separated with a comma. For example, `macos`, `rails`.
@@ -360,7 +363,7 @@ Prerequisites:
 
 To control the jobs that a group runner can run:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Build** > **Runners**.
 1. To the right of the runner you want to edit, select **Edit** ({{< icon name="pencil" >}}).
 1. Set the runner to run tagged or untagged jobs:
@@ -376,7 +379,7 @@ Prerequisites:
 
 To control the jobs that a project runner can run:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **CI/CD**.
 1. Expand **Runners**.
 1. To the right of the runner you want to edit, select **Edit** ({{< icon name="pencil" >}}).
@@ -741,11 +744,14 @@ The path syntax is the same as [`git submodule`](https://git-scm.com/docs/git-su
      GIT_SUBMODULE_PATHS: ":(exclude)submoduleA :(exclude)submoduleB"
   ```
 
-> [!warning]
-> Git ignores nested paths. To ignore a nested submodule, exclude
-> the parent submodule and then manually clone it in the job's scripts. For example,
-> `git clone <repo> --recurse-submodules=':(exclude)nested-submodule'`. Make sure
-> to wrap the string in single quotes so the YAML can be parsed successfully.
+{{< alert type="warning" >}}
+
+Git ignores nested paths. To ignore a nested submodule, exclude
+the parent submodule and then manually clone it in the job's scripts. For example,
+ `git clone <repo> --recurse-submodules=':(exclude)nested-submodule'`. Make sure
+to wrap the string in single quotes so the YAML can be parsed successfully.
+
+{{< /alert >}}
 
 ### Git submodule update flags
 
@@ -786,15 +792,18 @@ The previous configuration results in `git submodule update` being called this w
 git submodule update --init --depth 20 --recursive --remote --jobs 4
 ```
 
-> [!warning]
-> You should be aware of the implications for the security, stability, and
-> reproducibility of your builds when using the `--remote` flag. In most cases,
-> it is better to explicitly track submodule commits as designed, and update them
-> using an auto-remediation/dependency bot.
-> 
-> The `--remote` flag is not required to check out submodules at their committed
-> revisions. Use this flag only when you want to automatically update submodules
-> to their latest remote versions.
+{{< alert type="warning" >}}
+
+You should be aware of the implications for the security, stability, and
+reproducibility of your builds when using the `--remote` flag. In most cases,
+it is better to explicitly track submodule commits as designed, and update them
+using an auto-remediation/dependency bot.
+
+The `--remote` flag is not required to check out submodules at their committed
+revisions. Use this flag only when you want to automatically update submodules
+to their latest remote versions.
+
+{{< /alert >}}
 
 The behavior of `--remote` depends on your Git version.
 If the branch specified in your superproject's `.gitmodules` file is different from the

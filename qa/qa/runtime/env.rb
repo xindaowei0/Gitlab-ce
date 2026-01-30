@@ -518,6 +518,10 @@ module QA
         ENV['QA_EE_ACTIVATION_CODE']
       end
 
+      def quarantine_disabled?
+        enabled?(ENV['DISABLE_QUARANTINE'], default: false)
+      end
+
       def validate_resource_reuse?
         enabled?(ENV['QA_VALIDATE_RESOURCE_REUSE'], default: false)
       end
@@ -703,6 +707,13 @@ module QA
       # @return [Boolean]
       def create_unique_test_users?
         enabled?(ENV["QA_CREATE_UNIQUE_TEST_USERS"], default: true)
+      end
+
+      # Run tests against Project Studio UI
+      #
+      # @return [Boolean]
+      def project_studio_enabled?
+        enabled?(ENV["QA_PROJECT_STUDIO"], default: true)
       end
 
       private

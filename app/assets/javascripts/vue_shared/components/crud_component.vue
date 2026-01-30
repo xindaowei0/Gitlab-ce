@@ -63,18 +63,6 @@ export default {
       required: false,
       default: false,
     },
-    /**
-     * Use `v-show` instead of `v-if` to show/hide collapsed content.
-     * This will prevent the content from being removed from the page entirely, which
-     * can cause loss of internal state for collapsed components.
-     * This behaviour defaults to true as of 18.9:
-     * https://gitlab.com/gitlab-org/gitlab/-/issues/581227
-     */
-    keepAliveCollapsedContent: {
-      type: Boolean,
-      required: false,
-      default: true,
-    },
     containerTag: {
       type: String,
       required: false,
@@ -132,7 +120,9 @@ export default {
   },
   computed: {
     isContentVisible() {
-      return !(this.isCollapsible && this.isCollapsed);
+      const hasContent =
+        this.$scopedSlots.default || this.$scopedSlots.empty || this.$scopedSlots.pagination;
+      return !(hasContent && this.isCollapsible && this.isCollapsed);
     },
     toggleLabel() {
       return this.isCollapsed ? __('Expand') : __('Collapse');
@@ -258,9 +248,8 @@ export default {
             :href="`#${anchorId}`"
             :aria-labelledby="anchorId"
           />
-          <slot name="title">
-            {{ title }}
-          </slot>
+          <slot v-if="$scopedSlots.title" name="title"></slot>
+          <template v-else>{{ title }}</template>
 
           <span
             v-if="displayedCount || $scopedSlots.count"
@@ -280,9 +269,8 @@ export default {
           class="!gl-mb-0 !gl-mt-2 !gl-text-sm !gl-leading-normal !gl-text-subtle"
           data-testid="crud-description"
         >
-          <slot name="description">
-            {{ description }}
-          </slot>
+          <slot v-if="$scopedSlots.description" name="description"></slot>
+          <template v-else>{{ description }}</template>
         </p>
       </div>
       <div class="gl-flex gl-items-center gl-gap-3" data-testid="crud-actions">
@@ -325,36 +313,35 @@ export default {
       <slot name="form" :hide-form="hideForm"></slot>
     </div>
 
-    <div v-if="isContentVisible || keepAliveCollapsedContent" v-show="isContentVisible">
+    <div
+      v-if="isContentVisible"
+      class="crud-body gl-mx-5 gl-my-4"
+      :class="[bodyClass, { 'gl-rounded-b-lg': !$scopedSlots.footer }]"
+      data-testid="crud-body"
+    >
+      <gl-skeleton-loader v-if="isLoading" :width="400" :lines="3" data-testid="crud-loading" />
+
+      <span v-else-if="$scopedSlots.empty" class="gl-text-subtle" data-testid="crud-empty">
+        <slot name="empty"></slot>
+      </span>
+      <slot v-else :show-form="showForm"></slot>
+
       <div
-        class="crud-body gl-mx-5 gl-my-4"
-        :class="[bodyClass, { 'gl-rounded-b-lg': !$scopedSlots.footer }]"
-        data-testid="crud-body"
+        v-if="$scopedSlots.pagination"
+        class="crud-pagination gl-border-t gl-flex gl-justify-center gl-border-t-section gl-p-5"
+        data-testid="crud-pagination"
       >
-        <gl-skeleton-loader v-if="isLoading" :width="400" :lines="3" data-testid="crud-loading" />
-
-        <span v-else-if="$scopedSlots.empty" class="gl-text-subtle" data-testid="crud-empty">
-          <slot name="empty"></slot>
-        </span>
-        <slot v-else :show-form="showForm"></slot>
-
-        <div
-          v-if="$scopedSlots.pagination"
-          class="crud-pagination gl-border-t gl-flex gl-justify-center gl-border-t-section gl-p-5"
-          data-testid="crud-pagination"
-        >
-          <slot name="pagination"></slot>
-        </div>
+        <slot name="pagination"></slot>
       </div>
-
-      <footer
-        v-if="$scopedSlots.footer"
-        class="gl-border-t gl-rounded-b-lg gl-border-section gl-bg-section gl-px-5 gl-py-4"
-        :class="footerClass"
-        data-testid="crud-footer"
-      >
-        <slot name="footer"></slot>
-      </footer>
     </div>
+
+    <footer
+      v-if="isContentVisible && $scopedSlots.footer"
+      class="gl-border-t gl-rounded-b-lg gl-border-section gl-bg-section gl-px-5 gl-py-4"
+      :class="footerClass"
+      data-testid="crud-footer"
+    >
+      <slot name="footer"></slot>
+    </footer>
   </component>
 </template>

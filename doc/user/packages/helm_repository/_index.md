@@ -13,10 +13,13 @@ title: Helm charts in the package registry
 
 {{< /details >}}
 
-> [!warning]
-> The Helm chart registry for GitLab is under development and isn't ready for production use due to
-> limited functionality. This [epic](https://gitlab.com/groups/gitlab-org/-/epics/6366) details the remaining
-> work and timelines to make it production ready.
+{{< alert type="warning" >}}
+
+The Helm chart registry for GitLab is under development and isn't ready for production use due to
+limited functionality. This [epic](https://gitlab.com/groups/gitlab-org/-/epics/6366) details the remaining
+work and timelines to make it production ready.
+
+{{< /alert >}}
 
 Publish Helm packages in your project's package registry. Then install the
 packages whenever you need to use them as a dependency.
@@ -41,9 +44,12 @@ To authenticate to the Helm repository, you need either:
 
 ## Publish a package
 
-> [!note]
-> You can publish Helm charts with duplicate names or versions. If duplicates exist, GitLab always
-> returns the chart with the latest version.
+{{< alert type="note" >}}
+
+You can publish Helm charts with duplicate names or versions. If duplicates exist, GitLab always
+returns the chart with the latest version.
+
+{{< /alert >}}
 
 Once built, a chart can be uploaded to the desired channel with `curl` or `helm cm-push`:
 
@@ -103,8 +109,11 @@ upload:
 
 ## Install a package
 
-> [!note]
-> For each package, only the most recent package file is returned.
+{{< alert type="note" >}}
+
+For each package, only the most recent package file is returned.
+
+{{< /alert >}}
 
 To install the latest version of a chart, use the following command:
 
@@ -127,20 +136,6 @@ helm repo update
 To update the Helm client with the most currently available charts.
 
 See [Using Helm](https://helm.sh/docs/intro/using_helm/) for more information.
-
-## Delete a Helm package
-
-Prerequisites:
-
-- You must have at least the Maintainer role.
-
-Before you delete a package, make sure you understand
-the [associated security risks](../package_registry/supported_functionality.md#deleting-packages).
-
-To delete a package, you can either:
-
-- [Use the UI](../package_registry/reduce_package_registry_storage.md#delete-a-package).
-- [Use the API](../../../api/packages.md#delete-a-project-package).
 
 ## Troubleshooting
 

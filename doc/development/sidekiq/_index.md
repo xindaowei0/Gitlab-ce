@@ -153,8 +153,11 @@ can schedule helps mitigate the risk of overwhelming the system, which could lea
 
 This guidance applies both to .com and self-managed customers. A single worker scheduling thousands of jobs can easily disrupt the normal functioning of an SM instance.
 
-> [!note]
-> If Sidekiq only has 20 threads and the limit for a specific job is 200 then it will never be able to hit this 200 concurrency so it will not be limited.
+{{< alert type="note" >}}
+
+If Sidekiq only has 20 threads and the limit for a specific job is 200 then it will never be able to hit this 200 concurrency so it will not be limited.
+
+{{< /alert >}}
 
 ### Static Concurrency Limit
 
@@ -170,9 +173,12 @@ class LimitedWorker
 end
 ```
 
-> [!warning]
-> Use only boolean feature flags (fully on/off) when rolling out the concurrency limit.
-> Percentage-based rollouts with `Feature.current_request` can cause inconsistent behavior.
+{{< alert type="warning" >}}
+
+Use only boolean feature flags (fully on/off) when rolling out the concurrency limit.
+Percentage-based rollouts with `Feature.current_request` can cause inconsistent behavior.
+
+{{< /alert >}}
 
 Alternatively, you can set a fixed limit directly:
 
@@ -180,8 +186,11 @@ Alternatively, you can set a fixed limit directly:
 concurrency_limit -> { 250 }
 ```
 
-> [!note]
-> Keep in mind that using a static limit means any updates or changes require merging an MR and waiting for the next deployment to take effect.
+{{< alert type="note" >}}
+
+Keep in mind that using a static limit means any updates or changes require merging an MR and waiting for the next deployment to take effect.
+
+{{< /alert >}}
 
 ### Instance-Configurable Concurrency Limit
 
@@ -200,8 +209,11 @@ This approach also allows having separate limits for .com and GitLab Self-Manage
 
 To determine an appropriate limit, you can use the `sidekiq: Worker Concurrency Detail` dashboard as a guide in [Grafana](https://dashboards.gitlab.net/goto/z244H0YNR?orgId=1).
 
-> [!note]
-> The [concurrency limit may be momentarily exceeded](https://gitlab.com/gitlab-org/gitlab/-/issues/490936#note_2172737349) and should not be relied on as a strict limit.
+{{< alert type="note" >}}
+
+The [concurrency limit may be momentarily exceeded](https://gitlab.com/gitlab-org/gitlab/-/issues/490936#note_2172737349) and should not be relied on as a strict limit.
+
+{{< /alert >}}
 
 ## Deferring Sidekiq workers
 
@@ -288,7 +300,7 @@ end
 
 Behind the scenes, this sets `SomeScheduledTaskWorker.queue` to
 `cronjob:some_scheduled_task`. Commonly used namespaces have their own
-concern module that can be included into the worker class, and that may
+concern module that can easily be included into the worker class, and that may
 set other Sidekiq options besides the queue namespace. `CronjobQueue`, for
 example, sets the namespace, but also disables retries.
 
@@ -385,73 +397,6 @@ tests the parameter expected to be an array of hashes:
   method_calling_worker_perform_sync
 end
 ```
-
-### Parameter ordering
-
-When the worker accepts multiple parameters,
-follow a consistent ordering convention to improve code readability and maintainability across the codebase.
-
-Place parameters in this order:
-
-1. **Highest-level resource identifiers** (like `project_id`, `namespace_id`, `group_id`)
-1. **User identifiers** (like `user_id`, `current_user_id`)
-1. **Lower-level resource identifiers** (like `merge_request_id`, `issue_id`, `pipeline_id`)
-1. **Optional configuration hash** (like `params = {}`, `options = {}`)
-
-For workers with many parameters or parameters that may change frequently,
-consider placing non-core parameters inside the configuration hash rather than as separate positional arguments.
-This provides [flexibility for future changes](compatibility_across_updates.md#parameter-hash)
-while maintaining the ordering convention for core identifiers.
-
-**Good: Core identifiers as positional parameters, additional parameters in hash**
-
-```ruby
-class CreatePipelineWorker
-  def perform(project_id, user_id, merge_request_id, params = {})
-    # ...
-    ref = params['ref']
-    source = params['source']
-    # ...
-  end
-end
-
-class ProcessCommitWorker
-  def perform(project_id, user_id, params = {})
-    commit_hash = params['commit_hash']
-    # ...
-  end
-end
-```
-
-**Bad: Inconsistent ordering**
-
-```ruby
-# Don't put non-core parameters as positional args before core identifiers
-class ProcessCommitWorker
-  def perform(commit_hash, ref, project_id, user_id)
-    # Harder to scan and less flexible
-  end
-end
-
-# Don't alternate between user and resource IDs
-class CreatePipelineWorker
-  def perform(user_id, project_id, ref, source, merge_request_id)
-    # Inconsistent ordering
-  end
-end
-```
-
-Why this ordering?
-
-- **Consistency**: The vast majority of existing workers follow this pattern, making the codebase more predictable
-- **Readability**: Developers can quickly identify what resource the job operates on by looking at the first parameter
-- **Context flow**: Resource → User → Action follows the natural question: "What is being modified, by whom, and how?"
-- **Flexibility**: Using hash parameters for non-core parameters allows adding new parameters without breaking compatibility
-
-> [!note]
-> This guideline applies to **new workers only**. Do not refactor existing workers to match this format,
-> as changing parameter order or structure can break compatibility with jobs already in the queue.
-> See [Sidekiq compatibility across updates](compatibility_across_updates.md) for more details.
 
 ## Tests
 

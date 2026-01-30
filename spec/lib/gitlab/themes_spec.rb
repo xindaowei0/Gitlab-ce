@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::Themes, :lib, feature_category: :design_system do
+RSpec.describe Gitlab::Themes, :lib do
   describe '.body_classes' do
     it 'returns a space-separated list of class names' do
       css = described_class.body_classes
@@ -47,7 +47,7 @@ RSpec.describe Gitlab::Themes, :lib, feature_category: :design_system do
   describe '.each' do
     it 'passes the block to the THEMES Array' do
       ids = []
-      described_class.each { |theme| ids << theme.id } # rubocop:disable Style/MapIntoArray -- each is a custom method for Themes
+      described_class.each { |theme| ids << theme.id }
       expect(ids).not_to be_empty
     end
   end

@@ -31,21 +31,6 @@ module Types
       null: false,
       description: 'Path for editing group.'
 
-    field :admin_edit_path, GraphQL::Types::String,
-      null: true,
-      description: 'Admin path for editing group. Only available to admins.',
-      authorize: :admin_all_resources
-
-    field :admin_show_path, GraphQL::Types::String,
-      null: true,
-      description: 'Admin path of the group. Only available to admins.',
-      authorize: :admin_all_resources
-
-    field :custom_attributes, [Types::CustomAttributeType],
-      null: true,
-      description: 'Custom attributes of the group. Only available to admins.',
-      authorize: :read_custom_attribute
-
     field :avatar_url,
       type: GraphQL::Types::String,
       null: true,
@@ -545,14 +530,6 @@ module Types
 
     def edit_path
       ::Gitlab::Routing.url_helpers.edit_group_path(group)
-    end
-
-    def admin_show_path
-      ::Gitlab::Routing.url_helpers.admin_group_path(group)
-    end
-
-    def admin_edit_path
-      ::Gitlab::Routing.url_helpers.admin_group_edit_path(group)
     end
 
     private

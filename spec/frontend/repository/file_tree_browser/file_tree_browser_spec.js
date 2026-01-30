@@ -10,25 +10,20 @@ import FileBrowserHeight from '~/diffs/components/file_browser_height.vue';
 import PanelResizer from '~/vue_shared/components/panel_resizer.vue';
 import { useLocalStorageSpy } from 'helpers/local_storage_helper';
 import { useFileTreeBrowserVisibility } from '~/repository/stores/file_tree_browser_visibility';
-import { useMainContainer } from '~/pinia/global_stores/main_container';
 
 Vue.use(PiniaVuePlugin);
-jest.mock('~/pinia/global_stores/main_container', () => ({ useMainContainer: jest.fn() }));
 
 describe('FileTreeBrowser', () => {
   let wrapper;
   let pinia;
   let fileTreeBrowserStore;
-  let mockMainContainerStore;
 
   useLocalStorageSpy();
 
   const findFileBrowserHeight = () => wrapper.findComponent(FileBrowserHeight);
   const findPanelResizer = () => wrapper.findComponent(PanelResizer);
   const findOverlay = () => wrapper.findByTestId('overlay');
-  const findFeedbackButton = () => wrapper.findByText('Provide feedback');
-  const findTreeList = () => wrapper.find('tree-list-stub');
-  const findTransition = () => wrapper.find('[name="file-tree-browser-slide"]');
+  const findCloseButton = () => wrapper.findByTestId('close-file-tree-browser');
 
   afterEach(() => {
     localStorage.clear();
@@ -47,15 +42,16 @@ describe('FileTreeBrowser', () => {
         },
       },
       pinia,
+      stubs: {
+        GlButton: false,
+      },
     });
   };
 
   describe('when not on project overview page', () => {
     beforeEach(() => {
-      mockMainContainerStore = { isWide: true };
-      useMainContainer.mockReturnValue(mockMainContainerStore);
       pinia = createTestingPinia({ stubActions: false });
-      fileTreeBrowserStore = useFileTreeBrowserVisibility(pinia);
+      fileTreeBrowserStore = useFileTreeBrowserVisibility();
       fileTreeBrowserStore.setFileTreeBrowserIsExpanded(true);
       createComponent();
     });
@@ -66,7 +62,7 @@ describe('FileTreeBrowser', () => {
     });
 
     describe('file tree browser overlay', () => {
-      it('does not show the overlay when peek is not on', () => {
+      it('does not render the overlay when peek is not on', () => {
         expect(findOverlay().exists()).toBe(false);
       });
 
@@ -74,38 +70,7 @@ describe('FileTreeBrowser', () => {
         fileTreeBrowserStore.setFileTreeBrowserIsPeekOn(true);
         createComponent();
         expect(findOverlay().exists()).toBe(true);
-        expect(findOverlay().isVisible()).toBe(true);
       });
-
-      it('closes the file tree browser when overlay is clicked', () => {
-        pinia = createTestingPinia({ stubActions: false });
-        fileTreeBrowserStore = useFileTreeBrowserVisibility(pinia);
-        fileTreeBrowserStore.setFileTreeBrowserIsPeekOn(true);
-        createComponent();
-
-        findOverlay().trigger('click');
-
-        expect(fileTreeBrowserStore.fileTreeBrowserIsPeekOn).toBe(false);
-      });
-    });
-
-    describe('FileBrowserHeight v-show visibility', () => {
-      it.each`
-        isExpanded | isPeekOn | shouldBeVisible
-        ${false}   | ${false} | ${false}
-        ${true}    | ${false} | ${true}
-        ${false}   | ${true}  | ${true}
-      `(
-        'file tree browser visibility is $shouldBeVisible when expanded=$isExpanded and peekOn=$isPeekOn',
-        ({ isExpanded, isPeekOn, shouldBeVisible }) => {
-          fileTreeBrowserStore.setFileTreeBrowserIsExpanded(isExpanded);
-          fileTreeBrowserStore.setFileTreeBrowserIsPeekOn(isPeekOn);
-
-          createComponent();
-
-          expect(findFileBrowserHeight().isVisible()).toBe(shouldBeVisible);
-        },
-      );
     });
 
     describe('visibilityClasses', () => {
@@ -129,33 +94,6 @@ describe('FileTreeBrowser', () => {
           expect(hasClassName).toBe(true);
         },
       );
-    });
-
-    describe('Escape keydown', () => {
-      it('closes the file tree browser when Escape key is pressed in peek mode', () => {
-        pinia = createTestingPinia({ stubActions: false });
-        fileTreeBrowserStore = useFileTreeBrowserVisibility(pinia);
-        fileTreeBrowserStore.setFileTreeBrowserIsPeekOn(true);
-        createComponent();
-
-        const event = new KeyboardEvent('keydown', { key: 'Escape' });
-        document.dispatchEvent(event);
-
-        expect(fileTreeBrowserStore.fileTreeBrowserIsPeekOn).toBe(false);
-      });
-
-      it('does not close the file tree browser when Escape key is pressed in expanded mode', () => {
-        pinia = createTestingPinia({ stubActions: false });
-        fileTreeBrowserStore = useFileTreeBrowserVisibility(pinia);
-        fileTreeBrowserStore.setFileTreeBrowserIsExpanded(true);
-        fileTreeBrowserStore.setFileTreeBrowserIsPeekOn(false);
-        createComponent();
-
-        const event = new KeyboardEvent('keydown', { key: 'Escape' });
-        document.dispatchEvent(event);
-
-        expect(fileTreeBrowserStore.fileTreeBrowserIsExpanded).toBe(true);
-      });
     });
 
     describe('PanelResizer component', () => {
@@ -199,49 +137,26 @@ describe('FileTreeBrowser', () => {
       });
     });
 
-    it('renders a provide feedback button', () => {
-      const feedbackButton = findFeedbackButton();
+    describe('Close button behavior', () => {
+      it('clicking close button toggles visibility state', async () => {
+        const closeButton = findCloseButton();
+        expect(closeButton.exists()).toBe(true);
 
-      expect(feedbackButton.attributes('target')).toBe('_blank');
-      expect(feedbackButton.attributes('icon')).toBe('comment-dots');
-      expect(feedbackButton.attributes('rel')).toBe('noopener noreferrer');
-      expect(feedbackButton.attributes('href')).toBe(
-        'https://gitlab.com/gitlab-org/gitlab/-/issues/581271',
-      );
-    });
-
-    describe('isAnimating prop', () => {
-      it('passes isAnimating=false to TreeList by default', () => {
-        expect(findTreeList().props('isAnimating')).toBe(false);
-      });
-
-      it('passes isAnimating based on transition events', async () => {
-        findTransition().vm.$emit('before-leave');
+        await closeButton.vm.$emit('click');
         await nextTick();
 
-        expect(findTreeList().props('isAnimating')).toBe(true);
+        expect(fileTreeBrowserStore.handleFileTreeBrowserToggleClick).toHaveBeenCalledTimes(1);
+      });
 
-        findTransition().vm.$emit('after-leave');
+      it('close button works in peek mode', async () => {
+        fileTreeBrowserStore.setFileTreeBrowserIsPeekOn(true);
         await nextTick();
 
-        expect(findTreeList().props('isAnimating')).toBe(false);
-      });
-    });
+        const closeButton = findCloseButton();
+        await closeButton.vm.$emit('click');
+        await nextTick();
 
-    describe('enableStickyHeight prop', () => {
-      it.each`
-        isCompact | expectedEnableStickyHeight | description
-        ${false}  | ${true}                    | ${'passes enableStickyHeight as true when isCompact is false'}
-        ${true}   | ${false}                   | ${'passes enableStickyHeight as false when isCompact is true'}
-      `('$description', ({ isCompact, expectedEnableStickyHeight }) => {
-        mockMainContainerStore.isCompact = isCompact;
-        pinia = createTestingPinia({ stubActions: false });
-        fileTreeBrowserStore = useFileTreeBrowserVisibility(pinia);
-        createComponent();
-
-        expect(findFileBrowserHeight().props('enableStickyHeight')).toBe(
-          expectedEnableStickyHeight,
-        );
+        expect(fileTreeBrowserStore.handleFileTreeBrowserToggleClick).toHaveBeenCalled();
       });
     });
   });

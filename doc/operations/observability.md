@@ -21,10 +21,13 @@ title: Observability
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
-> This feature is available for testing, but not ready for production use.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
+
+{{< /alert >}}
 
 Use GitLab Observability (O11y) to:
 
@@ -46,7 +49,7 @@ Join the conversation about interesting ways to use GitLab O11y in the GitLab O1
 
 - **Cost-effective open source model**: Only pay for compute resources rather than per-seat licensing, making observability accessible for teams of any size. Contribute features and fixes directly, helping ensure the platform evolves to meet your specific needs.
 - **Simplified access management**: New engineers automatically gain access to production observability data when they receive code repository access, helping eliminate lengthy provisioning processes. This unified access model helps ensure team members can immediately contribute to troubleshooting and monitoring efforts without administrative delays.
-- **Enhanced development workflow**: Developers can correlate code changes directly with application performance metrics, helping to identify when deployments introduce issues. This tight integration between code commits and runtime behavior accelerates debugging and reduces mean time to resolution.
+- **Enhanced development workflow**: Developers can correlate code changes directly with application performance metrics, helping to more easily identify when deployments introduce issues. This tight integration between code commits and runtime behavior accelerates debugging and reduces mean time to resolution.
 - **Shift-left observability**: Teams can catch performance issues and anomalies earlier in the development cycle, by integrating observability data into their development process. This proactive approach reduces the cost and impact of fixing problems. The open source nature can make it easier and more cost-effective to orchestrate comprehensive staging environments that mirror production observability.
 - **Streamlined incident response**: When issues occur, teams can more quickly have context about recent deployments, code changes, and the developers involved, helping with faster triage and resolution. The integration provides a single pane of glass for both code and operational data.
 - **Data next to decisions**: Real-time performance metrics and user behavior data become accessible in the development environment, helping teams make informed decisions about feature prioritization, technical debt, and optimization efforts.
@@ -66,8 +69,8 @@ Join the conversation about interesting ways to use GitLab O11y in the GitLab O1
 
 If GitLab Observability is not yet enabled for your group:
 
-1. In the top bar, select **Search or go to** and find your group.
-1. In the left sidebar, select **Observability**.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Observability**.
 1. Select **Request Access**.
 1. Select **Enable Observability**.
 1. Wait for an email notification confirming your observability instance is ready.
@@ -78,8 +81,8 @@ The email includes your OpenTelemetry (`OTEL`) endpoint URL for instrumenting yo
 
 Once access is granted:
 
-1. In the top bar, select **Search or go to** and find your group.
-1. In the left sidebar, select **Observability**.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Observability**.
 
 If **Observability** isn't displayed on the left sidebar, go directly to `https://gitlab.com/groups/<group_path>/-/observability/services`.
 
@@ -308,8 +311,8 @@ Configure the GitLab O11y URL for your group and enable the feature flag using t
 
 After you have configured GitLab O11y, to access the dashboard embedded in GitLab:
 
-1. In the top bar, select **Search or go to** and find your group where the feature flag is enabled.
-1. In the left sidebar, select **Observability**.
+1. On the left sidebar, select **Search or go to** and find your group where the feature flag is enabled. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. On the left sidebar, select **Observability**.
 
 If **Observability** isn't displayed on the left sidebar,
 go directly to `http://<gitlab_instance>/groups/<group_path>/-/observability/services`.
@@ -430,61 +433,6 @@ GitLab provides pre-built dashboard templates to help you get started with obser
 1. Import the JSON files into your GitLab O11y instance.
 1. Configure your applications to send telemetry data using standard OpenTelemetry libraries as described in the [Instrument your application](#instrument-your-application) section.
 1. The dashboards are now available with your application's telemetry data in GitLab O11y.
-
-## Automatic CI/CD Pipeline Instrumentation
-
-GitLab Observability automatically instruments your CI/CD pipelines when enabled, providing visibility into pipeline performance, job durations, and execution flow without any code changes.
-
-### Enable pipeline instrumentation
-
-To enable automatic pipeline instrumentation, add the `GITLAB_OBSERVABILITY_EXPORT` CI/CD variable to your project or group:
-
-1. In the top bar, select **Search or go to** and find your project or group.
-1. Select **Settings > CI/CD**.
-1. Expand **Variables**.
-1. Select **Add variable**.
-1. Configure the variable:
-   - **Key**: `GITLAB_OBSERVABILITY_EXPORT`
-   - **Value**: One or more of `traces`, `metrics`, `logs` (comma-separated for multiple values)
-   - **Type**: Variable
-   - **Environment scope**: All (or specific environments)
-1. Select **Add variable**.
-
-### Instrumentation types
-
-The `GITLAB_OBSERVABILITY_EXPORT` variable accepts the following values:
-
-- `traces`: Exports distributed traces showing pipeline execution flow, job dependencies, and timing
-- `metrics`: Exports metrics about pipeline duration, job success rates, and resource usage
-- `logs`: Exports structured logs from pipeline execution
-
-You can enable multiple types by separating them with commas:
-
-```plaintext
-traces,metrics,logs
-```
-
-### How it works
-
-Once the variable is set, GitLab automatically:
-
-1. Captures pipeline execution data after each pipeline completes
-1. Converts the data to OpenTelemetry format based on your configuration
-1. Exports the telemetry data to your GitLab Observability instance
-1. Makes the data available in your observability dashboards
-
-No changes to your `.gitlab-ci.yml` file are required. The instrumentation happens automatically in the background.
-
-### View pipeline telemetry
-
-After running pipelines with instrumentation enabled:
-
-1. In the top bar, select **Search or go to** and find your group.
-1. In the left sidebar, select **Observability**.
-1. Select **Services** to see your `gitlab-ci` service.
-1. Select the service to view traces, metrics, and logs from your pipeline executions.
-
-The CI/CD dashboard template from [Experimental Observability O11y Templates](https://gitlab.com/gitlab-org/embody-team/experimental-observability/o11y-templates/) provides pre-built visualizations for pipeline performance analysis.
 
 ## Troubleshooting
 

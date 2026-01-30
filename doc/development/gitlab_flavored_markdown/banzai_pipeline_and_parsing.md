@@ -85,7 +85,7 @@ We use our [`gitlab-glfm-markdown`](https://gitlab.com/gitlab-org/ruby/gems/gitl
 
 `comrak` provides 100% compatibility with GFM and CommonMark while allowing additional extensions to be added to it. For example, we were able to implement our multi-line blockquote and wikilink syntax directly in `comrak`. The goal is to move more of the Ruby filters into either `comrak` (if it makes sense) or into `gitlab-glfm-markdown`.
 
-For more information about the various options that get passed into `comrak`, see [glfm_markdown.rb](https://gitlab.com/gitlab-org/gitlab/blob/master/lib/banzai/filter/markdown_engines/glfm_markdown.rb#L12-L52).
+For more information about the various options that get passed into `comrak`, see [glfm_markdown.rb](https://gitlab.com/gitlab-org/gitlab/blob/master/lib/banzai/filter/markdown_engines/glfm_markdown.rb#L12-L34).
 
 ## Caching
 
@@ -107,13 +107,16 @@ This is documented in [Markdown Cache](../../administration/invalidate_markdown_
 might be needed if, for example, a system setting gets changed, such as a new PlantUML server is used and the administrator wants all
 fields to use the new value. The documentation also mentions how you could reset just a project, etc.
 
-> [!warning]
-> Changing either the `Gitlab::MarkdownCache::CACHE_COMMONMARK_VERSION` or the application setting causes all
-> cached Markdown fields to be re-rendered. For large installations, this puts heavy strain on the database,
-> as every row with cached Markdown needs to be updated. So, avoid changing `Gitlab::MarkdownCache::CACHE_COMMONMARK_VERSION`
-> if the change to the renderer output is a new feature or a minor bug fix. It should only be bumped in extreme
-> circumstances.
-> For more information, see [issue 330313](https://gitlab.com/gitlab-org/gitlab/-/issues/330313).
+{{< alert type="warning" >}}
+
+Changing either the `Gitlab::MarkdownCache::CACHE_COMMONMARK_VERSION` or the application setting causes all
+cached Markdown fields to be re-rendered. For large installations, this puts heavy strain on the database,
+as every row with cached Markdown needs to be updated. So, avoid changing `Gitlab::MarkdownCache::CACHE_COMMONMARK_VERSION`
+if the change to the renderer output is a new feature or a minor bug fix. It should only be bumped in extreme
+circumstances.
+For more information, see [issue 330313](https://gitlab.com/gitlab-org/gitlab/-/issues/330313).
+
+{{< /alert >}}
 
 ## Debugging
 

@@ -13,7 +13,6 @@ const formatSubgroupsAndProjects = (item) => {
     fullPath: item.full_path,
     editPath: item.edit_path,
     archived: item.archived,
-    isSelfArchived: item.is_self_archived,
     descriptionHtml: item.markdown_description,
     visibility: item.visibility,
     createdAt: item.created_at,
@@ -71,6 +70,7 @@ const formatSubgroupsAndProjects = (item) => {
     // All properties below are not yet supported by `/children.json` endpoint
     // We set them to defaults so that we don't get Apollo errors when
     // formatting as GraphQL.
+    group: null,
     topics: [],
     isCatalogResource: false,
     exploreCatalogPath: '',

@@ -14,9 +14,9 @@ title: Pipeline schedules API
 
 Use this API to interact with [pipeline schedules](../ci/pipelines/schedules.md).
 
-## List all pipeline schedules
+## Get all pipeline schedules
 
-Lists all pipeline schedules for a project.
+Get a list of the pipeline schedules of a project.
 
 ```plaintext
 GET /projects/:id/pipeline_schedules
@@ -57,9 +57,9 @@ curl --request GET \
 ]
 ```
 
-## Retrieve a pipeline schedule
+## Get a single pipeline schedule
 
-Retrieves a pipeline schedule for a project.
+Get the pipeline schedule of a project.
 
 ```plaintext
 GET /projects/:id/pipeline_schedules/:pipeline_schedule_id
@@ -122,9 +122,9 @@ curl --request GET \
 }
 ```
 
-## List all pipelines triggered by a pipeline schedule
+## Get all pipelines triggered by a pipeline schedule
 
-Lists all pipelines triggered by a pipeline schedule in a project.
+Get all pipelines triggered by a pipeline schedule in a project.
 
 ```plaintext
 GET /projects/:id/pipeline_schedules/:pipeline_schedule_id/pipelines
@@ -203,7 +203,7 @@ POST /projects/:id/pipeline_schedules
 | `cron`          | string            | Yes      | Cron schedule, for example: `0 1 * * *`. |
 | `description`   | string            | Yes      | Description of the pipeline schedule. |
 | `id`            | integer or string | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
-| `ref`           | string            | Yes      | Branch or tag name that triggers the pipeline. Accepts either short refs (`main`) or full refs (`refs/heads/main` or `refs/tags/main`). Short refs are automatically expanded to full refs, unless the value could match either a branch or a tag. |
+| `ref`           | string            | Yes      | Branch or tag name that triggers the pipeline. Accepts both short refs (for example: `main`) and full refs (for example: `refs/heads/main` or `refs/tags/main`). Short refs are automatically expanded to full refs, but the request will be rejected if the ref is ambiguous. |
 | `active`        | boolean           | No       | Activates the pipeline schedule. If false is set, the pipeline schedule is initially deactivated (default: `true`). |
 | `cron_timezone` | string            | No       | Time zone supported by `ActiveSupport::TimeZone`, for example: `Pacific Time (US & Canada)` (default: `UTC`). |
 | `inputs`        | hash              | No       | Array of [inputs](../ci/inputs/_index.md#for-a-pipeline) to pass to the pipeline schedule. Each input contains a `name` and `value`. Values can be strings, arrays, numbers, or booleans. |
@@ -261,9 +261,9 @@ curl --request POST \
   --form "inputs[][value]=blue-green"
 ```
 
-## Update a pipeline schedule
+## Edit a pipeline schedule
 
-Updates a pipeline schedule for a project. After the update is done, it is rescheduled automatically.
+Updates the pipeline schedule of a project. After the update is done, it is rescheduled automatically.
 
 ```plaintext
 PUT /projects/:id/pipeline_schedules/:pipeline_schedule_id
@@ -277,7 +277,7 @@ PUT /projects/:id/pipeline_schedules/:pipeline_schedule_id
 | `cron_timezone`        | string            | No       | Time zone supported by `ActiveSupport::TimeZone` (for example `Pacific Time (US & Canada)`), or `TZInfo::Timezone` (for example `America/Los_Angeles`). |
 | `cron`                 | string            | No       | Cron schedule, for example: `0 1 * * *`. |
 | `description`          | string            | No       | Description of the pipeline schedule. |
-| `ref`                  | string            | No       | Branch or tag name that triggers the pipeline. Accepts either short refs (`main`) or full refs (`refs/heads/main` or `refs/tags/main`). Short refs are automatically expanded to full refs, unless the value could match either a branch or a tag. |
+| `ref`                  | string            | No       | Branch or tag name that triggers the pipeline. Accepts both short refs (for example: `main`) and full refs (for example: `refs/heads/main` or `refs/tags/main`). Short refs are automatically expanded to full refs, but the request will be rejected if the ref is ambiguous. |
 | `inputs`               | hash              | No       | Array of [inputs](../ci/inputs/_index.md) to pass to the pipeline schedule. Each input contains a `name` and `value`. To delete an existing input, include the `name` field and set `destroy` to `true`. Values can be strings, arrays, numbers, or booleans. |
 
 Example request:
@@ -332,9 +332,9 @@ curl --request PUT \
   --form "inputs[][_destroy]=true"
 ```
 
-## Update ownership of a pipeline schedule
+## Take ownership of a pipeline schedule
 
-Updates the owner of a pipeline schedule for a project.
+Update the owner of the pipeline schedule of a project.
 
 ```plaintext
 POST /projects/:id/pipeline_schedules/:pipeline_schedule_id/take_ownership
@@ -381,7 +381,7 @@ curl --request POST \
 
 ## Delete a pipeline schedule
 
-Deletes a pipeline schedule for a project.
+Delete the pipeline schedule of a project.
 
 ```plaintext
 DELETE /projects/:id/pipeline_schedules/:pipeline_schedule_id
@@ -426,9 +426,9 @@ curl --request DELETE \
 }
 ```
 
-## Run a pipeline schedule immediately
+## Run a scheduled pipeline immediately
 
-Runs a pipeline schedule immediately. The next scheduled run
+Trigger a new scheduled pipeline, which runs immediately. The next scheduled run
 of this pipeline is not affected.
 
 ```plaintext
@@ -456,9 +456,11 @@ Example response:
 }
 ```
 
-## Create a variable for a pipeline schedule
+## Pipeline schedule variables
 
-Creates a new variable for a pipeline schedule.
+### Create a new pipeline schedule variable
+
+Create a new variable of a pipeline schedule.
 
 ```plaintext
 POST /projects/:id/pipeline_schedules/:pipeline_schedule_id/variables
@@ -488,56 +490,9 @@ curl --request POST \
 }
 ```
 
-## Retrieve a variable for a pipeline schedule
+### Edit a pipeline schedule variable
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/386005) in GitLab 18.7.
-
-{{< /history >}}
-
-Retrieves a variable for a pipeline schedule.
-
-```plaintext
-GET /projects/:id/pipeline_schedules/:pipeline_schedule_id/variables/:key
-```
-
-| Attribute              | Type              | Required | Description |
-| ---------------------- | ----------------- | -------- | ----------- |
-| `id`                   | integer or string | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
-| `key`                  | string            | Yes      | Key of a variable. |
-| `pipeline_schedule_id` | integer           | Yes      | ID of the pipeline schedule. |
-
-If successful, returns [`200 OK`](rest/troubleshooting.md#status-codes) and the following
-response attributes:
-
-| Attribute       | Type   | Description |
-| --------------- | ------ | ----------- |
-| `key`           | string | Key of the variable. |
-| `value`         | string | Value of the variable. |
-| `variable_type` | string | Type of the variable. Either `env_var` or `file`. |
-
-Example request:
-
-```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/29/pipeline_schedules/13/variables/NEW_VARIABLE"
-```
-
-Example response:
-
-```json
-{
-    "key": "NEW_VARIABLE",
-    "variable_type": "env_var",
-    "value": "new value"
-}
-```
-
-## Update a variable for a pipeline schedule
-
-Updates a variable for a pipeline schedule.
+Updates the variable of a pipeline schedule.
 
 ```plaintext
 PUT /projects/:id/pipeline_schedules/:pipeline_schedule_id/variables/:key
@@ -566,9 +521,9 @@ curl --request PUT \
 }
 ```
 
-## Delete a variable for a pipeline schedule
+### Delete a pipeline schedule variable
 
-Deletes a variable for a pipeline schedule.
+Delete the variable of a pipeline schedule.
 
 ```plaintext
 DELETE /projects/:id/pipeline_schedules/:pipeline_schedule_id/variables/:key
@@ -592,6 +547,17 @@ curl --request DELETE \
     "value": "updated value"
 }
 ```
+
+## Troubleshooting
+
+When working with the pipeline schedules API, you might encounter the following issues.
+
+### Short refs are expanded to full refs
+
+When you provide a short `ref`, it is automatically expanded to a full `ref`.
+This behavior is intended and ensures explicit resource identification.
+
+The API accepts both short refs (such as `main`) and full refs (such as `refs/heads/main` or `refs/tags/main`).
 
 ### Ambiguous refs
 

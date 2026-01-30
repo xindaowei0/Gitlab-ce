@@ -13,8 +13,11 @@ title: Protected branches
 
 {{< /details >}}
 
-> [!note]
-> The **Protected branches** settings for projects will be removed. Configure protected branches from **Settings** > **Repository** > **Branch rules** instead.
+{{< alert type="flag" >}}
+
+The **Protected branches** settings for projects will be removed. Configure protected branches from **Settings** > **Repository** > **Branch rules** instead.
+
+{{< /alert >}}
 
 Protected branches enforce specific permissions on branches in GitLab to ensure code stability
 and quality. Protected branches:
@@ -26,9 +29,12 @@ and quality. Protected branches:
 - Regulate force push permissions to maintain commit history.
 - Control access through both the UI and the Protected branches API.
 
-> [!note]
-> The default branch for your repository is protected by default.
-> For more information about default branch settings, see [default branch](default.md).
+{{< alert type="note" >}}
+
+The default branch for your repository is protected by default.
+For more information about default branch settings, see [default branch](default.md).
+
+{{< /alert >}}
 
 For information about how protection rules behave when a branch matches multiple rules or has
 complex permission requirements, see [Protection rules](protection_rules.md).
@@ -48,7 +54,7 @@ Prerequisites:
 
 To protect a branch:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Repository**.
 1. Expand **Branch rules**.
 1. Select **Add branch rule** > **Branch name or pattern**.
@@ -63,9 +69,12 @@ To protect a branch:
      1. If desired, search to add **Deploy keys**.
      1. Select **Save changes**.
 
-> [!note]
-> In GitLab Premium and Ultimate, you can also add groups or individual users
-> to **Allowed to merge** and **Allowed to push and merge**.
+{{< alert type="note" >}}
+
+In GitLab Premium and Ultimate, you can also add groups or individual users
+to **Allowed to merge** and **Allowed to push and merge**.
+
+{{< /alert >}}
 
 ### In a group
 
@@ -92,7 +101,7 @@ Prerequisites:
 
 To protect a branch for all the projects in a group:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Repository**.
 1. Expand **Protected branches**.
 1. Select **Add protected branch**.
@@ -114,10 +123,13 @@ aspects of branch protection:
 | **Allowed to merge**          | Controls who can merge changes through merge requests and create new protected branches through the UI and API | No one can merge (unless they have **Allowed to push and merge**). |
 | **Allowed to push and merge** | Controls who can push directly to existing protected branches and merge through merge requests                 | No one can push.                  |
 
-> [!note]
-> **Allowed to push and merge** grants both push and merge capabilities.
-> Users with this permission can merge through merge requests even without
-> **Allowed to merge** permission.
+{{< alert type="note" >}}
+
+**Allowed to push and merge** grants both push and merge capabilities.
+Users with this permission can merge through merge requests even without
+**Allowed to merge** permission.
+
+{{< /alert >}}
 
 When you select **No one** for either **Allowed to merge** or **Allowed to push and merge**, the UI
 clears other role selections.
@@ -147,25 +159,28 @@ For active development branches:
 With this configuration, developers can merge approved merge requests while requiring
 all changes to go through code review.
 
-> [!note]
-> When **Allowed to push and merge** is not configured, it does not restrict
-> push access. To prevent direct pushes, you must explicitly set **Allowed to push and merge**
-> to **No one**.
+{{< alert type="note" >}}
+
+When **Allowed to push and merge** is not configured, it does not restrict
+push access. To prevent direct pushes, you must explicitly set **Allowed to push and merge**
+to **No one**.
+
+{{< /alert >}}
 
 ### Permission combinations for Developer role
 
 The following examples show what users with the Developer role can do with
 different protection configurations:
 
-| Allowed to merge         | Allowed to push and merge | Direct push | Merge through MR |
-|--------------------------|---------------------------|-------------|------------------|
-| No one                   | Developers + Maintainers  | {{< yes >}} | {{< yes >}}      |
-| Not configured           | Developers + Maintainers  | {{< yes >}} | {{< yes >}}      |
-| Developers + Maintainers | Not configured            | {{< no >}}  | {{< yes >}}      |
-| Not configured           | Not configured            | {{< no >}}  | {{< no >}}       |
-| Maintainers              | Not configured            | {{< no >}}  | {{< no >}}       |
-| Maintainers              | Maintainers               | {{< no >}}  | {{< no >}}       |
-| Developers + Maintainers | Maintainers               | {{< no >}}  | {{< yes >}}      |
+| Allowed to merge         | Allowed to push and merge | Direct push                                 | Merge through MR |
+|--------------------------|---------------------------|---------------------------------------------|------------------|
+| No one                   | Developers + Maintainers  | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes |
+| Not configured           | Developers + Maintainers  | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes |
+| Developers + Maintainers | Not configured            | {{< icon name="dash-circle" >}} No          | {{< icon name="check-circle-filled" >}} Yes |
+| Not configured           | Not configured            | {{< icon name="dash-circle" >}} No          | {{< icon name="dash-circle" >}} No |
+| Maintainers              | Not configured            | {{< icon name="dash-circle" >}} No          | {{< icon name="dash-circle" >}} No |
+| Maintainers              | Maintainers               | {{< icon name="dash-circle" >}} No          | {{< icon name="dash-circle" >}} No |
+| Developers + Maintainers | Maintainers               | {{< icon name="dash-circle" >}} No          | {{< icon name="check-circle-filled" >}} Yes |
 
 ## Default branch protection settings
 
@@ -185,7 +200,7 @@ Prerequisites:
 
 To protect multiple branches at the same time:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Repository**.
 1. Expand **Branch rules**.
 1. Select **Add branch rule** > **Branch name or pattern**.
@@ -218,7 +233,7 @@ You can set various protection options to secure your branches.
 You can force everyone to submit a merge request, rather than allowing them to
 check in directly to a protected branch:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Repository**.
 1. Expand **Branch rules**.
 1. Next to your branch, select **View details**.
@@ -232,7 +247,7 @@ check in directly to a protected branch:
 
 You can allow everyone with write access to push directly to the protected branch.
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Repository**.
 1. Expand **Branch rules**.
 1. Next to your branch, select **View details**.
@@ -251,7 +266,7 @@ You can allow everyone with write access to push directly to the protected branc
 To set the members of a group or subgroup as **Allowed to merge** or **Allowed to push and merge**
 to a protected branch:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Repository**.
 1. Expand **Branch rules**.
 1. Next to your branch, select **View details**.
@@ -268,9 +283,12 @@ to a protected branch:
 
 1. Select **Save changes**.
 
-> [!note]
-> When you assign a group to a protected branch, only direct members of that group are included.
-> Members from parent groups are not automatically granted permissions to the protected branch.
+{{< alert type="note" >}}
+
+When you assign a group to a protected branch, only direct members of that group are included.
+Members from parent groups are not automatically granted permissions to the protected branch.
+
+{{< /alert >}}
 
 #### Group inheritance requirements
 
@@ -317,9 +335,12 @@ To grant access to Subgroup Y members for Project A, you must share the project 
 the subgroup. Adding the subgroup directly to the protected branch settings is not effective
 and isn't applicable to subgroup members.
 
-> [!note]
-> For a group to have protected branch permissions, the project must be directly shared with the group.
-> Inherited project membership from parent groups is not sufficient for protected branch permissions.
+{{< alert type="note" >}}
+
+For a group to have protected branch permissions, the project must be directly shared with the group.
+Inherited project membership from parent groups is not sufficient for protected branch permissions.
+
+{{< /alert >}}
 
 ### Enable deploy key access
 
@@ -335,7 +356,7 @@ Prerequisites:
 
 To allow a deploy key to push to a protected branch:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Repository**.
 1. Expand **Branch rules**.
 1. Next to your branch, select **View details**.
@@ -352,7 +373,7 @@ protected branches.
 
 To protect a branch and enable force push:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Repository**.
 1. Expand **Branch rules**.
 1. Select **Add branch rule** > **Branch name or pattern**.
@@ -364,7 +385,7 @@ To protect a branch and enable force push:
 
 To enable force pushes on branches that are already protected:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Repository**.
 1. Expand **Branch rules**.
 1. Next to your branch, select **View details**.
@@ -385,7 +406,7 @@ If a branch is protected by multiple rules, code owner approval is required if
 
 To protect a new branch and enable Code Owner's approval:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Repository**.
 1. Expand **Branch rules**.
 1. Select **Add branch rule** > **Branch name or pattern**.
@@ -397,7 +418,7 @@ To protect a new branch and enable Code Owner's approval:
 
 To enable Code Owner's approval on branches that are already protected:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Repository**.
 1. Expand **Branch rules**.
 1. Next to your branch, select **View details**.
@@ -431,12 +452,15 @@ By default, users with at least the Maintainer role can unprotect protected bran
 For organizations with regulatory or compliance requirements, you can restrict these permissions to
 specific users, groups, or access levels.
 
-> [!note]
-> To avoid permanently locking protection settings for a branch, ensure at least one user or group
-> retains unprotect permissions for the branch at all times.
-> 
-> Users cannot create, modify, or delete protected branch settings unless they can unprotect the
-> branch themselves. This safety mechanism is in place to prevent configuration errors.
+{{< alert type="note" >}}
+
+To avoid permanently locking protection settings for a branch, ensure at least one user or group
+retains unprotect permissions for the branch at all times.
+
+Users cannot create, modify, or delete protected branch settings unless they can unprotect the
+branch themselves. This safety mechanism is in place to prevent configuration errors.
+
+{{< /alert >}}
 
 You can configure these permissions through the API only. Use this feature for:
 
@@ -477,8 +501,8 @@ Prerequisites:
 
 To create a new branch with protections:
 
-1. On the top bar, select **Search or go to** and find your project.
-1. In the left sidebar, select **Code** > **Branches**.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. Select **Code** > **Branches**.
 1. Select **New branch**.
 1. Fill in the branch name and select an existing branch, tag, or commit to
    base the new branch on. If you require everyone to submit merge requests for a protected branch,
@@ -493,8 +517,8 @@ If branch protection is configured to [allow everyone to push directly to a prot
 Users with at least the Maintainer role can manually delete protected
 branches by using the GitLab web interface:
 
-1. On the top bar, select **Search or go to** and find your project.
-1. In the left sidebar, select **Code** > **Branches**.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. Select **Code** > **Branches**.
 1. Next to the branch you want to delete, select **More actions** ({{< icon name="ellipsis_v" >}}).
 1. Select **Delete protected branch**.
 1. On the confirmation dialog, enter the branch name and select **Yes, delete protected branch**.

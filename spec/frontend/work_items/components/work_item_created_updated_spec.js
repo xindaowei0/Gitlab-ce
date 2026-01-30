@@ -34,7 +34,6 @@ describe('WorkItemCreatedUpdated component', () => {
   const createComponent = async ({
     workItemIid = '1',
     author = null,
-    externalAuthor = null,
     hidden = false,
     imported = false,
     updatedAt,
@@ -46,7 +45,6 @@ describe('WorkItemCreatedUpdated component', () => {
   } = {}) => {
     const workItemQueryResponse = workItemByIidResponseFactory({
       author,
-      externalAuthor,
       hidden,
       imported,
       updatedAt,
@@ -120,7 +118,7 @@ describe('WorkItemCreatedUpdated component', () => {
     await createComponent();
 
     const {
-      data: { namespace: { workItem } = {} },
+      data: { workspace: { workItem } = {} },
     } = workItemByIidResponseFactory();
 
     expect(findWorkItemTypeIcon().props()).toMatchObject({
@@ -129,26 +127,17 @@ describe('WorkItemCreatedUpdated component', () => {
     });
   });
 
-  describe('created text', () => {
-    it('shows external author, author name and link when available', async () => {
-      const author = mockAssignees[0];
-      await createComponent({ author, externalAuthor: 'external_user@example.com' });
+  it('shows author name and link', async () => {
+    const author = mockAssignees[0];
+    await createComponent({ author });
 
-      expect(findCreatedAtText()).toBe(`created by external_user@example.com via ${author.name}`);
-    });
+    expect(findCreatedAtText()).toBe(`created by ${author.name}`);
+  });
 
-    it('shows author name and link', async () => {
-      const author = mockAssignees[0];
-      await createComponent({ author });
+  it('shows created time when author is null', async () => {
+    await createComponent({ author: null });
 
-      expect(findCreatedAtText()).toBe(`created by ${author.name}`);
-    });
-
-    it('shows created time when author is null', async () => {
-      await createComponent({ author: null });
-
-      expect(findCreatedAtText()).toBe('created');
-    });
+    expect(findCreatedAtText()).toBe('created');
   });
 
   describe('confidential badge', () => {

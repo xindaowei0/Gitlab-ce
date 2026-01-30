@@ -163,11 +163,7 @@ module CommitsHelper
   end
 
   def cherry_pick_projects_data(project)
-    available_projects = [project, project.forked_from_project].compact.select do |project|
-      can?(current_user, :push_code, project)
-    end
-
-    available_projects.map do |project|
+    [project, project.forked_from_project].compact.map do |project|
       {
         id: project.id.to_s,
         name: project.full_path,
@@ -283,7 +279,7 @@ module CommitsHelper
       button_options: {
         rel: 'noopener noreferrer',
         title: "View on #{environment.formatted_external_url}",
-        class: 'has-tooltip gl-ml-3',
+        class: 'has-tooltip',
         data: { container: 'body' }
       }
     )

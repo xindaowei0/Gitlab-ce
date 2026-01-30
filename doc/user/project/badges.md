@@ -91,8 +91,11 @@ The following table shows the default test coverage limits and badge colors:
 | Low           | 0 up to 75%                 | <span style="color: #e05d44">■</span> `#e05d44` |
 | Unknown       | No coverage                 | <span style="color: #9f9f9f">■</span> `#9f9f9f` |
 
-> [!note]
-> *Up to* means up to, but not including, the upper bound.
+{{< alert type="note" >}}
+
+*Up to* means up to, but not including, the upper bound.
+
+{{< /alert >}}
 
 ### Change the default limits
 
@@ -148,7 +151,7 @@ A common project badge presents the GitLab CI pipeline status.
 
 To add this badge to a project:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **General**.
 1. Expand **Badges**.
 1. Under **Name**, enter _Pipeline Status_.
@@ -165,9 +168,12 @@ page of any project that belongs to the group.
 By adding a badge to a group, you add and enforce a project-level badge
 for all projects in the group.
 
-> [!note]
-> While these badges appear as project-level badges in the codebase, they
-> cannot be edited or deleted at the project level.
+{{< alert type="note" >}}
+
+While these badges appear as project-level badges in the codebase, they
+cannot be edited or deleted at the project level.
+
+{{< /alert >}}
 
 If you need individual badges for each project, either:
 
@@ -178,7 +184,7 @@ If you need individual badges for each project, either:
 
 To view badges available in a project or group:
 
-1. On the top bar, select **Search or go to** and find your project or group.
+1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **General**.
 1. Expand **Badges**.
 
@@ -186,7 +192,7 @@ To view badges available in a project or group:
 
 To add a new badge to a project or group:
 
-1. On the top bar, select **Search or go to** and find your project or group.
+1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **General**.
 1. Expand **Badges**.
 1. Select **Add badge**.
@@ -200,13 +206,16 @@ To add a new badge to a project or group:
 You can view the exact link for your badges.
 Then you can use the link to embed the badge in your HTML or Markdown pages.
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **CI/CD**.
 1. Expand **General pipelines**.
 1. In the **Pipeline status**, **Coverage report**, or **Latest release** sections, view the URLs for the images.
 
-> [!note]
-> The pipeline status badge is based on specific Git revisions (branches). Ensure you select the appropriate branch to view the correct pipeline status.
+{{< alert type="note" >}}
+
+The pipeline status badge is based on specific Git revisions (branches). Ensure you select the appropriate branch to view the correct pipeline status.
+
+{{< /alert >}}
 
 ## Customize badges
 
@@ -312,8 +321,11 @@ For example, you can use [placeholders](#placeholders) to create a badge for the
 https://%{gitlab_server}/%{project_path}/badges/custom.svg?key_text=Latest_tag&key_value=%{latest_tag}&key_color=white&value_color=7bc043
 ```
 
-> [!warning]
-> Placeholders allow badges to expose otherwise-private information, such as the default branch or commit SHA when the project is configured to have a private repository. This behavior is intentional, as badges are intended to be used publicly. Avoid using these placeholders if the information is sensitive.
+{{< alert type="warning" >}}
+
+Placeholders allow badges to expose otherwise-private information, such as the default branch or commit SHA when the project is configured to have a private repository. This behavior is intentional, as badges are intended to be used publicly. Avoid using these placeholders if the information is sensitive.
+
+{{< /alert >}}
 
 #### Value text
 
@@ -358,8 +370,8 @@ Prerequisites:
 
 To add a custom badge with an image:
 
-1. On the top bar, select **Search or go to** and find your project or group.
-1. Select **Settings** > **General**.
+1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
+1. Select **Settings > General**.
 1. Expand **Badges**.
 1. Under **Name**, enter the name for the badge.
 1. Under **Link**, enter the URL that the badge should point to.
@@ -377,7 +389,7 @@ To use custom images generated through a pipeline, see [accessing the latest job
 
 To edit a badge in a project or group:
 
-1. On the top bar, select **Search or go to** and find your project or group.
+1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **General**.
 1. Expand **Badges**.
 1. Next to the badge you want to edit, select **Edit** ({{< icon name="pencil" >}}).
@@ -388,14 +400,17 @@ To edit a badge in a project or group:
 
 To delete a badge in a project or group:
 
-1. On the top bar, select **Search or go to** and find your project or group.
+1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **General**.
 1. Expand **Badges**.
 1. Next to the badge you want to delete, select **Delete** ({{< icon name="remove" >}}).
 1. On the confirmation dialog, select **Delete badge**.
 
-> [!note]
-> Badges associated with a group can be edited or deleted only at the [group level](#group-badges).
+{{< alert type="note" >}}
+
+Badges associated with a group can be edited or deleted only at the [group level](#group-badges).
+
+{{< /alert >}}
 
 ## Placeholders
 
@@ -416,8 +431,11 @@ The following placeholders are available:
   project's repository
 - `%{latest_tag}`: Latest tag added to the project's repository
 
-> [!warning]
-> Placeholders allow badges to expose otherwise-private information, such as the
-> default branch or commit SHA when the project is configured to have a private
-> repository. This behavior is intentional, as badges are intended to be used publicly. Avoid
-> using these placeholders if the information is sensitive.
+{{< alert type="warning" >}}
+
+Placeholders allow badges to expose otherwise-private information, such as the
+default branch or commit SHA when the project is configured to have a private
+repository. This behavior is intentional, as badges are intended to be used publicly. Avoid
+using these placeholders if the information is sensitive.
+
+{{< /alert >}}

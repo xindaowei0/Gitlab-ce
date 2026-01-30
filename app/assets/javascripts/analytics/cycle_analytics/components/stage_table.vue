@@ -4,7 +4,7 @@ import {
   GlIcon,
   GlLink,
   GlLoadingIcon,
-  GlKeysetPagination,
+  GlPagination,
   GlTable,
   GlBadge,
 } from '@gitlab/ui';
@@ -45,7 +45,7 @@ export default {
     GlIcon,
     GlLink,
     GlLoadingIcon,
-    GlKeysetPagination,
+    GlPagination,
     GlTable,
     GlBadge,
     TotalTime,
@@ -144,16 +144,11 @@ export default {
         },
       ];
     },
-    pageInfo() {
-      if (!this.pagination) return {};
-
-      const { page = 1, hasNextPage = false } = this.pagination;
-      return {
-        hasPreviousPage: page > 1,
-        hasNextPage: Boolean(hasNextPage),
-        startCursor: page > 1 ? String(page - 1) : null,
-        endCursor: hasNextPage ? String(page + 1) : null,
-      };
+    prevPage() {
+      return Math.max(this.pagination.page - 1, 0);
+    },
+    nextPage() {
+      return this.pagination.hasNextPage ? this.pagination.page + 1 : null;
     },
   },
   methods: {
@@ -173,18 +168,10 @@ export default {
     itemTitle(item) {
       return item.title || item.name;
     },
-    onPrevPage() {
-      const { sort, direction, page } = this.pagination;
-      const prevPage = Math.max(page - 1, 1);
+    onSelectPage(page) {
+      const { sort, direction } = this.pagination;
       this.track('click_button', { label: 'pagination' });
-      this.$emit('handleUpdatePagination', { sort, direction, page: prevPage });
-      this.scrollToTop();
-    },
-    onNextPage() {
-      const { sort, direction, page } = this.pagination;
-      const nextPage = page + 1;
-      this.track('click_button', { label: 'pagination' });
-      this.$emit('handleUpdatePagination', { sort, direction, page: nextPage });
+      this.$emit('handleUpdatePagination', { sort, direction, page });
       this.scrollToTop();
     },
     onSort({ sortBy, sortDesc }) {
@@ -297,14 +284,15 @@ export default {
         <span data-testid="vsa-stage-last-event">{{ item.endEventTimestamp }}</span>
       </template>
     </gl-table>
-
-    <gl-keyset-pagination
+    <gl-pagination
       v-if="pagination && !isLoading && !isEmptyStage"
-      v-bind="pageInfo"
-      class="gl-mt-6 gl-flex gl-justify-center"
+      :value="pagination.page"
+      :prev-page="prevPage"
+      :next-page="nextPage"
+      align="center"
+      class="gl-mt-3"
       data-testid="vsa-stage-pagination"
-      @prev="onPrevPage"
-      @next="onNextPage"
+      @input="onSelectPage"
     />
   </div>
 </template>

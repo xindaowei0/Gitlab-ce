@@ -19,9 +19,12 @@ GitLab can integrate with [Kerberos](https://web.mit.edu/kerberos/) as an authen
 
 Kerberos is only available on instances that use GitLab Enterprise Edition (EE). If you're running GitLab Community Edition (CE), you can [convert from GitLab CE to GitLab EE](../update/convert_to_ee/package.md).
 
-> [!warning]
-> GitLab CI/CD doesn't work with a Kerberos-enabled GitLab instance unless the integration is
-> [set to use a dedicated port](#http-git-access-with-kerberos-token-passwordless-authentication).
+{{< alert type="warning" >}}
+
+GitLab CI/CD doesn't work with a Kerberos-enabled GitLab instance unless the integration is
+[set to use a dedicated port](#http-git-access-with-kerberos-token-passwordless-authentication).
+
+{{< /alert >}}
 
 ## Configuration
 
@@ -51,9 +54,12 @@ sudo chmod 0600 /etc/http.keytab
 
 #### Self-compiled installations
 
-> [!note]
-> For self-compiled installations, make sure the `kerberos` gem group
-> [has been installed](../install/self_compiled/_index.md#install-gems).
+{{< alert type="note" >}}
+
+For self-compiled installations, make sure the `kerberos` gem group
+[has been installed](../install/self_compiled/_index.md#install-gems).
+
+{{< /alert >}}
 
 1. Edit the `kerberos` section of [`gitlab.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/config/gitlab.yml.example) to enable Kerberos ticket-based
    authentication. In most cases, you only need to enable Kerberos and specify
@@ -118,7 +124,7 @@ set up GitLab to create a new account when a Kerberos user tries to sign in.
 If you're an administrator, you can link a Kerberos account to an
 existing GitLab account. To do so:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Overview** > **Users**.
 1. Select a user, then select the **Identities** tab.
 1. From the **Provider** dropdown list, select **Kerberos**.
@@ -127,9 +133,9 @@ existing GitLab account. To do so:
 
 If you're not an administrator:
 
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Edit profile**.
-1. In the left sidebar, select **Account**.
+1. On the left sidebar, select **Account**.
 1. In the **Service sign-in** section, select **Connect Kerberos**.
    If you don't see a **Service sign-in** Kerberos option, follow the
    requirements in [Enable single sign-on](#enable-single-sign-on).
@@ -159,16 +165,19 @@ With that information at hand:
       ```
 
       1. As an administrator, you can confirm the new, blocked account:
-         1. In the upper-right corner, select **Admin**.
+         1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
          1. On the left sidebar, select **Overview** > **Users** and review the **Blocked** tab.
       1. You can enable the user.
    1. If `block_auto_created_users` is false, the Kerberos user is
       authenticated and is signed in to GitLab.
 
-> [!warning]
-> We recommend that you retain the default for `block_auto_created_users`.
-> Kerberos users who create accounts on GitLab without administrator
-> knowledge can be a security risk.
+{{< alert type="warning" >}}
+
+We recommend that you retain the default for `block_auto_created_users`.
+Kerberos users who create accounts on GitLab without administrator
+knowledge can be a security risk.
+
+{{< /alert >}}
 
 ## Link Kerberos and LDAP accounts together
 
@@ -235,12 +244,15 @@ GitLab users with a linked Kerberos account can also `git pull` and `git push`
 using Kerberos tokens. That is, without having to send their password with each
 operation.
 
-> [!warning]
-> There is a [known issue](https://github.com/curl/curl/issues/1261) with `libcurl`
-> older than version 7.64.1 wherein it doesn't reuse connections when negotiating.
-> This leads to authorization issues when push is larger than `http.postBuffer`
-> configuration. Ensure that Git is using at least `libcurl` 7.64.1 to avoid this. To
-> know the `libcurl` version installed, run `curl-config --version`.
+{{< alert type="warning" >}}
+
+There is a [known issue](https://github.com/curl/curl/issues/1261) with `libcurl`
+older than version 7.64.1 wherein it doesn't reuse connections when negotiating.
+This leads to authorization issues when push is larger than `http.postBuffer`
+configuration. Ensure that Git is using at least `libcurl` 7.64.1 to avoid this. To
+know the `libcurl` version installed, run `curl-config --version`.
+
+{{< /alert >}}
 
 ### HTTP Git access with Kerberos token (passwordless authentication)
 
@@ -256,10 +268,13 @@ with current Git versions, it is possible to offer Kerberos ticket-based
 authentication on a different port (for example, `8443`) while the standard port
 offers only `basic` authentication.
 
-> [!note]
-> [Git 2.4 and later](https://github.com/git/git/blob/master/Documentation/RelNotes/2.4.0.adoc?plain=1#L225-L228) supports falling back to `basic` authentication if the
-> username and password is passed interactively or through a credentials manager. It fails to fall back when the username and password is passed as part of the URL instead. For example,
-> this can happen in GitLab CI/CD jobs that [authenticate with the CI/CD job token](../ci/jobs/ci_job_token.md).
+{{< alert type="note" >}}
+
+[Git 2.4 and later](https://github.com/git/git/blob/master/Documentation/RelNotes/2.4.0.adoc?plain=1#L225-L228) supports falling back to `basic` authentication if the
+username and password is passed interactively or through a credentials manager. It fails to fall back when the username and password is passed as part of the URL instead. For example,
+this can happen in GitLab CI/CD jobs that [authenticate with the CI/CD job token](../ci/jobs/ci_job_token.md).
+
+{{< /alert >}}
 
 {{< tabs >}}
 

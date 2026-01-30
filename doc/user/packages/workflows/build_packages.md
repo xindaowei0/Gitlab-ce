@@ -7,6 +7,19 @@ title: Build packages
 
 Use the GitLab package registry to install and build packages for different package formats.
 
+The following package managers are supported:
+
+- [Composer](#composer)
+- [Conan 1](#conan-1)
+- [Conan 2](#conan-2)
+- [Maven](#maven)
+- [Gradle](#gradle)
+- [sbt](#sbt)
+- [npm](#npm)
+- [Yarn](#yarn)
+- [NuGet](#nuget)
+- [PyPI](#pypi)
+
 ## Composer
 
 1. Create a directory called `my-composer-package` and change to that directory:
@@ -103,9 +116,12 @@ To build a package:
    conan create . mycompany/beta
    ```
 
-   > [!note]
-   > If you use an [instance remote](../conan_1_repository/_index.md#add-a-remote-for-your-instance), you must
-   > follow a specific [naming convention](../conan_1_repository/_index.md#package-recipe-naming-convention-for-instance-remotes).
+   {{< alert type="note" >}}
+
+   If you use an [instance remote](../conan_1_repository/_index.md#add-a-remote-for-your-instance), you must
+   follow a specific [naming convention](../conan_1_repository/_index.md#package-recipe-naming-convention-for-instance-remotes).
+
+   {{< /alert >}}
 
 A package with the recipe `Hello/0.1@mycompany/beta` is created.
 

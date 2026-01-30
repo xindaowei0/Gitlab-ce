@@ -94,10 +94,9 @@ the description should be a short sentence that starts with an active verb.
 The description should give users a clear idea of the information they will find
 on the page and the value of visiting the page.
 
-For other pages, use a short description of what the page is about:
-
-- For REST API resources, see [page metadata for REST API resources](restful_api_styleguide.md#page-metadata).
-- For general guidance, see the Google [Best practices for creating quality meta descriptions](https://developers.google.com/search/docs/appearance/snippet#meta-descriptions).
+For other pages, descriptions are not actively maintained. However, if you want to add one,
+use a short description of what the page is about.
+For guidance, see the Google [Best practices for creating quality meta descriptions](https://developers.google.com/search/docs/appearance/snippet#meta-descriptions).
 
 ## Avoid pages being added to global navigation
 
@@ -152,10 +151,10 @@ availability_details: no
 
 The following metadata is optional and is not actively maintained.
 
-- `feedback`: Set to `false` to exclude the **Was this page helpful?** feedback widget.
+- `feedback`: Set to `false` to not include the "Help & Feedback" footer.
 - `noindex`: Set to `true` to prevent the page from being indexed by search engines.
 - `redirect_to`: Used to control redirects. For more information, see [Redirects in GitLab documentation](redirects.md).
-- `toc`: Set to `false` to exclude the right navigation.
+- `toc`: Set to `false` to not include the "On this page" navigation.
 
 ## Batch updates for TW metadata
 

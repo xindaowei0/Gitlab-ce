@@ -94,11 +94,7 @@ bin/rake "gitlab:seed:runner_fleet[username, registration_prefix, runner_count, 
 By default, the Rake task uses the `root` username to create 40 runners and 400 jobs.
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 graph TD
-    accTitle: Seeding a runner fleet test environment
-    accDescr: Diagram showing how the runner seed rake task seeds a full runner fleet with groups, subgroups, and projects with runners and pipelines
-
     G1[Top-level group 1] --> G11
     G2[Top-level group 2] --> G21
     G11[Group 1.1] --> G111
@@ -129,8 +125,8 @@ graph TD
     P211 --> G21R
     P211 --> IR1
 
-    classDef groups stroke-width:3px;
-    classDef projects stroke-width:2px;
+    classDef groups fill:#09f6,color:#000000,stroke:#333,stroke-width:3px;
+    classDef projects fill:#f96a,color:#000000,stroke:#333,stroke-width:2px;
     class G1,G2,G11,G111,G112,G21 groups
     class P1111,P1121,P211 projects
 ```
@@ -534,8 +530,11 @@ For information on updating audit event types documentation, see
 
 ## Update OpenAPI client for Error Tracking feature
 
-> [!note]
-> This Rake task needs `docker` to be installed.
+{{< alert type="note" >}}
+
+This Rake task needs `docker` to be installed.
+
+{{< /alert >}}
 
 To update generated code for OpenAPI client located in
 `gems/error_tracking_open_api` run the following commands:
@@ -552,8 +551,8 @@ git commit -m 'Update ErrorTrackingOpenAPI from OpenAPI definition' gems/error_t
 
 ## Update banned SSH keys
 
-You can update the list of banned SSH keys from any Git repository by using the
-`gitlab:security:update_banned_ssh_keys` Rake task:
+You can add [banned SSH keys](../security/ssh_keys_restrictions.md#block-banned-or-compromised-keys)
+from any Git repository by using the `gitlab:security:update_banned_ssh_keys` Rake task:
 
 1. Find a public remote Git repository containing SSH public keys.
    The public key files must have the `.pub` file extension.

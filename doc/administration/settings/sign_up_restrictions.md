@@ -20,10 +20,6 @@ You can enforce the following restrictions on sign ups:
 - Require user email confirmation.
 - Allow or deny sign ups using specific email domains.
 
-## Prerequisites
-
-You must have administrator access.
-
 ## Disable new sign ups
 
 By default, any user visiting your GitLab domain can sign up for an account. For customers running
@@ -33,7 +29,7 @@ disabled by default when your instance is provisioned.
 
 To disable sign ups:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **Sign-up restrictions**.
 1. Clear the **Sign-up enabled** checkbox, then select **Save changes**.
@@ -53,7 +49,7 @@ administrator before they can start using their account. It is only applicable i
 
 To require administrator approval for new sign ups:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **Sign-up restrictions**.
 1. Select the **Require admin approval for new sign-ups** checkbox, then select **Save changes**.
@@ -61,12 +57,15 @@ To require administrator approval for new sign ups:
 If an administrator disables this setting, the users in pending approval state are
 automatically approved in a background job.
 
-> [!note]
-> This setting doesn't apply to LDAP or OmniAuth users. To enforce approvals for new users
-> signing up using OmniAuth or LDAP, set `block_auto_created_users` to `true` in the
-> [OmniAuth configuration](../../integration/omniauth.md#configure-common-settings) or
-> [LDAP configuration](../auth/ldap/_index.md#basic-configuration-settings).
-> A [user cap](#user-cap) can also be used to enforce approvals for new users.
+{{< alert type="note" >}}
+
+This setting doesn't apply to LDAP or OmniAuth users. To enforce approvals for new users
+signing up using OmniAuth or LDAP, set `block_auto_created_users` to `true` in the
+[OmniAuth configuration](../../integration/omniauth.md#configure-common-settings) or
+[LDAP configuration](../auth/ldap/_index.md#basic-configuration-settings).
+A [user cap](#user-cap) can also be used to enforce approvals for new users.
+
+{{< /alert >}}
 
 ## Confirm user email
 
@@ -81,7 +80,7 @@ their email address before they are allowed to sign in.
 
 To enforce confirmation of the email address used for new sign ups:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **Sign-up restrictions**.
 1. Under **Email confirmation settings**, select **Hard**.
@@ -92,7 +91,7 @@ The following settings are available:
 - **Soft** - Send a confirmation email during sign up. New users can sign in immediately, but must confirm their email in three days. After three days, the user is not able to sign in until they confirm their email.
 - **Off** - New users can sign up without confirming their email address.
 
-## Restricted access
+## Turn on restricted access
 
 {{< details >}}
 
@@ -105,36 +104,25 @@ The following settings are available:
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/501717) in GitLab 17.8.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/523464) in GitLab 18.0.
-- Group sharing settings [changed](https://gitlab.com/gitlab-org/gitlab/-/issues/488451) in GitLab 18.7.
 
 {{< /history >}}
-
-When you turn on restricted access, instances cannot add new billable users when no licensed seats
-are left in the subscription.
-
-Restrictive access is a more restrictive setting than user cap,
-as it prevents additions rather than requiring approval of new users.
 
 Use restricted access to prevent overage fees.
 Overage fees occur when you exceed the number of licensed users in your subscription,
 and must be paid at the next [quarterly reconciliation](../../subscriptions/quarterly_reconciliation.md).
 
-### Turn on restricted access
+When you turn on restricted access, instances cannot add new billable users when there are no licensed seats
+left in the subscription.
 
 Prerequisites:
 
 - You must be an administrator.
-- The group or one of its subgroups or projects must not be shared externally.
 
 To turn on restricted access:
 
 1. On the left sidebar, select **Settings** > **General**.
 1. Expand **Sign-up restrictions**.
 1. Under **Seat control**, select **Restricted access**.
-
-When you turn on restricted access, the setting to [prevent inviting groups outside the group hierarchy](../../user/project/members/sharing_projects_groups.md#prevent-inviting-groups-outside-the-group-hierarchy) is automatically turned on. This setting prevents unexpectedly adding new billable users, which might result in overage fees.
-
-You can still independently configure [project sharing for the group and its subgroups](../../user/project/members/sharing_projects_groups.md#prevent-a-project-from-being-shared-with-groups) as needed.
 
 ### Known issues
 
@@ -165,22 +153,23 @@ by an administrator. Users can use their account only after they have been appro
 
 If an administrator increases or removes the user cap, users pending approval are automatically approved.
 
+You can also set up [user caps for individual groups](../../user/group/manage.md#user-cap-for-groups).
+
+{{< alert type="note" >}}
+
+For instances that use LDAP or OmniAuth, when [administrator approval for new sign-ups](#require-administrator-approval-for-new-sign-ups)
+is enabled or disabled, downtime might occur due to changes in the Rails configuration.
+You can set a user cap to enforce approvals for new users.
+
+{{< /alert >}}
+
+### Set a user cap
+
+Set a user cap to restrict the number of users who can sign up without administrator approval.
+
 The number of [billable users](../../subscriptions/manage_users_and_seats.md#billable-users) is updated once a day.
 The user cap might apply only retrospectively after the cap has already been exceeded.
 If the cap is set to a value below the current number of billable users (for example, `1`), the cap is enabled immediately.
-
-When you turn on restricted access, the setting to [prevent inviting groups outside the group hierarchy](../../user/project/members/sharing_projects_groups.md#prevent-inviting-groups-outside-the-group-hierarchy) is automatically turned on.
-
-You can still independently configure [project sharing for the group and its subgroups](../../user/project/members/sharing_projects_groups.md#prevent-a-project-from-being-shared-with-groups) as needed.
-
-You can also set up [user caps for individual groups](../../user/group/manage.md#user-cap-for-groups).
-
-> [!note]
-> For instances that use LDAP or OmniAuth, when [administrator approval for new sign-ups](#require-administrator-approval-for-new-sign-ups)
-> is enabled or disabled, downtime might occur due to changes in the Rails configuration.
-> You can set a user cap to enforce approvals for new users.
-
-### Set a user cap
 
 Prerequisites:
 
@@ -188,7 +177,7 @@ Prerequisites:
 
 To set a user cap:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **Sign-up restrictions**.
 1. In the **User cap** field, enter a number or leave blank for unlimited.
@@ -207,38 +196,45 @@ Prerequisites:
 
 To remove the user cap:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **Sign-up restrictions**.
 1. Remove the number from **User cap**.
 1. Select **Save changes**.
 
-## Modify password complexity requirements
+## Minimum password length limit
 
-By default, user passwords have a limited number of [requirements](../../user/profile/user_passwords.md#password-requirements).
-You can modify the requirements to increase the minimum length or require specific character types.
+You can [change](../../security/password_length_limits.md#modify-minimum-password-length)
+the minimum number of characters a user must have in their password using the GitLab UI.
 
-Changing the password requirements does not affect existing user passwords.
-Modified complexity requirements are enforced only in these situations:
+### Password complexity requirements
 
-- When a new user creates an account.
-- When an existing user resets their password.
+{{< details >}}
 
-To modify password complexity requirements:
+- Tier: Premium, Ultimate
+- Offering: GitLab Self-Managed, GitLab Dedicated
 
-1. In the upper-right corner, select **Admin**.
+{{< /details >}}
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/354965) in GitLab 15.2.
+
+{{< /history >}}
+
+By default, the only requirement for user passwords is [minimum password length](#minimum-password-length-limit).
+You can add additional complexity requirements. Changes to password complexity requirements apply to new passwords:
+
+- For new users that sign up.
+- For existing users that reset their password.
+
+Existing passwords are unaffected. To change password complexity requirements:
+
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **Sign-up restrictions**.
-1. Modify the complexity requirements:
-
-   | Setting | Description |
-   |---------|-------------|
-   | **Minimum password length** | Sets the minimum number of characters required. Cannot be less than 8 characters or more than 128 characters. |
-   | **Require numbers** | Requires passwords to contain at least one number (0-9). Premium and Ultimate only. |
-   | **Require uppercase letters** | Requires passwords to contain at least one uppercase letter (A-Z). Premium and Ultimate only. |
-   | **Require lowercase letters** | Requires passwords to contain at least one lowercase letter (a-z). Premium and Ultimate only. |
-   | **Require symbols** | Requires passwords to contain at least one symbol. Premium and Ultimate only. |
-
+1. Under **Minimum password length (number of characters)**, select additional password complexity requirements. You can require numbers, uppercase letters, lowercase letters,
+   and symbols.
 1. Select **Save changes**.
 
 ## Allow or deny sign ups using specific email domains
@@ -263,7 +259,7 @@ reduce the risk of malicious users creating spam accounts with disposable email 
 
 To create an email domain allowlist or denylist:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **Sign-up restrictions**.
 1. For the allowlist, you must enter the list manually. For the denylist, you can enter the list
@@ -320,7 +316,7 @@ Prerequisites:
 
 To turn on approvals for role promotions:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **General**.
 1. Expand **Sign-up restrictions**.
 1. In the **Seat control** section, select **Approve role promotions**.

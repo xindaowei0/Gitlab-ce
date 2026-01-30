@@ -124,8 +124,11 @@ reduce the repository size for another import attempt:
 
 ### Workaround option 2
 
-> [!note]
-> This workaround does not account for LFS objects.
+{{< alert type="note" >}}
+
+This workaround does not account for LFS objects.
+
+{{< /alert >}}
 
 Rather than attempting to push all changes at once, this workaround:
 
@@ -372,7 +375,7 @@ Marked stuck import jobs as failed. JIDs: xyz
 
 [Slow JSON](https://gitlab.com/gitlab-org/gitlab/-/issues/25251) loading/dumping models from the database:
 
-- [split the worker](https://gitlab.com/gitlab-org/gitlab/-/issues/25252)
+- [split the worker](https://gitlab.com/gitlab-org/gitlab/-/issues/25252) |
 - Batch export
 - Optimize SQL
 - Move away from `ActiveRecord` callbacks (difficult)

@@ -1,17 +1,20 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: GitLab Release CLI tool (deprecated)
 ---
 
 <!--- start_remove The following content will be removed on remove_date: '2026-06-19' -->
 
-> [!warning]
-> This feature was [deprecated](https://gitlab.com/gitlab-org/cli/-/issues/7859) in GitLab 18.0
-> and is planned for removal in 20.0. Use the [GitLab CLI](../../../editor_extensions/gitlab_cli/_index.md) instead.
->
-> This change is a breaking change.
+{{< alert type="warning" >}}
+
+This feature was [deprecated](https://gitlab.com/gitlab-org/cli/-/issues/7859) in GitLab 18.0
+and is planned for removal in 20.0. Use the [GitLab CLI](../../../editor_extensions/gitlab_cli/_index.md) instead.
+
+This change is a breaking change.
+
+{{< /alert >}}
 
 ## Migrate from `release-cli` to `glab` CLI
 

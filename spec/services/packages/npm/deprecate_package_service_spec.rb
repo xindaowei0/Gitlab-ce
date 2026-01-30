@@ -13,7 +13,7 @@ RSpec.describe Packages::Npm::DeprecatePackageService, feature_category: :packag
     end
   end
 
-  let_it_be_with_reload(:package_2) do
+  let_it_be(:package_2) do
     create(:npm_package, project: project, name: package_name, version: '1.0.2').tap do |package|
       create(:npm_metadatum, package: package)
     end
@@ -29,7 +29,7 @@ RSpec.describe Packages::Npm::DeprecatePackageService, feature_category: :packag
     shared_examples 'enqueues metadata cache worker' do
       it 'enqueues metadata cache worker' do
         expect(::Packages::Npm::CreateMetadataCacheWorker).to receive(:perform_async)
-          .with(project.id, params['name'])
+          .with(project.id, params['package_name'])
 
         execute
       end
@@ -172,7 +172,7 @@ RSpec.describe Packages::Npm::DeprecatePackageService, feature_category: :packag
 
   def build_params(versions, deprecation_msg = 'This version is deprecated')
     {
-      'name' => package_name,
+      'package_name' => package_name,
       'versions' => versions.index_with do |version|
         {
           'name' => package_name,

@@ -3,8 +3,6 @@
 require 'spec_helper'
 
 RSpec.describe Admin::SessionsController, :do_not_mock_admin_mode, feature_category: :system_access do
-  include Authn::WebauthnSpecHelpers
-
   include_context 'custom session'
 
   let(:user) { create(:user) }
@@ -60,68 +58,6 @@ RSpec.describe Admin::SessionsController, :do_not_mock_admin_mode, feature_categ
     end
 
     context 'for admin users' do
-      shared_examples '2FA sign-in with passkeys' do
-        context 'with passkeys' do
-          let!(:passkey) { create_passkey(user) }
-
-          let(:device_response) { device_response_after_authentication(user, passkey) }
-
-          let(:session_params) { { otp_user_id: user.id, challenge: challenge } }
-          let(:user_params) { { device_response: device_response } }
-
-          def authenticate_2fa_with_passkeys
-            controller.store_location_for(:redirect, admin_root_path)
-            controller.current_user_mode.request_admin_mode!
-
-            post(:create, params: { user: user_params }, session: session_params)
-          end
-
-          it 'allows a passkey to be used for 2FA' do
-            expect(user).to receive(:get_all_webauthn_credential_ids)
-
-            controller.send(:setup_webauthn_authentication, user)
-          end
-
-          context 'when authenticated with a passkey' do
-            it 'authenticates successfully' do
-              authenticate_2fa_with_passkeys
-
-              expect(response).to redirect_to(admin_root_path)
-              expect(controller.current_user_mode.admin_mode?).to be_truthy
-            end
-          end
-
-          context 'when failed to authenticate with a passkey' do
-            let(:device_response) { 'invalid_response' }
-
-            it 'shows a flash alert from the authenticate service' do
-              authenticate_2fa_with_passkeys
-
-              expect(controller.current_user_mode.admin_mode?).to be_falsy
-              expect(flash[:alert]).to be_present
-            end
-          end
-
-          context 'when the :passkeys Feature Flag is disabled' do
-            before do
-              stub_feature_flags(passkeys: false)
-            end
-
-            it 'does not allow passkeys to be used for 2FA' do
-              expect(user).not_to receive(:get_all_webauthn_credential_ids)
-
-              controller.send(:setup_webauthn_authentication, user)
-            end
-
-            it 'does not call a passkey interval event' do
-              expect(controller).not_to receive(:track_passkey_internal_event)
-
-              authenticate_2fa_with_passkeys
-            end
-          end
-        end
-      end
-
       let(:user) { create(:admin) }
 
       it 'sets admin mode with a valid password' do
@@ -282,8 +218,6 @@ RSpec.describe Admin::SessionsController, :do_not_mock_admin_mode, feature_categ
             expect(controller.current_user_mode.admin_mode?).to be(false)
           end
         end
-
-        it_behaves_like '2FA sign-in with passkeys'
       end
 
       context 'when using two-factor authentication via WebAuthn' do
@@ -305,11 +239,7 @@ RSpec.describe Admin::SessionsController, :do_not_mock_admin_mode, feature_categ
         end
 
         it 'can login with valid auth' do
-          allow_next_instance_of(Webauthn::AuthenticateService) do |instance|
-            allow(instance).to receive(:execute).and_return(
-              ServiceResponse.success
-            )
-          end
+          allow_any_instance_of(Webauthn::AuthenticateService).to receive(:execute).and_return(true)
 
           expect(controller.current_user_mode.admin_mode?).to be(false)
 
@@ -323,11 +253,7 @@ RSpec.describe Admin::SessionsController, :do_not_mock_admin_mode, feature_categ
         end
 
         it 'cannot login with invalid auth' do
-          allow_next_instance_of(Webauthn::AuthenticateService) do |instance|
-            allow(instance).to receive(:execute).and_return(
-              ServiceResponse.error(message: _('Authentication via WebAuthn device failed.'))
-            )
-          end
+          allow_any_instance_of(Webauthn::AuthenticateService).to receive(:execute).and_return(false)
 
           expect(controller.current_user_mode.admin_mode?).to be(false)
 
@@ -337,8 +263,6 @@ RSpec.describe Admin::SessionsController, :do_not_mock_admin_mode, feature_categ
           expect(response).to render_template('admin/sessions/two_factor')
           expect(controller.current_user_mode.admin_mode?).to be(false)
         end
-
-        it_behaves_like '2FA sign-in with passkeys'
       end
     end
   end

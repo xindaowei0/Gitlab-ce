@@ -40,8 +40,7 @@ module Ci
       rspec_job = pipeline.processables.find_by(name: 'rspec')
       expect(rspec_job.options[:inputs]).to eq(
         test_string: {
-          default: 'hello world',
-          type: 'string'
+          default: 'hello world'
         },
         test_number: {
           type: 'number',

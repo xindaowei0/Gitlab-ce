@@ -20,11 +20,14 @@ in a file hook's code, and create many file hooks as you need. Each file hook is
 triggered by GitLab asynchronously in case of an event. For a list of events,
 see the [system hooks](system_hooks.md) and [webhooks](../user/project/integrations/webhook_events.md) documentation.
 
-> [!note]
-> File hooks must be configured on the file system of the GitLab server. Only GitLab
-> server administrators can complete these tasks. Explore
-> [system hooks](system_hooks.md) or [webhooks](../user/project/integrations/webhooks.md)
-> as an option if you do not have file system access.
+{{< alert type="note" >}}
+
+File hooks must be configured on the file system of the GitLab server. Only GitLab
+server administrators can complete these tasks. Explore
+[system hooks](system_hooks.md) or [webhooks](../user/project/integrations/webhooks.md)
+as an option if you do not have file system access.
+
+{{< /alert >}}
 
 Instead of writing and supporting your own file hook, you can also make changes
 directly to the GitLab source code and contribute back upstream. In this way, we can
@@ -42,7 +45,7 @@ To set up a custom hook:
    `/home/git/gitlab/file_hooks/`. For Linux package installations, the path is usually
    `/opt/gitlab/embedded/service/gitlab-rails/file_hooks`.
 
-   For [configurations with multiple servers](reference_architectures/_index.md), your hook file must exist on each GitLab application (Rails) and Sidekiq server.
+   For [configurations with multiple servers](reference_architectures/_index.md), your hook file must exist on each Sidekiq server.
 
 1. Inside the `file_hooks` directory, create a file with a name of your choice,
    without spaces or special characters.

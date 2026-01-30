@@ -6,8 +6,11 @@ description: Developer information explaining terminology and features used in m
 title: Merge request concepts
 ---
 
-> [!note]
-> The documentation below is the single source of truth for the merge request terminology and functionality.
+{{< alert type="note" >}}
+
+The documentation below is the single source of truth for the merge request terminology and functionality.
+
+{{< /alert >}}
 
 The merge request is made up of several different key components and ideas that encompass the overall merge request experience. These concepts sometimes have competing and confusing terminology or overlap with other concepts. This page covers the following concepts:
 
@@ -25,7 +28,7 @@ be ported to use it.
 
 The merge widget is the component of the merge request where the `merge` button exists:
 
-![Merge widget displaying merge requirements that must be satisfied before merging.](img/merge_widget_v17_11.png)
+![merge widget](img/merge_widget_v17_11.png)
 
 This area of the merge request is where all of the options and commit messages are defined prior to merging. It also contains information about what is in the merge request, what issues are closed, and other information important to the merging process.
 
@@ -35,7 +38,7 @@ Reports are widgets within the merge request that report information about chang
 
 [Design Documentation](https://design.gitlab.com/patterns/merge-request-reports/)
 
-![Report widgets displaying pipeline, approval, and quality check results for a merge request.](img/merge_request_reports_v17_11.png)
+![merge request reports](img/merge_request_reports_v17_11.png)
 
 ## Merge checks
 

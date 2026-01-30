@@ -1,9 +1,9 @@
 import Vue from 'vue';
 import { GlToast } from '@gitlab/ui';
 import VueApollo from 'vue-apollo';
-import { apolloProvider } from '~/graphql_shared/issuable_client';
+import { getApolloProvider } from '~/issues/list/issue_client';
 import { convertObjectPropsToCamelCase, parseBoolean } from '~/lib/utils/common_utils';
-import { CONTEXT_NAMESPACE_GROUPS } from './constants';
+import { JS_TOGGLE_EXPAND_CLASS, CONTEXT_NAMESPACE_GROUPS } from './constants';
 import createStore from './components/global_search/store';
 import {
   bindSuperSidebarCollapsedEvents,
@@ -11,6 +11,7 @@ import {
 } from './super_sidebar_collapsed_state_manager';
 import SuperSidebar from './components/super_sidebar.vue';
 import SuperTopbar from './components/super_topbar.vue';
+import SuperSidebarToggle from './components/super_sidebar_toggle.vue';
 
 export { initPageBreadcrumbs } from './super_sidebar_breadcrumbs';
 
@@ -46,6 +47,25 @@ const getTrialStatusWidgetData = (sidebarData) => {
   };
 };
 
+const getDuoAgentPlatformWidgetData = (sidebarData) => {
+  if (sidebarData.duoAgentWidgetProvide) {
+    const { actionPath, stateProgression, initialState, contextualAttributes } =
+      sidebarData.duoAgentWidgetProvide;
+
+    return {
+      showDuoAgentPlatformWidget: true,
+      actionPath,
+      stateProgression,
+      initialState,
+      contextualAttributes,
+    };
+  }
+
+  return {
+    showDuoAgentPlatformWidget: false,
+  };
+};
+
 export const getSuperSidebarData = () => {
   const el = document.querySelector('.js-super-sidebar');
   if (!el) return false;
@@ -66,6 +86,8 @@ export const getSuperSidebarData = () => {
   const contextSwitcherLinks = sidebarData.context_switcher_links;
   const isImpersonating = parseBoolean(sidebarData.is_impersonating);
   const isGroup = Boolean(sidebarData.current_context?.namespace === CONTEXT_NAMESPACE_GROUPS);
+
+  const { projectStudioEnabled, projectStudioAvailable } = document.body.dataset;
 
   return {
     el,
@@ -89,10 +111,12 @@ export const getSuperSidebarData = () => {
     contextSwitcherLinks,
     isImpersonating,
     isGroup,
+    projectStudioEnabled: parseBoolean(projectStudioEnabled),
+    projectStudioAvailable: parseBoolean(projectStudioAvailable),
   };
 };
 
-export const initSuperSidebar = ({
+export const initSuperSidebar = async ({
   el,
   rootPath,
   currentPath,
@@ -114,6 +138,8 @@ export const initSuperSidebar = ({
   contextSwitcherLinks,
   isImpersonating,
   isGroup,
+  projectStudioEnabled,
+  projectStudioAvailable,
 }) => {
   if (!el) return false;
 
@@ -123,12 +149,13 @@ export const initSuperSidebar = ({
   return new Vue({
     el,
     name: 'SuperSidebarRoot',
-    apolloProvider,
+    apolloProvider: await getApolloProvider(),
     provide: {
       rootPath,
       currentPath,
       isImpersonating,
       ...getTrialStatusWidgetData(sidebarData),
+      ...getDuoAgentPlatformWidgetData(sidebarData),
       commandPaletteCommands,
       commandPaletteLinks,
       contextSwitcherLinks,
@@ -152,6 +179,8 @@ export const initSuperSidebar = ({
       ),
       isGroup,
       isSaas: parseBoolean(isSaas),
+      projectStudioEnabled,
+      projectStudioAvailable,
     },
     store: createStore({
       searchPath,
@@ -172,11 +201,35 @@ export const initSuperSidebar = ({
 };
 
 /**
+ * Guard against multiple instantiations, since the js-* class is persisted
+ * in the Vue component.
+ */
+let toggleInstantiated = false;
+
+export const initSuperSidebarToggle = () => {
+  const el = document.querySelector(`.${JS_TOGGLE_EXPAND_CLASS}`);
+
+  if (!el || toggleInstantiated) return false;
+
+  toggleInstantiated = true;
+
+  return new Vue({
+    el,
+    name: 'SuperSidebarToggleRoot',
+    render(h) {
+      // Copy classes from HAML-defined button to ensure same positioning,
+      // including JS_TOGGLE_EXPAND_CLASS.
+      return h(SuperSidebarToggle, { class: el.className });
+    },
+  });
+};
+
+/**
  * This init function duplicates the args of `initSuperSidebar` for now.
  * TODO: When we clean up the `paneled_view` feature flag, we should remove the unused args from
  * both functions.
  */
-export const initSuperTopbar = ({
+export const initSuperTopbar = async ({
   rootPath,
   sidebarData,
   searchPath,
@@ -195,13 +248,15 @@ export const initSuperTopbar = ({
   isImpersonating,
   isGroup,
   isSaas,
+  projectStudioEnabled,
+  projectStudioAvailable,
 }) => {
   const el = document.querySelector('.js-super-topbar');
   if (!el) return false;
 
   return new Vue({
     el,
-    apolloProvider,
+    apolloProvider: await getApolloProvider(),
     provide: {
       rootPath,
       isImpersonating,
@@ -223,6 +278,8 @@ export const initSuperTopbar = ({
       ),
       isGroup,
       isSaas: parseBoolean(isSaas),
+      projectStudioEnabled,
+      projectStudioAvailable,
     },
     store: createStore({
       searchPath,

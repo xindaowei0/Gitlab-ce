@@ -32,11 +32,6 @@ already using a risk assessment framework, consider the following:
 - [SANS Institute Vulnerability Management Framework](https://www.sans.org/blog/the-vulnerability-assessment-framework/)
 - [OWASP Threat and Safeguard Matrix (TaSM)](https://owasp.org/www-project-threat-and-safeguard-matrix/)
 
-If available, use the
-[Security Analyst Agent](../../duo_agent_platform/agents/foundational_agents/security_analyst_agent.md)
-to accelerate your vulnerability analysis. The agent efficiently triages, assesses, and remediates
-security findings by providing insights, risk assessments, and remediation guidance.
-
 Calculating the risk score of a vulnerability depends on criteria that are specific to your
 organization. A basic risk score formula is:
 
@@ -94,7 +89,7 @@ this information to help analyze a vulnerability.
 
 The following tips may also help you analyze a vulnerability:
 
-- Use [GitLab Duo Vulnerability Explanation](duo.md)
+- Use [GitLab Duo Vulnerability Explanation](../vulnerabilities/_index.md#vulnerability-explanation)
   to help explain the vulnerability and suggest a remediation. Available only for vulnerabilities
   detected by SAST.
 - Use [security training](../vulnerabilities/_index.md#view-security-training-for-a-vulnerability)

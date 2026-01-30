@@ -112,9 +112,12 @@ This process:
 - Does not specify commit signatures.
 - Is irreversible.
 
-> [!note]
-> Information about commits, including file content, is cached in the database, and remains visible
-> even after they have been removed from the repository.
+{{< alert type="note" >}}
+
+Information about commits, including file content, is cached in the database, and remains visible
+even after they have been removed from the repository.
+
+{{< /alert >}}
 
 ### Clean up repository
 
@@ -129,18 +132,21 @@ This process:
 - Recalculates repository size on disk.
 - Is irreversible.
 
-> [!warning]
-> Removing internal Git references causes associated merge request commits, pipelines, and change
-> details to become unavailable.
+{{< alert type="warning" >}}
+
+Removing internal Git references causes associated merge request commits, pipelines, and change
+details to become unavailable.
+
+{{< /alert >}}
 
 Prerequisites:
 
 - The list of objects to remove. Use the [`git filter-repo`](https://github.com/newren/git-filter-repo)
-  to produce a list of objects in a`commit-map` file.
+to produce a list of objects in a`commit-map` file.
 
 To clean up a repository:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Go to **Settings** > **Repository**.
 1. Expand **Repository maintenance**.
 1. Upload the list of objects to remove. For example, the `commit-map` file in the `filter-repo` directory.
@@ -190,25 +196,31 @@ This process:
 - Requires re-cloning of local repositories.
 - Is irreversible.
 
-> [!note]
-> You can also replace strings with the replacement string `***REMOVED***`. For more information, see
-> [redact text from repository](#redact-text-from-repository).
+{{< alert type="note" >}}
+
+You can also replace strings with the replacement string `***REMOVED***`. For more information, see
+[redact text from repository](#redact-text-from-repository).
+
+{{< /alert >}}
 
 Prerequisites:
 
-- You must have the Owner role for the project.
+- You must have the Owner role for the project
 - [A list of object IDs](#get-a-list-of-object-ids) to remove.
 - Your project must not be:
   - A fork of a public upstream project.
   - A public upstream project with downstream forks.
 
-> [!note]
-> To ensure successful blob removal, consider temporarily restricting repository access during the
-> process. New commits pushed during blob removal can cause the operation to fail.
+{{< alert type="note" >}}
+
+To ensure successful blob removal, consider temporarily restricting repository access during the
+process. New commits pushed during blob removal can cause the operation to fail.
+
+{{< /alert >}}
 
 To remove blobs from your repository:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Repository**.
 1. Expand **Repository maintenance**.
 1. Select **Remove blobs**.
@@ -216,22 +228,21 @@ To remove blobs from your repository:
 1. Select **Remove blobs**.
 1. On the confirmation dialog, enter your project path.
 1. Select **Yes, remove blobs**.
-1. Wait for the blob removal to complete before continuing:
-   - If [email notifications](../../../user/profile/notifications.md) are enabled,
-     wait until you receive an email stating that the repository history rewrite is completed.
-   - If email notifications are not enabled, wait at least 5 minutes.
 1. On the left sidebar, select **Settings** > **General**.
 1. Expand the section labeled **Advanced**.
 1. Select **Run housekeeping**. Wait at least 30 minutes for the operation to complete.
 1. In the same **Settings** > **General** > **Advanced** section, select **Prune unreachable objects**.
    This operation takes approximately 5-10 minutes to complete.
 
-> [!note]
-> If the project containing the sensitive information has been forked, the housekeeping task might
-> succeed without completing this process. Housekeeping must maintain the integrity of the
-> [special object pool repository](../../../administration/housekeeping.md#object-pool-repositories),
-> which contains the forked data.
-> For help, contact GitLab Support.
+{{< alert type="note" >}}
+
+If the project containing the sensitive information has been forked, the housekeeping task might
+succeed without completing this process. Housekeeping must maintain the integrity of the
+[special object pool repository](../../../administration/housekeeping.md#object-pool-repositories),
+which contains the forked data.
+For help, contact GitLab Support.
+
+{{< /alert >}}
 
 #### Get a list of object IDs
 
@@ -279,8 +290,11 @@ Permanently delete sensitive or confidential information that was accidentally c
 it's no longer accessible in your repository's history.
 Replaces a list of strings with `***REMOVED***`.
 
-> [!warning]
-> This action is irreversible. After rewriting history and running housekeeping, the changes are permanent.
+{{< alert type="warning" >}}
+
+This action is irreversible. After rewriting history and running housekeeping, the changes are permanent.
+
+{{< /alert >}}
 
 While redacting files in GitLab removes exposed secrets, it also:
 
@@ -314,7 +328,7 @@ Prerequisites:
 
 To redact text from your repository:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Repository**.
 1. Expand **Repository maintenance**.
 1. Select **Redact text**.
@@ -328,11 +342,14 @@ To redact text from your repository:
 1. In the same **Settings** > **General** > **Advanced** section, select **Prune unreachable objects**.
    This operation takes approximately 5-10 minutes to complete.
 
-> [!note]
-> If the project containing the sensitive information has been forked, the housekeeping task might fail to
-> complete this redaction process to maintain the integrity of the special object pool repository
-> [which contains the forked data](../../../administration/housekeeping.md#object-pool-repositories).
-> For help, contact GitLab Support.
+{{< alert type="note" >}}
+
+If the project containing the sensitive information has been forked, the housekeeping task might fail to
+complete this redaction process to maintain the integrity of the special object pool repository
+[which contains the forked data](../../../administration/housekeeping.md#object-pool-repositories).
+For help, contact GitLab Support.
+
+{{< /alert >}}
 
 ## Troubleshooting
 
@@ -414,6 +431,9 @@ If you've reached the repository size limit:
 - If you still can't push changes, contact your GitLab administrator to temporarily [increase the limit for your project](../../../administration/settings/account_and_limit_settings.md#repository-size-limit).
 - As a last resort, create a new project and migrate your data.
 
-> [!note]
-> Deleting files in a new commit doesn't reduce repository size immediately, as earlier commits and blobs still exist.
-> To effectively reduce size, you must rewrite history using a tool like [`git filter-repo`](https://github.com/newren/git-filter-repo).
+{{< alert type="note" >}}
+
+Deleting files in a new commit doesn't reduce repository size immediately, as earlier commits and blobs still exist.
+To effectively reduce size, you must rewrite history using a tool like [`git filter-repo`](https://github.com/newren/git-filter-repo).
+
+{{< /alert >}}

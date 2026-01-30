@@ -38,17 +38,9 @@ User limits do not apply to users in the Free tier of:
     - GitLab for Open Source
     - GitLab for Education
     - GitLab for Startups
-- [GitLab Self-Managed subscriptions](../subscriptions/manage_subscription.md)
+- [GitLab Self-Managed subscriptions](../subscriptions/self_managed/_index.md)
 
 For more information, you can [talk to an expert](https://page.gitlab.com/usage_limits_help.html).
-
-## Top-level group limits
-
-Accounts created after January 27, 2026 on the Free tier are limited to three top-level groups (group namespaces).
-Your [personal namespace](namespace/_index.md#types-of-namespaces) does not count toward this limit.
-This limit also applies to accounts that are on an Ultimate trial.
-
-To create more groups, upgrade to a paid tier.
 
 ## Determine namespace user counts
 
@@ -92,7 +84,7 @@ Prerequisites:
 
 - You must have the Owner role for the group.
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Usage quotas**.
 1. To view all members, select the **Seats** tab.
 

@@ -1,14 +1,12 @@
 <script>
 import Tracking from '~/tracking';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
-import { SUPPORT_BOT_USERNAME } from '~/issues/show/utils/issuable_data';
 import { visitUrl } from '~/lib/utils/url_utility';
 import { sprintf, __ } from '~/locale';
-import {
-  WORK_ITEM_TYPE_ENUM_INCIDENT,
-  WORK_ITEM_TYPE_ENUM_ISSUE,
-  WORK_ITEM_TYPE_ENUM_TICKET,
-} from '~/work_items/constants';
+import { WORK_ITEM_TYPE_ENUM_INCIDENT } from '~/work_items/constants';
+import setSelectedBoardItemsMutation from '~/boards/graphql/client/set_selected_board_items.mutation.graphql';
+import unsetSelectedBoardItemsMutation from '~/boards/graphql/client/unset_selected_board_items.mutation.graphql';
+import selectedBoardItemsQuery from '~/boards/graphql/client/selected_board_items.query.graphql';
 import setActiveBoardItemMutation from 'ee_else_ce/boards/graphql/client/set_active_board_item.mutation.graphql';
 import activeBoardItemQuery from 'ee_else_ce/boards/graphql/client/active_board_item.query.graphql';
 import BoardCardInner from './board_card_inner.vue';
@@ -67,6 +65,10 @@ export default {
         };
       },
     },
+    // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
+    selectedBoardItems: {
+      query: selectedBoardItemsQuery,
+    },
   },
   computed: {
     activeItemId() {
@@ -74,6 +76,9 @@ export default {
     },
     isActive() {
       return this.item.id === this.activeItemId;
+    },
+    multiSelectVisible() {
+      return !this.activeItemId && this.selectedBoardItems?.includes(this.item.id);
     },
     isDisabled() {
       return this.disabled || !this.item.id || this.item.isLoading || !this.canAdmin;
@@ -95,7 +100,7 @@ export default {
       };
     },
     showFocusBackground() {
-      return !this.isActive;
+      return !this.isActive && !this.multiSelectVisible;
     },
     itemPrefix() {
       return this.isEpicBoard ? '&' : '#';
@@ -118,37 +123,60 @@ export default {
 
       // Allow Ctrl/Cmd+click to open link in new tab
       const isMetaKey = e.ctrlKey || e.metaKey;
+      const boardMultiSelectEnabled = gon?.features?.boardMultiSelect;
 
-      if (isMetaKey) {
+      if (isMetaKey && !boardMultiSelectEnabled) {
         // Let the browser handle the new tab open
         return;
       }
 
       e.preventDefault();
 
-      // we redirect to legacy page instead of opening the drawer
-      // should be removed when we introduce incident/ticket WI type
-      if (
-        this.item.type === WORK_ITEM_TYPE_ENUM_INCIDENT ||
-        this.item.type === WORK_ITEM_TYPE_ENUM_TICKET ||
-        (this.item.type === WORK_ITEM_TYPE_ENUM_ISSUE &&
-          this.item.author?.username === SUPPORT_BOT_USERNAME)
-      ) {
+      // we redirect to incident page instead of opening the drawer
+      // should be removed when we introduce incident WI type
+      if (this.item.type === WORK_ITEM_TYPE_ENUM_INCIDENT) {
         visitUrl(this.item.webUrl);
         return;
       }
 
-      this.$el.querySelector('.board-card-button')?.focus();
-      this.toggleItem();
-      this.track('click_card', { label: 'right_sidebar' });
+      if (isMetaKey && boardMultiSelectEnabled) {
+        this.toggleBoardItemMultiSelection(this.item);
+      } else {
+        this.$el.querySelector('.board-card-button')?.focus();
+        this.toggleItem();
+        this.track('click_card', { label: 'right_sidebar' });
+      }
     },
     async toggleItem() {
+      await this.$apollo.mutate({
+        mutation: unsetSelectedBoardItemsMutation,
+      });
       this.$apollo.mutate({
         mutation: setActiveBoardItemMutation,
         variables: {
           boardItem: this.isActive ? null : this.item,
           listId: this.list.id,
           isIssue: this.isActive ? undefined : this.isIssueBoard,
+        },
+      });
+    },
+    async toggleBoardItemMultiSelection(item) {
+      if (this.activeItemId) {
+        await this.$apollo.mutate({
+          mutation: setSelectedBoardItemsMutation,
+          variables: {
+            itemId: this.activeItemId,
+          },
+        });
+        await this.$apollo.mutate({
+          mutation: setActiveBoardItemMutation,
+          variables: { boardItem: null, listId: null },
+        });
+      }
+      this.$apollo.mutate({
+        mutation: setSelectedBoardItemsMutation,
+        variables: {
+          itemId: item.id,
         },
       });
     },
@@ -212,6 +240,7 @@ export default {
   <li
     :class="[
       {
+        'multi-select gl-border-blue-200 gl-bg-blue-50': multiSelectVisible,
         'gl-cursor-grab': isDraggable,
         'is-active !gl-bg-blue-50 hover:!gl-bg-blue-50': isActive,
         'is-disabled': isDisabled,
@@ -223,7 +252,7 @@ export default {
     :data-item-iid="item.iid"
     :data-item-path="item.referencePath"
     data-testid="board-card"
-    class="board-card gl-border gl-relative gl-mb-3 gl-rounded-lg gl-border-section gl-bg-section gl-leading-normal hover:gl-bg-subtle dark:hover:gl-bg-gray-200"
+    class="board-card gl-border gl-relative gl-mb-3 gl-rounded-base gl-border-section gl-bg-section gl-leading-normal hover:gl-bg-subtle dark:hover:gl-bg-gray-200"
   >
     <div @click="toggleIssue">
       <a
@@ -240,7 +269,7 @@ export default {
         :data-row-index="rowIndex"
         :style="cardStyle"
         data-testid="board-card-button"
-        class="board-card-button gl-absolute gl-inset-0 gl-block gl-rounded-lg gl-border-0 gl-bg-transparent gl-p-0 gl-outline-none focus:gl-focus"
+        class="board-card-button gl-absolute gl-inset-0 gl-block gl-rounded-base gl-border-0 gl-bg-transparent gl-p-0 gl-outline-none focus:gl-focus"
         @keydown.left.exact.prevent="focusLeft"
         @keydown.right.exact.prevent="focusRight"
         @keydown.down.exact.prevent="focusNext"

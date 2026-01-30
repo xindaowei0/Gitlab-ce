@@ -25,7 +25,7 @@ Cloning a repository:
 Clone with SSH when you want to authenticate only one time.
 
 1. Authenticate with GitLab by following the instructions in the [SSH documentation](../../user/ssh.md).
-1. On the top bar, select **Search or go to** and find the project you want to clone.
+1. On the left sidebar, select **Search or go to** and find the project you want to clone. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. On the project's overview page, in the upper-right corner, select **Code**, then copy the URL for **Clone with SSH**.
 1. Open a terminal and go to the directory where you want to clone the files.
    Git automatically creates a folder with the repository name and downloads the files there.
@@ -47,7 +47,7 @@ Clone with HTTPS when you want to authenticate each time you perform an operatio
 [OAuth credential helpers](../../user/profile/account/two_factor_authentication.md#oauth-credential-helpers) can decrease
 the number of times you must manually authenticate, making HTTPS a seamless experience.
 
-1. On the top bar, select **Search or go to** and find the project you want to clone.
+1. On the left sidebar, select **Search or go to** and find the project you want to clone. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. On the project's overview page, in the upper-right corner, select **Code**, then copy the URL for **Clone with HTTPS**.
 1. Open a terminal and go to the directory where you want to clone the files.
 1. Run the following command. Git automatically creates a folder with the repository name and downloads the files there.
@@ -56,16 +56,14 @@ the number of times you must manually authenticate, making HTTPS a seamless expe
    git clone <copied URL>
    ```
 
-1. Authenticate your request.
+1. GitLab requests your username and password.
 
-   {{< alert type="note" >}}
+   If you have enabled two-factor authentication (2FA) on your account, you cannot use your account password. Instead, you can do one of the following:
 
-   If you have enabled two-factor authentication (2FA), you cannot use username and password authentication. Instead:
+   - [Clone using a token](#clone-using-a-token) with `read_repository` or `write_repository` permissions.
+   - Install an [OAuth credential helper](../../user/profile/account/two_factor_authentication.md#oauth-credential-helpers).
 
-   - [Use a token](#clone-using-a-token) with `read_repository` or `write_repository` permissions.
-   - Install an [OAuth credential helper](../../user/profile/account/two_factor_authentication.md#oauth-credential-helpers)
-
-   {{< /alert >}}
+   If you have not enabled 2FA, use your account password.
 
 1. To view the files, go to the new directory:
 
@@ -73,10 +71,13 @@ the number of times you must manually authenticate, making HTTPS a seamless expe
    cd <new directory>
    ```
 
-> [!note]
-> On Windows, if you enter your password incorrectly multiple times and an `Access denied` message appears,
-> add your namespace (username or group) to the path:
-> `git clone https://namespace@gitlab.com/gitlab-org/gitlab.git`.
+{{< alert type="note" >}}
+
+On Windows, if you enter your password incorrectly multiple times and an `Access denied` message appears,
+add your namespace (username or group) to the path:
+`git clone https://namespace@gitlab.com/gitlab-org/gitlab.git`.
+
+{{< /alert >}}
 
 ### Clone using a token
 
@@ -130,7 +131,7 @@ Prerequisites:
 
      After Visual Studio Code clones your project, it opens the folder.
 - From Visual Studio Code, with the [extension](../../editor_extensions/visual_studio_code/_index.md) installed, use the
-  extension's [`Git: Clone` command](../../editor_extensions/visual_studio_code/remote_urls.md#clone-a-git-project).
+  extension's [`Git: Clone` command](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow#clone-gitlab-projects).
 
 ## Clone and open in IntelliJ IDEA
 
@@ -283,12 +284,15 @@ Deeper integration between partial clone and sparse checkout is possible through
 `--filter=sparse:oid=<blob-ish>` filter spec. This mode of filtering uses a format similar to a
 `.gitignore` file to specify which files to include when cloning and fetching.
 
-> [!warning]
-> Partial clone using `sparse` filters is still experimental. It might be slow and significantly increase
-> [Gitaly](../../administration/gitaly/_index.md) resource utilization when cloning and fetching.
-> [Filter all blobs and use sparse-checkout](#filter-by-object-type) instead, because
-> [`git-sparse-checkout`](https://git-scm.com/docs/git-sparse-checkout) simplifies
-> this type of partial clone use and overcomes its limitations.
+{{< alert type="warning" >}}
+
+Partial clone using `sparse` filters is still experimental. It might be slow and significantly increase
+[Gitaly](../../administration/gitaly/_index.md) resource utilization when cloning and fetching.
+[Filter all blobs and use sparse-checkout](#filter-by-object-type) instead, because
+[`git-sparse-checkout`](https://git-scm.com/docs/git-sparse-checkout) simplifies
+this type of partial clone use and overcomes its limitations.
+
+{{< /alert >}}
 
 For more details, see the Git documentation for
 [`rev-list-options`](https://git-scm.com/docs/git-rev-list#Documentation/git-rev-list.txt---filterltfilter-specgt).
@@ -326,10 +330,13 @@ For more details, see the Git documentation for
    git rev-list --all --quiet --objects --missing=print | wc -l
    ```
 
-   > [!warning]
-   > Git integrations with `bash`, Zsh, etc and editors that automatically
-   > show Git status information often run `git fetch` which fetches the
-   > entire repository. Disabling or reconfiguring these integrations might be required.
+   {{< alert type="warning" >}}
+
+   Git integrations with `bash`, Zsh, etc and editors that automatically
+   show Git status information often run `git fetch` which fetches the
+   entire repository. Disabling or reconfiguring these integrations might be required.
+
+   {{< /alert >}}
 
 ### Remove partial clone filtering
 

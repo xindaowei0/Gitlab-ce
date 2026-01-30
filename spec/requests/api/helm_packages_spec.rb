@@ -34,15 +34,6 @@ RSpec.describe API::HelmPackages, feature_category: :package_registry do
     let(:channel) { 'stable' }
     let(:url) { "/projects/#{project_id}/packages/helm/#{channel}/index.yaml" }
 
-    it_behaves_like 'authorizing granular token permissions', :download_helm_chart do
-      before_all do
-        project.add_developer(user)
-      end
-
-      let(:boundary_object) { project }
-      let(:request) { get api(url), headers: basic_auth_header(user.username, pat.token) }
-    end
-
     it 'enqueue a worker to sync a helm metadata cache' do
       allow(Packages::Helm::CreateMetadataCacheWorker).to receive(:bulk_perform_async_with_contexts)
 
@@ -125,12 +116,6 @@ RSpec.describe API::HelmPackages, feature_category: :package_registry do
         end
       end
 
-      context 'for head request' do
-        it 'does not update last_downloaded_at' do
-          expect { head api(url) }.not_to change { metadata_cache.reload.last_downloaded_at }
-        end
-      end
-
       context 'when file is stored in object storage' do
         let(:channel) { 'test' }
         let(:metadata_cache) { create(:helm_metadata_cache, :object_storage, project: project, channel: channel) }
@@ -181,15 +166,6 @@ RSpec.describe API::HelmPackages, feature_category: :package_registry do
     let(:url) { "/projects/#{project.id}/packages/helm/stable/charts/#{package.name}-#{package.version}.tgz" }
 
     subject { get api(url), headers: headers }
-
-    it_behaves_like 'authorizing granular token permissions', :download_helm_chart do
-      before_all do
-        project.add_developer(user)
-      end
-
-      let(:boundary_object) { project }
-      let(:request) { get api(url), headers: basic_auth_header(user.username, pat.token) }
-    end
 
     context 'with valid project' do
       where(:visibility, :user_role, :shared_examples_name, :expected_status) do
@@ -252,15 +228,6 @@ RSpec.describe API::HelmPackages, feature_category: :package_registry do
     let(:headers) { {} }
 
     subject { post api(url), headers: headers }
-
-    it_behaves_like 'authorizing granular token permissions', :authorize_helm_chart do
-      before_all do
-        project.add_developer(user)
-      end
-
-      let(:boundary_object) { project }
-      let(:request) { post api(url), headers: basic_auth_header(user.username, pat.token).merge(workhorse_headers) }
-    end
 
     context 'with valid project' do
       where(:visibility_level, :user_role, :shared_examples_name, :expected_status) do
@@ -327,24 +294,6 @@ RSpec.describe API::HelmPackages, feature_category: :package_registry do
         headers: headers,
         send_rewritten_field: send_rewritten_field
       )
-    end
-
-    it_behaves_like 'authorizing granular token permissions', :upload_helm_chart do
-      before_all do
-        project.add_developer(user)
-      end
-
-      let(:boundary_object) { project }
-      let(:request) do
-        workhorse_finalize(
-          api(url),
-          method: :post,
-          file_key: :chart,
-          params: { chart: temp_file('package.tgz') },
-          headers: basic_auth_header(user.username, pat.token).merge(workhorse_headers),
-          send_rewritten_field: true
-        )
-      end
     end
 
     context 'with valid project' do

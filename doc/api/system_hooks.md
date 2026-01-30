@@ -21,9 +21,16 @@ Prerequisites:
 
 - You must be an administrator.
 
-## List all system hooks
+## Configure a URL endpoint for system hooks
 
-Lists all system hooks.
+To configure a URL endpoint for system hooks:
+
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
+1. Select **System hooks** (`/admin/hooks`).
+
+## List system hooks
+
+Get a list of all system hooks.
 
 ```plaintext
 GET /hooks
@@ -57,9 +64,9 @@ Example response:
 ]
 ```
 
-## Retrieve system hook
+## Get system hook
 
-Retrieves a system hook by its ID.
+Get a system hook by its ID.
 
 ```plaintext
 GET /hooks/:id
@@ -97,7 +104,7 @@ Example response:
 
 ## Add new system hook
 
-Adds a new system hook.
+Add a new system hook.
 
 ```plaintext
 POST /hooks
@@ -147,7 +154,7 @@ Example response:
 
 ## Update system hook
 
-Updates an existing system hook.
+Update an existing system hook.
 
 ```plaintext
 PUT /hooks/:hook_id

@@ -7,10 +7,9 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
 
   let_it_be(:group) { create(:group) }
   let_it_be(:project) { create(:project, group: group) }
-  let_it_be(:guest) { create(:user, guest_of: group) }
   let_it_be(:developer) { create(:user, developer_of: group) }
 
-  let(:work_item_create_type) { build(:work_item_system_defined_type, :task) }
+  let(:work_item_create_type) { WorkItems::Type.default_by_type(:task) }
   let(:work_item_type_gid) { work_item_create_type.to_gid }
   let(:input) do
     {
@@ -45,9 +44,7 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
     end
 
     context 'when input is invalid' do
-      let(:input) do
-        { 'title' => '', 'workItemTypeId' => work_item_type_gid.to_s }
-      end
+      let(:input) { { 'title' => '', 'workItemTypeId' => WorkItems::Type.default_by_type(:task).to_gid.to_s } }
 
       it 'does not create and returns validation errors' do
         expect do
@@ -66,7 +63,7 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
       let(:input) do
         {
           title: 'title',
-          workItemTypeId: work_item_type_gid.to_s,
+          workItemTypeId: WorkItems::Type.default_by_type(:task).to_gid.to_s,
           descriptionWidget: { description: 'some description' }
         }
       end
@@ -136,7 +133,7 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
         let(:input) do
           {
             title: 'item1',
-            workItemTypeId: work_item_type_gid.to_s,
+            workItemTypeId: WorkItems::Type.default_by_type(:task).to_gid.to_s,
             hierarchyWidget: { 'parentId' => parent.to_gid.to_s }
           }
         end
@@ -184,7 +181,7 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
           let(:input) do
             {
               title: 'item1',
-              workItemTypeId: work_item_type_gid.to_s,
+              workItemTypeId: WorkItems::Type.default_by_type(:task).to_gid.to_s,
               hierarchyWidget: { 'parentId' => parent.to_gid.to_s }
             }
           end
@@ -215,7 +212,7 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
           {
             'title' => 'new title',
             'description' => 'new description',
-            'workItemTypeId' => create(:work_item_type, :test_case).to_global_id.to_s,
+            'workItemTypeId' => WorkItems::Type.default_by_type(:test_case).to_gid.to_s,
             'hierarchyWidget' => {}
           }
         end
@@ -250,7 +247,7 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
         let(:input) do
           {
             title: 'some WI',
-            workItemTypeId: work_item_type_gid.to_s,
+            workItemTypeId: WorkItems::Type.default_by_type(:task).to_gid.to_s,
             milestoneWidget: { 'milestoneId' => milestone.to_gid.to_s }
           }
         end
@@ -316,7 +313,7 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
         let(:input) do
           {
             title: 'some WI',
-            workItemTypeId: work_item_type_gid.to_s,
+            workItemTypeId: WorkItems::Type.default_by_type(:task).to_gid.to_s,
             assigneesWidget: { 'assigneeIds' => assignee.to_gid.to_s }
           }
         end
@@ -362,7 +359,7 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
         let(:input) do
           {
             title: 'some WI',
-            workItemTypeId: work_item_type_gid.to_s,
+            workItemTypeId: WorkItems::Type.default_by_type(:task).to_gid.to_s,
             labelsWidget: { labelIds: label_ids }
           }
         end
@@ -413,7 +410,7 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
       let(:input) do
         {
           title: 'item1',
-          workItemTypeId: work_item_type_gid.to_s,
+          workItemTypeId: WorkItems::Type.default_by_type(:task).to_gid.to_s,
           linkedItemsWidget: { 'workItemsIds' => [item1_global_id, item2_global_id], 'linkType' => 'RELATED' }
         }
       end
@@ -491,7 +488,7 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
           'title' => 'new title',
           'description' => 'new description',
           'confidential' => true,
-          'workItemTypeId' => work_item_type_gid.to_s,
+          'workItemTypeId' => WorkItems::Type.default_by_type(:task).to_gid.to_s,
           'startAndDueDateWidget' => {
             'startDate' => start_date.to_s,
             'dueDate' => due_date.to_s
@@ -649,7 +646,7 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
         let(:input) do
           {
             title: 'item1',
-            workItemTypeId: work_item_type_gid.to_s,
+            workItemTypeId: WorkItems::Type.default_by_type(:task).to_gid.to_s,
             'descriptionWidget' => { 'description' => "some description\n\n/estimate 12h\n/spend 2h" }
           }
         end
@@ -661,7 +658,7 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
         let(:input) do
           {
             title: 'item1',
-            workItemTypeId: work_item_type_gid.to_s,
+            workItemTypeId: WorkItems::Type.default_by_type(:task).to_gid.to_s,
             descriptionWidget: { description: "some description\n\n/estimate 12h\n/spend 2h" },
             namespacePath: group.full_path
           }
@@ -675,7 +672,7 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
       let(:input) do
         {
           title: 'item1',
-          workItemTypeId: work_item_type_gid.to_s,
+          workItemTypeId: WorkItems::Type.default_by_type(:task).to_gid.to_s,
           'descriptionWidget' => { 'description' => "some description\n\n/estimate 12h\n/spend 2h" }
         }
       end
@@ -745,7 +742,7 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
         let(:input) do
           {
             'title' => 'item1',
-            'workItemTypeId' => build(:work_item_system_defined_type, :issue).to_gid.to_s,
+            'workItemTypeId' => WorkItems::Type.default_by_type(:issue).to_gid.to_s,
             'crmContactsWidget' => {
               'contactIds' => [global_id_of(contact)]
             }
@@ -800,19 +797,6 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
       GRAPHQL
     end
 
-    shared_examples 'returns unauthorized access error' do
-      it 'returns an error' do
-        post_graphql_mutation(mutation, current_user: current_user)
-
-        expect(graphql_errors).to contain_exactly(
-          hash_including(
-            'message' => "The resource that you are attempting to access does not exist or you don't " \
-              'have permission to perform this action'
-          )
-        )
-      end
-    end
-
     context 'when a noteable that is not a merge reques is specified' do
       let(:resolve_discussion_arguments) do
         {
@@ -846,33 +830,16 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
           .and(change { WorkItem.count }.by(1))
       end
 
-      context 'with internal notes' do
-        before_all do
-          discussion_note1.confidential = true
-          discussion_note2.confidential = true
-        end
-
-        it 'resolves all discussions for the MR' do
-          expect do
-            post_graphql_mutation(mutation, current_user: current_user)
-          end.to change { discussion_note1.reload.resolved? }.from(false).to(true)
-            .and(change { discussion_note1.reload.resolved? }.from(false).to(true))
-            .and(change { WorkItem.count }.by(1))
-        end
-      end
-
       context 'when user cannot resolve discussions' do
-        let(:current_user) { guest }
+        it 'returns an error' do
+          post_graphql_mutation(mutation, current_user: create(:user, guest_of: project))
 
-        it_behaves_like 'returns unauthorized access error'
-
-        context 'with internal notes' do
-          before_all do
-            discussion_note1.confidential = true
-            discussion_note2.confidential = true
-          end
-
-          it_behaves_like 'returns unauthorized access error'
+          expect(graphql_errors).to contain_exactly(
+            hash_including(
+              'message' => "The resource that you are attempting to access does not exist or you don't " \
+                'have permission to perform this action'
+            )
+          )
         end
       end
     end
@@ -895,36 +862,6 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
           .and(not_change { discussion_note2.reload.resolved? }.from(false))
           .and(not_change { discussion_reply2.reload.resolved? }.from(false))
           .and(change { WorkItem.count }.by(1))
-      end
-
-      context 'with internal notes' do
-        before_all do
-          discussion_note1.confidential = true
-        end
-
-        it 'resolves only the specified discussion' do
-          expect do
-            post_graphql_mutation(mutation, current_user: current_user)
-          end.to change { discussion_note1.reload.resolved? }.from(false).to(true)
-            .and(change { discussion_reply1.reload.resolved? }.from(false).to(true))
-            .and(not_change { discussion_note2.reload.resolved? }.from(false))
-            .and(not_change { discussion_reply2.reload.resolved? }.from(false))
-            .and(change { WorkItem.count }.by(1))
-        end
-      end
-
-      context 'when user cannot resolve discussions' do
-        let(:current_user) { guest }
-
-        it_behaves_like 'returns unauthorized access error'
-
-        context 'with internal notes' do
-          before_all do
-            discussion_note1.confidential = true
-          end
-
-          it_behaves_like 'returns unauthorized access error'
-        end
       end
     end
   end

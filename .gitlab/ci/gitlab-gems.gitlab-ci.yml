@@ -4,9 +4,6 @@ include:
       gem_name: "activerecord-gitlab"
   - local: .gitlab/ci/templates/gem.gitlab-ci.yml
     inputs:
-      gem_name: "action_dispatch-draw_all"
-  - local: .gitlab/ci/templates/gem.gitlab-ci.yml
-    inputs:
       gem_name: "bundler-checksum"
   - local: .gitlab/ci/templates/gem.gitlab-ci.yml
     inputs:

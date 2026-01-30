@@ -45,11 +45,9 @@ module API
             { code: 404, message: 'Not found' }
           ]
           is_array true
-          tags ['ci_jobs']
         end
         params do
           use :optional_scope
-          optional :ref, type: String, desc: 'The branch name (ref) to filter jobs by', documentation: { example: 'feature-branch' }
           use :pagination
         end
         # rubocop: disable CodeReuse/ActiveRecord
@@ -61,8 +59,7 @@ module API
           authorize_read_builds!
 
           builds = user_project.builds.order(id: :desc)
-          builds = filter_builds_by_scope(builds, params[:scope])
-          builds = filter_builds_by_ref(builds, params[:ref])
+          builds = filter_builds(builds, params[:scope])
           builds = builds.eager_load_for_api
 
           present paginate_with_strategies(builds, user_project, paginator_params: { without_count: true }), with: Entities::Ci::Job
@@ -76,7 +73,6 @@ module API
             { code: 403, message: 'Forbidden' },
             { code: 404, message: 'Not found' }
           ]
-          tags ['ci_jobs']
         end
         params do
           requires :job_id, type: Integer, desc: 'The ID of a job', documentation: { example: 88 }
@@ -100,7 +96,6 @@ module API
             { code: 403, message: 'Forbidden' },
             { code: 404, message: 'Not found' }
           ]
-          tags ['ci_jobs']
         end
         params do
           requires :job_id, type: Integer, desc: 'The ID of a job', documentation: { example: 88 }
@@ -130,7 +125,6 @@ module API
             { code: 403, message: 'Forbidden' },
             { code: 404, message: 'Not found' }
           ]
-          tags ['ci_jobs']
         end
         params do
           requires :job_id, type: Integer, desc: 'The ID of a job', documentation: { example: 88 }
@@ -161,7 +155,6 @@ module API
             { code: 403, message: 'Forbidden' },
             { code: 404, message: 'Not found' }
           ]
-          tags ['ci_jobs']
         end
         params do
           requires :job_id, type: Integer, desc: 'The ID of a job', documentation: { example: 88 }
@@ -200,7 +193,6 @@ module API
             { code: 404, message: 'Not found' },
             { code: 409, message: 'Conflict' }
           ]
-          tags ['ci_jobs']
         end
         params do
           requires :job_id, type: Integer, desc: 'The ID of a build', documentation: { example: 88 }
@@ -227,7 +219,6 @@ module API
             { code: 403, message: 'Forbidden' },
             { code: 404, message: 'Not found' }
           ]
-          tags ['ci_jobs']
         end
         params do
           requires :job_id, type: Integer, desc: 'The ID of a Job', documentation: { example: 88 }
@@ -248,8 +239,7 @@ module API
 
           bad_request!("Unplayable Job") unless job.playable?
 
-          result = job.play(current_user, params[:job_variables_attributes])
-          job = result.payload[:job]
+          job.play(current_user, params[:job_variables_attributes])
 
           status 200
 
@@ -278,7 +268,6 @@ module API
             { code: 401, message: 'Unauthorized' },
             { code: 404, message: 'Not found' }
           ]
-          tags ['ci_jobs']
         end
         route_setting :authentication, job_token_allowed: true
         route_setting :authorization, skip_job_token_policies: true
@@ -296,7 +285,6 @@ module API
             { code: 401, message: 'Unauthorized' },
             { code: 404, message: 'Not found' }
           ]
-          tags ['agents']
         end
         route_setting :authentication, job_token_allowed: true
         route_setting :authorization, skip_job_token_policies: true
@@ -339,7 +327,7 @@ module API
 
       helpers do
         # rubocop: disable CodeReuse/ActiveRecord
-        def filter_builds_by_scope(builds, scope)
+        def filter_builds(builds, scope)
           return builds if scope.nil? || scope.empty?
 
           available_statuses = ::CommitStatus::AVAILABLE_STATUSES
@@ -350,12 +338,6 @@ module API
           builds.where(status: available_statuses && scope)
         end
         # rubocop: enable CodeReuse/ActiveRecord
-
-        def filter_builds_by_ref(builds, ref)
-          return builds if ref.blank?
-
-          builds.with_ref(ref)
-        end
 
         def validate_current_authenticated_job
           # current_authenticated_job will be nil if user is using

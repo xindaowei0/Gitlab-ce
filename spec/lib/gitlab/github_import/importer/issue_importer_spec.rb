@@ -5,7 +5,7 @@ require 'spec_helper'
 RSpec.describe Gitlab::GithubImport::Importer::IssueImporter, :clean_gitlab_redis_shared_state, feature_category: :importers do
   include Import::UserMappingHelper
 
-  let_it_be(:work_item_type_id) { build(:work_item_system_defined_type, :issue).id }
+  let_it_be(:work_item_type_id) { ::WorkItems::Type.default_issue_type.id }
   let_it_be(:group) { create(:group) }
 
   let_it_be_with_reload(:project) do
@@ -128,18 +128,6 @@ RSpec.describe Gitlab::GithubImport::Importer::IssueImporter, :clean_gitlab_redi
       it 'verify that the formatted description using MarkdownText equals the expected description' do
         expect(Gitlab::GithubImport::MarkdownText).to have_received(:format)
         expect(Issue.last.description).to eq("You can ask `@knejad` by emailing xyz@gitlab.com")
-      end
-    end
-
-    context 'when direct reassignment is supported' do
-      before do
-        allow(Import::DirectReassignService).to receive(:supported?).and_return(true)
-      end
-
-      it 'does not push any placeholder references' do
-        importer.execute
-
-        expect(cached_references).to be_empty
       end
     end
 

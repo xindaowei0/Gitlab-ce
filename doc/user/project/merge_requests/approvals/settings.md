@@ -42,7 +42,7 @@ Use any combination of these settings to configure approval limits for merge req
 
 To view or edit merge request approval settings for a single project:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Merge requests**.
 1. Expand **Approvals**.
 
@@ -63,7 +63,7 @@ You must change the settings where they originated: the top-level group or insta
 
 By default, the creator of a merge request (author) cannot approve it. To change this setting:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Merge requests**.
 1. In the **Merge request approvals** section, scroll to **Approval settings** and
    clear the **Prevent approval by merge request creator (author)** checkbox.
@@ -91,7 +91,7 @@ By default, users who commit to a merge request (the committers) can still appro
 committers in your project (or your instance) from approving merge requests that are partially
 their own:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Merge requests**.
 1. In the **Merge request approvals** section, scroll to **Approval settings** and
    select **Prevent approvals by users who add commits**.
@@ -105,13 +105,16 @@ if the merge request affects files they own.
 
 For more information, see the [official Git documentation](https://git-scm.com/book/en/v2/Git-Basics-Viewing-the-Commit-History).
 
-> [!warning]
-> If a merge request is rebased by someone other than the user who originally committed the changes,
-> the commit history is rewritten with a new committer. This might enable users who
-> previously committed changes in a merge request to now approve changes in it, as they are
-> no longer a committer.
-> 
-> See also [approving after rebase](../../../../topics/git/git_rebase.md#approving-after-rebase)
+{{< alert type="warning" >}}
+
+If a merge request is rebased by someone other than the user who originally committed the changes,
+the commit history is rewritten with a new committer. This might enable users who
+previously committed changes in a merge request to now approve changes in it, as they are
+no longer a committer.
+
+See also [approving after rebase](../../../../topics/git/git_rebase.md#approving-after-rebase)
+
+{{< /alert >}}
 
 ## Prevent editing approval rules in merge requests
 
@@ -119,7 +122,7 @@ By default, users can override the approval rules you [create for a project](rul
 on a per-merge-request basis. If you don't want users to change approval rules
 on merge requests, you can disable this setting:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Merge requests**.
 1. In the **Merge request approvals** section, scroll to **Approval settings** and
    select **Prevent editing approval rules in merge requests**.
@@ -146,9 +149,12 @@ When you change this field, it can affect all open merge requests depending on t
 
 {{< /history >}}
 
-> [!flag]
-> On GitLab Self-Managed, by default requiring re-authentication by using SAML authentication is available. To hide the feature, an administrator can
-> [disable the feature flag](../../../../administration/feature_flags/_index.md) named `ff_require_saml_auth_to_approve`. On GitLab.com and GitLab Dedicated, this feature is available.
+{{< alert type="flag" >}}
+
+On GitLab Self-Managed, by default requiring re-authentication by using SAML authentication is available. To hide the feature, an administrator can
+[disable the feature flag](../../../../administration/feature_flags/_index.md) named `ff_require_saml_auth_to_approve`. On GitLab.com and GitLab Dedicated, this feature is available.
+
+{{< /alert >}}
 
 You can force potential approvers to first authenticate with SAML or a password.
 This permission enables an electronic signature for approvals, such as the one defined by
@@ -158,7 +164,7 @@ Prerequisites:
 
 - This setting is only available on top-level groups.
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Enable password authentication and SAML authentication. For more information on:
    - Password authentication, see
      [sign-in restrictions documentation](../../../../administration/settings/sign_in_restrictions.md#password-authentication-enabled).
@@ -192,7 +198,7 @@ you perform commands like `git rebase` or `git merge <target>` on a feature bran
 
 To keep existing approvals after more changes are added to a merge request:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Merge requests**.
 1. In the **Merge request approvals** section, scroll to **Approval settings** and
    clear the **Remove all approvals** checkbox.
@@ -213,7 +219,7 @@ Prerequisites:
 
 To do this:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Merge requests**.
 1. In the **Merge request approvals** section, scroll to **Approval settings** and
    select **Remove approvals by Code Owners if their files changed**.

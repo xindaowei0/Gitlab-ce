@@ -60,14 +60,16 @@ module API
           namespace ':id/packages/conan/v2' do
             include ::API::Concerns::Packages::Conan::SharedEndpoints
             params do
-              requires :package_name, type: String, regexp: PACKAGE_COMPONENT_REGEX,
-                desc: 'Package name', documentation: { example: 'my-package' }
-              requires :package_version, type: String, regexp: PACKAGE_COMPONENT_REGEX,
-                desc: 'Package version', documentation: { example: '1.0' }
-              requires :package_username, type: String, regexp: CONAN_REVISION_USER_CHANNEL_REGEX,
-                desc: 'Package username', documentation: { example: 'my-group+my-project' }
-              requires :package_channel, type: String, regexp: CONAN_REVISION_USER_CHANNEL_REGEX,
-                desc: 'Package channel', documentation: { example: 'stable' }
+              with(type: String) do
+                requires :package_name, regexp: PACKAGE_COMPONENT_REGEX,
+                  desc: 'Package name', documentation: { example: 'my-package' }
+                requires :package_version, regexp: PACKAGE_COMPONENT_REGEX,
+                  desc: 'Package version', documentation: { example: '1.0' }
+                requires :package_username, regexp: CONAN_REVISION_USER_CHANNEL_REGEX,
+                  desc: 'Package username', documentation: { example: 'my-group+my-project' }
+                requires :package_channel, regexp: CONAN_REVISION_USER_CHANNEL_REGEX,
+                  desc: 'Package channel', documentation: { example: 'stable' }
+              end
             end
             namespace 'conans/:package_name/:package_version/:package_username/:package_channel',
               requirements: PACKAGE_REQUIREMENTS do
@@ -93,8 +95,10 @@ module API
                 get urgency: :low do
                   not_found!('Package') unless package
 
-                  # Fall back to default revision '0' for Conan v1 compatibility
-                  revision = package.latest_recipe_revision_or_default
+                  revision = package.conan_recipe_revisions.order_by_id_desc.first
+
+                  not_found!('Revision') unless revision.present?
+
                   present revision, with: ::API::Entities::Packages::Conan::Revision
                 end
               end
@@ -119,7 +123,7 @@ module API
                   present package, with: ::API::Entities::Packages::Conan::RecipeRevisions
                 end
                 params do
-                  requires :recipe_revision, type: String, regexp: Gitlab::Regex.conan_revision_regex_combined,
+                  requires :recipe_revision, type: String, regexp: Gitlab::Regex.conan_revision_regex_v2,
                     desc: 'Recipe revision', documentation: { example: 'df28fd816be3a119de5ce4d374436b25' }
                 end
                 namespace ':recipe_revision' do
@@ -277,8 +281,9 @@ module API
 
                     authorize_read_package!(project)
                     not_found!('Package') unless package
+                    not_found!('Revision') unless recipe_revision.present?
 
-                    (recipe_revision || package).conan_package_references.pluck_reference_and_info.to_h
+                    recipe_revision.conan_package_references.pluck_reference_and_info.to_h
                   end
 
                   params do
@@ -305,8 +310,10 @@ module API
                       get urgency: :low do
                         not_found!('Package') unless package
 
-                        # Fall back to default revision '0' for Conan v1 compatibility
-                        revision = package_revisions.default.order_by_id_desc.first || package.default_package_revision
+                        revision = package_revisions.order_by_id_desc.first
+
+                        not_found!('Revision') unless revision.present?
+
                         present revision, with: ::API::Entities::Packages::Conan::Revision
                       end
                     end
@@ -339,7 +346,7 @@ module API
                       end
 
                       params do
-                        requires :package_revision, type: String, regexp: Gitlab::Regex.conan_revision_regex_combined,
+                        requires :package_revision, type: String, regexp: Gitlab::Regex.conan_revision_regex_v2,
                           desc: 'Package revision', documentation: { example: '3bdd2d8c8e76c876ebd1ac0469a4e72c' }
                       end
                       namespace ':package_revision' do

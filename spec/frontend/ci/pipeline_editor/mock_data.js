@@ -1,5 +1,5 @@
 import { CI_CONFIG_STATUS_INVALID, CI_CONFIG_STATUS_VALID } from '~/ci/pipeline_editor/constants';
-import { DOCS_URL_IN_EE_DIR } from '~/constants';
+import { DOCS_URL_IN_EE_DIR } from 'jh_else_ce/lib/utils/url_utility';
 
 export const commonOptions = {
   ciConfigPath: '/ci/config',
@@ -135,43 +135,6 @@ export const mockDefaultIncludes = {
   raw: 'https://gitlab.com/gitlab-org/gitlab/-/raw/master/lib/gitlab/ci/templates/npm.gitlab-ci.yml',
   __typename: 'CiConfigInclude',
 };
-
-export const mockSpecIncludeLocal = {
-  location: 'ci/inputs.yml',
-  type: 'local',
-  blob: 'http://gdk.test:3000/root/project/-/blob/main/ci/inputs.yml',
-  raw: 'http://gdk.test:3000/root/project/-/raw/main/ci/inputs.yml',
-  contextProject: null,
-  contextSha: null,
-  __typename: 'CiConfigInclude',
-};
-
-export const mockSpecIncludeRemote = {
-  location:
-    'http://gdk.test:3000/flightjs/ci-commit-ref-name/-/raw/test-external-file-inputs/ci/sample.yml',
-  type: 'remote',
-  blob: null,
-  raw: 'http://gdk.test:3000/flightjs/ci-commit-ref-name/-/raw/test-external-file-inputs/ci/sample.yml',
-  contextProject: null,
-  contextSha: null,
-  __typename: 'CiConfigInclude',
-};
-
-export const mockSpecIncludeProject = {
-  location: 'ci/sample.yml',
-  type: 'file',
-  blob: 'http://gdk.test:3000/flightjs/ci-commit-ref-name/-/blob/test-external-file-inputs/ci/sample.yml',
-  raw: 'http://gdk.test:3000/flightjs/ci-commit-ref-name/-/raw/test-external-file-inputs/ci/sample.yml',
-  contextProject: 'flightjs/ci-commit-ref-name',
-  contextSha: 'test-external-file-inputs',
-  __typename: 'CiConfigInclude',
-};
-
-export const mockSpecIncludes = [
-  mockSpecIncludeLocal,
-  mockSpecIncludeRemote,
-  mockSpecIncludeProject,
-];
 
 export const mockIncludes = [
   mockDefaultIncludes,

@@ -105,8 +105,11 @@ Prerequisites:
 
 Downtime depends on the import method. For recommendations on import methods, see [How to choose the right import method](../container_registry_metadata_database.md#how-to-choose-the-right-import-method).
 
-> [!note]
-> The registry being migrated is read-only during the import.
+{{< alert type="note" >}}
+
+The registry being migrated is read-only during the import.
+
+{{< /alert >}}
 
 During migration, the rest of Geo replication continues.
 

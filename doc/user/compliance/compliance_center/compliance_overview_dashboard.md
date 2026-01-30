@@ -19,10 +19,13 @@ title: Compliance overview dashboard
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
-> This feature is available for testing, but not ready for production use.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
+
+{{< /alert >}}
 
 The compliance overview dashboard provides visual insights into your group's compliance posture through interactive
 charts and metrics. It helps you quickly identify areas that need attention and track your overall compliance status.
@@ -42,7 +45,7 @@ Prerequisites:
 
 To view the compliance overview dashboard:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Secure** > **Compliance center**.
 1. Select **Overview** to view the compliance dashboard.
 

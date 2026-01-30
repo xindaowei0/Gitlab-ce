@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Release fields
 ---
@@ -54,10 +54,9 @@ and [can be downloaded](../repository/_index.md#download-repository-source-code)
 
 ### Links
 
-A link is a URL which can point to whatever you like: documentation, built
+A link is any URL which can point to whatever you like: documentation, built
 binaries, or other related materials. These can be both internal or external
 links from your GitLab instance.
-The URL must use one of the schemes `http`, `https`, or `ftp`.
 Each link as an asset has the following attributes:
 
 | Attribute   | Required | Description |
@@ -234,11 +233,14 @@ release:
     - glab release create $env:CI_COMMIT_TAG --name "Release $env:CI_COMMIT_TAG" --notes "Release $env:CI_COMMIT_TAG" --ref $env:CI_COMMIT_TAG --assets-links=$env:assetsjson
 ```
 
-> [!note]
-> Directly attaching [job artifacts](../../../ci/jobs/job_artifacts.md)
-> links to a release is not recommended, because artifacts are ephemeral and
-> are used to pass data in the same pipeline. This means there's a risk that
-> they could either expire or someone might manually delete them.
+{{< alert type="note" >}}
+
+Directly attaching [job artifacts](../../../ci/jobs/job_artifacts.md)
+links to a release is not recommended, because artifacts are ephemeral and
+are used to pass data in the same pipeline. This means there's a risk that
+they could either expire or someone might manually delete them.
+
+{{< /alert >}}
 
 ### Number of new and total features
 

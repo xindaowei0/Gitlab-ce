@@ -151,7 +151,6 @@ export default {
     emptyStateDescription() {
       return this.hasFilters ? NO_TAGS_MATCHING_FILTERS_DESCRIPTION : NO_TAGS_MESSAGE;
     },
-    // eslint-disable-next-line vue/no-unused-properties -- tracking() is required by Tracking mixin.
     tracking() {
       return {
         label:
@@ -232,7 +231,6 @@ export default {
 <template>
   <div>
     <persisted-search
-      use-router
       :sortable-fields="sortableFields"
       :default-order="sortableFields[0].orderBy"
       :default-sort="defaultSort"
@@ -281,7 +279,6 @@ export default {
 
     <div v-if="!isDeleteInProgress" class="gl-flex gl-justify-center">
       <persisted-pagination
-        use-router
         class="gl-mt-3"
         :pagination="tagsPageInfo"
         @prev="fetchPreviousPage"

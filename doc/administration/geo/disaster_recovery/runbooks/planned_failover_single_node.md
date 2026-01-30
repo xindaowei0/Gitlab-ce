@@ -16,9 +16,12 @@ title: Disaster Recovery (Geo) promotion runbooks
 
 Disaster Recovery (Geo) promotion runbooks.
 
-> [!warning]
-> This runbook is an [experiment](../../../../policy/development_stages_support.md#experiment). For complete, production-ready documentation, see the
-> [disaster recovery documentation](../_index.md).
+{{< alert type="warning" >}}
+
+This runbook is an [experiment](../../../../policy/development_stages_support.md#experiment). For complete, production-ready documentation, see the
+[disaster recovery documentation](../_index.md).
+
+{{< /alert >}}
 
 ## Geo planned failover for a single-node configuration
 
@@ -31,13 +34,21 @@ Disaster Recovery (Geo) promotion runbooks.
 This runbook guides you through a planned failover of a single-node Geo site
 with one secondary. The following general architecture is assumed:
 
-Primary Site:
+```mermaid
+%%{init: { "fontFamily": "GitLab Sans" }}%%
+graph TD
+  accTitle: Geo planned-failover topology (single-node)
+  accDescr: A single-node Geo deployment for planned failover, with one GitLab node at the primary site and one node at the secondary site.
 
-- GitLab node
-
-Secondary Site:
-
-- GitLab node
+  subgraph main[Geo single-node deployment]
+    subgraph Primary[Primary site]
+      Node_1[(GitLab node)]
+    end
+    subgraph Secondary1[Secondary site]
+      Node_2[(GitLab node)]
+    end
+  end
+```
 
 This guide results in the following:
 
@@ -51,10 +62,13 @@ What is not covered:
 
 ### Preparation
 
-> [!note]
-> Before following any of those steps, make sure you have `root` access to the
-> **secondary** to promote it because there isn't an automated way to
-> promote a Geo replica and perform a failover.
+{{< alert type="note" >}}
+
+Before following any of those steps, make sure you have `root` access to the
+**secondary** to promote it because there isn't an automated way to
+promote a Geo replica and perform a failover.
+
+{{< /alert >}}
 
 On the **secondary** site, go to the **Admin area** > **Geo** dashboard to
 review its status. Replicated objects (shown in green) should be close to 100%,
@@ -117,7 +131,7 @@ follow these steps to avoid unnecessary data loss:
       connection.
 
    1. On the **primary** site:
-      1. In the upper-right corner, select **Admin**.
+      1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
       1. On the left sidebar, select **Monitoring** > **Background jobs**.
       1. On the Sidekiq dashboard, select **Cron**.
       1. Select `Disable All` to disable any non-Geo periodic background jobs.
@@ -127,15 +141,18 @@ follow these steps to avoid unnecessary data loss:
 
 1. Finish replicating and verifying all data:
 
-   > [!warning]
-   > Not all data is automatically replicated. Read more about
-   > [what is excluded](../planned_failover.md#not-all-data-is-automatically-replicated).
+   {{< alert type="warning" >}}
+
+   Not all data is automatically replicated. Read more about
+   [what is excluded](../planned_failover.md#not-all-data-is-automatically-replicated).
+
+   {{< /alert >}}
 
    1. If you are manually replicating any
       [data not managed by Geo](../../replication/datatypes.md#replicated-data-types),
       trigger the final replication process now.
    1. On the **primary** site:
-      1. In the upper-right corner, select **Admin**.
+      1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
       1. On the left sidebar, select **Monitoring** > **Background jobs**.
       1. On the Sidekiq dashboard, select **Queues**, and wait for all queues except
          those with `geo` in the name to drop to 0.
@@ -150,7 +167,7 @@ follow these steps to avoid unnecessary data loss:
          - The Geo log cursor is up to date (0 events behind).
 
    1. On the **secondary** site:
-      1. In the upper-right corner, select **Admin**.
+      1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
       1. On the left sidebar, select **Monitoring** > **Background jobs**.
       1. On the Sidekiq dashboard, select **Queues**, and wait for all the `geo`
          queues to drop to 0 queued and 0 running jobs.
@@ -162,13 +179,20 @@ follow these steps to avoid unnecessary data loss:
 
 1. In this final step, you need to permanently disable the **primary** site.
 
-   > [!warning]
-   > When the **primary** site goes offline, there may be data saved on the **primary** site
-   > that has not been replicated to the **secondary** site. This data should be treated
-   > as lost if you proceed.
+   {{< alert type="warning" >}}
+
+   When the **primary** site goes offline, there may be data saved on the **primary** site
+   that has not been replicated to the **secondary** site. This data should be treated
+   as lost if you proceed.
+
+   {{< /alert >}}
+
+   {{< alert type="note" >}}
 
    If you plan to [update the **primary** domain DNS record](../_index.md#step-4-optional-updating-the-primary-domain-dns-record),
    you may wish to lower the TTL now to speed up propagation.
+
+   {{< /alert >}}
 
    When performing a failover, we want to avoid a split-brain situation where
    writes can occur in two different GitLab instances. So to prepare for the

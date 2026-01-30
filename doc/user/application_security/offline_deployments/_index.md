@@ -13,8 +13,11 @@ description: Offline security scanning and resolving vulnerabilities.
 
 {{< /details >}}
 
-> [!note]
-> To set up an offline environment, you must receive an [opt-out exemption of cloud licensing](https://about.gitlab.com/pricing/licensing-faq/cloud-licensing/#offline-cloud-licensing) prior to purchase. For more details, contact your GitLab sales representative.
+{{< alert type="note" >}}
+
+To set up an offline environment, you must receive an [opt-out exemption of cloud licensing](https://about.gitlab.com/pricing/licensing-faq/cloud-licensing/#offline-cloud-licensing) prior to purchase. For more details, contact your GitLab sales representative.
+
+{{< /alert >}}
 
 It's possible to run most of the GitLab security scanners when not connected to the internet.
 
@@ -94,11 +97,11 @@ hosted within your network.
 Each individual scanner may be slightly different than the steps previously described.
 You can find more information at each of the pages below:
 
-- [Container scanning offline directions](../container_scanning/_index.md#offline-environment)
+- [Container scanning offline directions](../container_scanning/_index.md#running-container-scanning-in-an-offline-environment)
 - [SAST offline directions](../sast/_index.md#running-sast-in-an-offline-environment)
-- [Secret detection offline directions](../secret_detection/pipeline/configure.md#offline-configuration)
+- [Secret Detection offline directions](../secret_detection/pipeline/configure.md#offline-configuration)
 - [DAST offline directions](../dast/browser/configuration/offline_configuration.md)
-- [API fuzzing offline directions](../api_fuzzing/configuration/offline_configuration.md)
+- [API Fuzzing offline directions](../api_fuzzing/configuration/offline_configuration.md)
 - [License Scanning offline directions](../../compliance/license_scanning_of_cyclonedx_files/_index.md#running-in-an-offline-environment)
 - [Gemnasium: dependency scanning offline directions](../dependency_scanning/_index.md#offline-environment)
 - [IaC scanning offline directions](../iac_scanning/_index.md#offline-configuration)
@@ -140,9 +143,12 @@ This method requires a runner with access to both `gitlab.com` (including
 to be able to use the `docker` command inside the jobs. This runner can be installed in a DMZ or on
 a bastion, and used only for this specific project.
 
-> [!warning]
-> This template does not include updates for the container scanning analyzer. See
-> [Container scanning offline directions](../container_scanning/_index.md#offline-environment).
+{{< alert type="warning" >}}
+
+This template does not include updates for the container scanning analyzer. See
+[Container scanning offline directions](../container_scanning/_index.md#running-container-scanning-in-an-offline-environment).
+
+{{< /alert >}}
 
 #### Scheduling the updates
 

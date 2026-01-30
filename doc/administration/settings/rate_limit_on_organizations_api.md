@@ -20,9 +20,12 @@ title: Rate limit on Organizations API
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 Requests over the rate limit are logged into the `auth.log` file.
 
@@ -33,13 +36,9 @@ You can configure the per minute rate limit per user for requests to the [POST /
 
 ## Change the rate limit
 
-Prerequisites:
-
-- Administrator access.
-
 To change the rate limit:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Network**.
 1. Expand **Organizations API rate limits**.
 1. Change the value of any rate limit. The rate limits are per minute per user.

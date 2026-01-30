@@ -131,7 +131,7 @@ module Gitlab
             Gitlab::Git::Tree.new(
               id: gitaly_tree_entry.oid,
               type: gitaly_tree_entry.type.downcase,
-              mode: gitaly_tree_entry.mode.to_i.to_s(8),
+              mode: gitaly_tree_entry.mode.to_s(8),
               name: File.basename(gitaly_tree_entry.path),
               path: encode_binary(gitaly_tree_entry.path),
               flat_path: encode_binary(gitaly_tree_entry.flat_path),
@@ -154,59 +154,13 @@ module Gitlab
         end
       end
 
-      # Count commits in the repository.
-      #
-      # @param ref [String] The revision to count commits from (soft deprecated, use revisions instead)
-      # @param options [Hash] Options for counting commits
-      # @option options [Array<String>] :revisions Multiple revisions to count commits from.
-      #   Supports pseudo-revisions like --all, --branches, --tags, --not, --glob.
-      #   Takes precedence over :all and ref parameters.
-      # @option options [Boolean] :all Count commits from all refs (soft deprecated, use revisions: ['--all'])
-      # @option options [Boolean] :first_parent Only follow first parent on merge commits
-      # @option options [Time] :after Only count commits after this time
-      # @option options [Time] :before Only count commits before this time
-      # @option options [String] :path Only count commits that touch this path
-      # @option options [Integer] :max_count Maximum number of commits to count
-      #
-      # @return [Integer] The number of commits
-      #
-      # @example Count commits in a single branch
-      #   commit_count('master')
-      #
-      # @example Count commits across multiple branches using revisions
-      #   commit_count(nil, revisions: ['feature-a', 'feature-b'])
-      #
-      # @example Count commits in all branches using revisions
-      #   commit_count(nil, revisions: ['--all'])
-      #
-      # @example Count commits in branch-2 but not in branch-1
-      #   commit_count(nil, revisions: ['branch-2', '--not', 'branch-1'])
-      #
-      def commit_count(ref, options = {}) # rubocop:disable Metrics/PerceivedComplexity -- will be removed with https://gitlab.com/gitlab-org/gitlab/-/issues/587521
+      def commit_count(ref, options = {})
         request = Gitaly::CountCommitsRequest.new(
           repository: @gitaly_repo,
+          revision: encode_binary(ref),
+          all: !!options[:all],
           first_parent: !!options[:first_parent]
         )
-
-        if use_revisions_parameter_only?
-          revisions = if options[:revisions].present?
-                        Array.wrap(options[:revisions])
-                      elsif options[:all]
-                        ['--all']
-                      elsif ref
-                        [ref]
-                      end
-
-          request.revisions = encode_repeated(revisions) if revisions.present?
-        elsif options[:revisions].present?
-          # Legacy behavior: The new revisions field takes precedence over all and revision fields
-          request.revisions = encode_repeated(Array.wrap(options[:revisions]))
-        elsif options[:all]
-          request.all = true
-        elsif ref
-          request.revision = encode_binary(ref)
-        end
-
         request.after = Google::Protobuf::Timestamp.new(seconds: options[:after].to_i) if options[:after].present?
         request.before = Google::Protobuf::Timestamp.new(seconds: options[:before].to_i) if options[:before].present?
         request.path = encode_binary(options[:path]) if options[:path].present?
@@ -309,8 +263,8 @@ module Gitlab
               status: path.status,
               path: EncodingHelper.encode!(path.path),
               old_path: EncodingHelper.encode!(path.old_path),
-              old_mode: path.old_mode.to_i.to_s(8),
-              new_mode: path.new_mode.to_i.to_s(8),
+              old_mode: path.old_mode.to_s(8),
+              new_mode: path.new_mode.to_s(8),
               old_blob_id: path.old_blob_id,
               new_blob_id: path.new_blob_id,
               commit_id: path.commit_id
@@ -363,7 +317,7 @@ module Gitlab
           timeout: GitalyClient.medium_timeout
         )
 
-        CommitCollectionWithNextCursor.new(response, @repository)
+        consume_commits_response(response)
       end
 
       # List all commits which are new in the repository. If commits have been pushed into the repo
@@ -767,11 +721,6 @@ module Gitlab
         else
           "Unknown path error"
         end
-      end
-
-      def use_revisions_parameter_only?
-        @repository.container.is_a?(Project) &&
-          Feature.enabled?(:count_commits_use_revisions_only, @repository.container)
       end
     end
   end

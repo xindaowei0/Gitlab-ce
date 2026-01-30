@@ -75,7 +75,7 @@ In the following table, you can see:
 | [Maintenance mode](../maintenance_mode/_index.md) | GitLab 16.0 and later |
 | [Configurable issue boards](../../user/project/issue_board.md#configurable-issue-boards) | GitLab 16.0 and later |
 | [Coverage-guided fuzz testing](../../user/application_security/coverage_fuzzing/_index.md) | GitLab 16.0 and later |
-| [Modify password complexity requirements](sign_up_restrictions.md#modify-password-complexity-requirements) | GitLab 16.0 and later |
+| [Password complexity requirements](sign_up_restrictions.md#password-complexity-requirements) | GitLab 16.0 and later |
 | [Group wikis](../../user/project/wiki/group.md) | GitLab 16.5 and later |
 | [Issue analytics](../../user/group/issues_analytics/_index.md) | GitLab 16.5 and later |
 | [Custom Text in Emails](email.md#custom-additional-text) | GitLab 16.5 and later |
@@ -96,7 +96,7 @@ In the following table, you can see:
 ### Enable registration features
 
 1. Sign in as a user with administrator access.
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Metrics and profiling**.
 1. Expand the **Usage statistics** section.
 1. If not enabled, select the **Enable Service Ping** checkbox.
@@ -118,11 +118,7 @@ for all authenticated users, and on the **Admin** area pages. The statuses are:
 
 ### Enable or disable version check
 
-Prerequisites:
-
-- Administrator access.
-
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Metrics and profiling**.
 1. Expand **Usage statistics**.
 1. Select or clear the **Enable version check** checkbox.
@@ -155,21 +151,20 @@ If your GitLab instance is behind a proxy, set the appropriate
 
 ## Enable or disable Service Ping
 
-> [!note]
-> Whether you can disable Service Ping completely depends on the instance's tier and the specific license.
-> Service Ping settings only control whether the data is being shared with GitLab, or limited to only internal use by the instance.
-> Even if you disable Service Ping, the `gitlab_service_ping_worker` background job still periodically generates a Service Ping payload for your instance.
-> The payload is available in the [Metrics and profiling](#manually-upload-service-ping-payload) admin section.
+{{< alert type="note" >}}
+
+Whether you can disable Service Ping completely depends on the instance's tier and the specific license.
+Service Ping settings only control whether the data is being shared with GitLab, or limited to only internal use by the instance.
+Even if you disable Service Ping, the `gitlab_service_ping_worker` background job still periodically generates a Service Ping payload for your instance.
+The payload is available in the [Metrics and profiling](#manually-upload-service-ping-payload) admin section.
+
+{{< /alert >}}
 
 ### Through the UI
 
-Prerequisites:
-
-- Administrator access.
-
 To enable or disable Service Ping:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Metrics and profiling**.
 1. Expand **Usage statistics**.
 1. Select or clear the **Enable Service Ping** checkbox.
@@ -226,13 +221,9 @@ Service Ping Generation controls whether Service Ping data is automatically gene
 
 ### Through the UI
 
-Prerequisites:
-
-- Administrator access.
-
 To enable or disable Service Ping Generation:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Metrics and profiling**.
 1. Expand **Usage statistics**.
 1. Select or clear the **Enable Service Ping Generation** checkbox.
@@ -290,18 +281,17 @@ To control Service Ping Generation through configuration:
 
 GitLab differentiates between operational and optional collected data.
 
-> [!note]
-> The **Include optional data in Service Ping** option is available only if either **Enable Service Ping** or **Enable Service Ping Generation** is enabled. If both settings are disabled, this option is disabled automatically.
+{{< alert type="note" >}}
+
+The **Include optional data in Service Ping** option is available only if either **Enable Service Ping** or **Enable Service Ping Generation** is enabled. If both settings are disabled, this option is disabled automatically.
+
+{{< /alert >}}
 
 ### Through the UI
 
-Prerequisites:
-
-- Administrator access.
-
 To enable or disable optional data in Service Ping:
 
-1. In the upper-right corner, select **Admin**.
+1. In the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Go to **Settings** > **Metrics and Profiling**.
 1. Expand the **Usage Statistics** section.
 1. Ensure that the checkbox for either **Enable Service Ping** or **Enable Service Ping Generation** is selected.
@@ -357,8 +347,8 @@ You can access the exact JSON payload sent to GitLab Inc. in the **Admin** area 
 ### In the UI
 
 1. Sign in as a user with administrator access.
-1. In the upper-right corner, select **Admin**.
-1. Select **Settings** > **Metrics and profiling** > **Usage statistics**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
+1. Select **Settings > Metrics and profiling > Usage statistics**.
 1. Select **Preview payload**.
 
 ### Through the API
@@ -373,8 +363,8 @@ or if the Service Ping cron job is not enabled.
 To upload the payload manually:
 
 1. Sign in as a user with administrator access.
-1. In the upper-right corner, select **Admin**.
-1. Select **Settings** > **Metrics and profiling** > **Usage statistics**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
+1. Select **Settings > Metrics and profiling > Usage statistics**.
 1. Select **Download payload**.
 1. Save the JSON file.
 1. Visit [Service usage data center](https://version.gitlab.com/usage_data/new).

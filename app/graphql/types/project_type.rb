@@ -59,10 +59,6 @@ module Types
       calls_gitaly: true,
       experiment: { milestone: '17.10' },
       description: 'Inputs to create a pipeline.' do
-      argument :fail_on_cache_miss, GraphQL::Types::Boolean,
-        required: false,
-        default_value: false,
-        description: 'Whether to throw an error for a cache miss.'
       argument :ref, GraphQL::Types::String,
         required: true,
         description: 'Ref where to create the pipeline.'
@@ -139,21 +135,6 @@ module Types
     field :edit_path, GraphQL::Types::String,
       null: false,
       description: 'Path for editing project.'
-
-    field :admin_edit_path, GraphQL::Types::String,
-      null: true,
-      description: 'Admin path for editing project. Only available to admins.',
-      authorize: :admin_all_resources
-
-    field :admin_show_path, GraphQL::Types::String,
-      null: true,
-      description: 'Admin path of the project. Only available to admins.',
-      authorize: :admin_all_resources
-
-    field :custom_attributes, [Types::CustomAttributeType],
-      null: true,
-      description: 'Custom attributes of the project. Only available to admins.',
-      authorize: :read_custom_attribute
 
     field :forks_count, GraphQL::Types::Int,
       null: false,
@@ -338,17 +319,14 @@ module Types
     # See https://gitlab.com/gitlab-org/gitlab/-/merge_requests/27536#note_871009675
     field :group, 'Types::GroupType',
       null: true,
-      scopes: [:api, :read_api, :ai_workflows],
       description: 'Group of the project.'
 
     field :root_group, 'Types::GroupType',
       null: true,
-      scopes: [:api, :read_api, :ai_workflows],
       description: 'Top-level group of the project.'
 
     field :namespace, Types::NamespaceType,
       null: true,
-      scopes: [:api, :read_api, :ai_workflows],
       description: 'Namespace of the project.'
 
     field :statistics, Types::ProjectStatisticsType,
@@ -799,10 +777,7 @@ module Types
     field :branch_rules, Types::Projects::BranchRuleType.connection_type,
       null: true,
       description: "Branch rules configured for the project.",
-      resolver: Resolvers::Projects::BranchRulesResolver,
-      connection_extension: Gitlab::Graphql::Extensions::ForwardOnlyExternallyPaginatedArrayExtension,
-      max_page_size: 100,
-      calls_gitaly: true
+      resolver: Resolvers::Projects::BranchRulesResolver
 
     field :languages, [Types::Projects::RepositoryLanguageType],
       null: true,
@@ -1052,32 +1027,15 @@ module Types
       project.container_repositories.size
     end
 
-    def ci_pipeline_creation_inputs(ref:, fail_on_cache_miss: false)
+    def ci_pipeline_creation_inputs(ref:)
       response = ::Ci::PipelineCreation::FindPipelineInputsService.new(
         current_user: context[:current_user],
         project: object,
         ref: ref).execute
 
-      if response.nil?
-        raise_resource_not_available_error! "Failed to retrieve pipeline inputs from cache." if fail_on_cache_miss
-
-        return
-      end
-
       raise Gitlab::Graphql::Errors::ArgumentError, response.message if response.error?
 
-      response.payload[:inputs].all_inputs.map do |input|
-        {
-          name: input.name,
-          type: input.type,
-          default: input.default,
-          description: input.description,
-          regex: input.regex,
-          required?: input.required?,
-          options: input.options,
-          rules: input.rules
-        }
-      end
+      response.payload[:inputs].all_inputs
     end
 
     def ci_config_variables(ref:, fail_on_cache_miss: false)
@@ -1104,9 +1062,7 @@ module Types
 
       if project.repository.empty?
         raise Gitlab::Graphql::Errors::MutationError,
-          ApplicationController.helpers.safe_format(
-            _('You must %{docs_link} before using Security features.'),
-            docs_link: add_file_docs_link)
+          _(format('You must %s before using Security features.', add_file_docs_link.html_safe)).html_safe
       end
 
       ::Security::CiConfiguration::SastParserService.new(object).configuration
@@ -1185,18 +1141,6 @@ module Types
 
     def edit_path
       ::Gitlab::Routing.url_helpers.edit_project_path(project)
-    end
-
-    def admin_show_path
-      ::Gitlab::Routing.url_helpers.admin_namespace_project_path(
-        { id: project.to_param, namespace_id: project.namespace.to_param }
-      )
-    end
-
-    def admin_edit_path
-      ::Gitlab::Routing.url_helpers.edit_admin_namespace_project_path(
-        { id: project.to_param, namespace_id: project.namespace.to_param }
-      )
     end
 
     def grafana_integration

@@ -43,7 +43,7 @@ After adding an OAuth 2 application to an instance, you can use OAuth 2 to:
 
 To create a new application for your user:
 
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Edit profile**.
 1. On the left sidebar, select **Applications**.
 1. Select **Add new application**.
@@ -61,7 +61,7 @@ To create a new application for your user:
 To create a new application for a group:
 
 1. Go to the desired group.
-1. In the left sidebar, select **Settings** > **Applications**.
+1. On the left sidebar, select **Settings** > **Applications**.
 1. Enter a **Name** and **Redirect URI**.
 1. Select OAuth 2 scopes as defined in [Authorized Applications](#view-all-authorized-applications).
 1. In the **Redirect URI**, enter the URL where users are sent after they authorize with GitLab.
@@ -80,13 +80,9 @@ To create a new application for a group:
 
 {{< /details >}}
 
-Prerequisites:
-
-- Administrator access.
-
 To create an application for your GitLab instance:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Applications**.
 1. Select **New application**.
 
@@ -104,7 +100,7 @@ The user authorization step is automatically skipped for this application.
 
 To see all the application you've authorized with your GitLab credentials:
 
-1. In the upper-right corner, select your avatar.
+1. On the left sidebar, select your avatar. If you've [turned on the new navigation](../user/interface_redesign.md#turn-new-navigation-on-or-off), this button is in the upper-right corner.
 1. Select **Edit profile** and then select **Applications**.
 1. See the **Authorized applications** section.
 
@@ -145,10 +141,13 @@ At any time you can revoke any access by selecting **Revoke**.
 
 {{< /history >}}
 
-> [!warning]
-> The ability to opt out of expiring access tokens was
-> [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/340848) in GitLab 15.0. All
-> existing integrations must be updated to support access token refresh.
+{{< alert type="warning" >}}
+
+The ability to opt out of expiring access tokens was
+[removed](https://gitlab.com/gitlab-org/gitlab/-/issues/340848) in GitLab 15.0. All
+existing integrations must be updated to support access token refresh.
+
+{{< /alert >}}
 
 Access tokens expire after two hours. Integrations that use access tokens must
 generate new ones using the `refresh_token` attribute. Refresh tokens may be

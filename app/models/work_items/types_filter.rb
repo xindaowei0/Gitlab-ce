@@ -7,17 +7,18 @@ module WorkItems
     OKR_TYPES = %w[key_result objective].freeze
     DISABLED_WORKFLOW_TYPES = %w[requirement test_case].freeze
 
-    class << self
-      include ::Gitlab::Utils::StrongMemoize
+    def self.allowed?(container:, type:)
+      new(container: container)
+        .allowed_types
+        .include?(type)
+    end
 
-      def allowed_types_for_issues
-        base_types.excluding('epic', *OKR_TYPES)
-      end
+    def self.allowed_types_for_issues
+      base_types.keys.excluding('epic', *OKR_TYPES)
+    end
 
-      def base_types
-        ::WorkItems::TypesFramework::Provider.new.unfiltered_base_types.map(&:to_s)
-      end
-      strong_memoize_attr :base_types
+    def self.base_types
+      ::WorkItems::Type.base_types
     end
 
     def initialize(container:)
@@ -33,9 +34,10 @@ module WorkItems
     def allowed_types
       return [] if resource_parent.blank?
 
-      base_types.to_set
+      base_types.keys.to_set
         .then { |types| filter_resource_parent_type(types) }
         .then { |types| filter_disabled_workflows(types) }
+        .then { |types| filter_service_desk(types) }
         .then { |types| filter_epic(types) } # overridden in EE
         .then { |types| filter_okr(types) } # overridden in EE
     end
@@ -63,6 +65,12 @@ module WorkItems
     # https://gitlab.com/gitlab-org/gitlab/-/merge_requests/183399#note_2394091541
     def filter_disabled_workflows(types)
       types.subtract(DISABLED_WORKFLOW_TYPES)
+    end
+
+    def filter_service_desk(types)
+      return types if Feature.enabled?(:service_desk_ticket) # rubocop:disable Gitlab/FeatureFlagWithoutActor -- legacy feature flag
+
+      types.subtract(%w[ticket])
     end
 
     # overridden in EE: epic is not available on FOSS

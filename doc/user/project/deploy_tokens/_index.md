@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Runner Core
+stage: Deploy
+group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Deploy tokens
 description: Repository cloning, token creation, and container registry.
@@ -48,9 +48,12 @@ You can create deploy tokens at either the project or group level:
 By default, a deploy token does not expire. You can optionally set an expiry date when you create
 it. Expiry occurs at midnight UTC on that date.
 
-> [!warning]
-> You cannot use new or existing deploy tokens for Git operations and package registry operations if
-> [external authorization](../../../administration/settings/external_authorization.md) is enabled.
+{{< alert type="warning" >}}
+
+You cannot use new or existing deploy tokens for Git operations and package registry operations if
+[external authorization](../../../administration/settings/external_authorization.md) is enabled.
+
+{{< /alert >}}
 
 ## Scope
 
@@ -87,11 +90,14 @@ For example, to use a GitLab token to sign in to your GitLab container registry:
 echo "$CI_DEPLOY_PASSWORD" | docker login $CI_REGISTRY -u $CI_DEPLOY_USER --password-stdin
 ```
 
-> [!note]
-> In GitLab 15.0 and earlier, the special handling for the `gitlab-deploy-token` deploy token does not
-> work for group deploy tokens. To make a group deploy token available for CI/CD jobs, set the
-> `CI_DEPLOY_USER` and `CI_DEPLOY_PASSWORD` CI/CD variables in **Settings** > **CI/CD** > **Variables** to the
-> name and token of the group deploy token.
+{{< alert type="note" >}}
+
+In GitLab 15.0 and earlier, the special handling for the `gitlab-deploy-token` deploy token does not
+work for group deploy tokens. To make a group deploy token available for CI/CD jobs, set the
+`CI_DEPLOY_USER` and `CI_DEPLOY_PASSWORD` CI/CD variables in **Settings** > **CI/CD** > **Variables** to the
+name and token of the group deploy token.
+
+{{< /alert >}}
 
 When `gitlab-deploy-token` is defined in a group, the `CI_DEPLOY_USER` and `CI_DEPLOY_PASSWORD`
 CI/CD variables are available only to immediate child projects of the group.
@@ -104,9 +110,12 @@ CI/CD variables are available only to immediate child projects of the group.
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 Deploy tokens expire on the date you define at 00:00 AM UTC.
 
@@ -144,7 +153,7 @@ Prerequisites:
 - To create a group deploy token, you must have the Owner role for the group.
 - To create a project deploy token, you must have at least the Maintainer role for the project.
 
-1. On the top bar, select **Search or go to** and find your project or group.
+1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Repository**.
 1. Expand **Deploy tokens**.
 1. Select **Add token**.
@@ -165,7 +174,7 @@ Prerequisites:
 
 To revoke a deploy token:
 
-1. On the top bar, select **Search or go to** and find your project or group.
+1. On the left sidebar, select **Search or go to** and find your project or group. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Repository**.
 1. Expand **Deploy tokens**.
 1. In the **Active Deploy Tokens** section, by the token you want to revoke, select **Revoke**.

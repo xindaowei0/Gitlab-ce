@@ -23,9 +23,12 @@ The following limits are disabled by default:
 - [Authenticated API requests (per user)](#enable-authenticated-api-request-rate-limit).
 - [Authenticated web requests (per user)](#enable-authenticated-web-request-rate-limit).
 
-> [!note]
-> By default, all Git operations are first tried unauthenticated. Because of this, HTTP Git operations
-> may trigger the rate limits configured for unauthenticated requests.
+{{< alert type="note" >}}
+
+By default, all Git operations are first tried unauthenticated. Because of this, HTTP Git operations
+may trigger the rate limits configured for unauthenticated requests.
+
+{{< /alert >}}
 
 {{< alert type="note" >}}
 
@@ -33,15 +36,11 @@ The rate limits for API requests don't affect requests made by the frontend, as 
 counted as web traffic.
 {{< /alert >}}
 
-## Prerequisites
-
-You must have administrator access.
-
 ## Enable unauthenticated API request rate limit
 
 To enable the unauthenticated API request rate limit:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Network**.
 1. Expand **User and IP rate limits**.
 1. Select **Enable unauthenticated API request rate limit**.
@@ -55,7 +54,7 @@ To enable the unauthenticated API request rate limit:
 
 To enable the unauthenticated request rate limit:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Network**.
 1. Expand **User and IP rate limits**.
 1. Select **Enable unauthenticated web request rate limit**.
@@ -69,7 +68,7 @@ To enable the unauthenticated request rate limit:
 
 To enable the authenticated API request rate limit:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Network**.
 1. Expand **User and IP rate limits**.
 1. Select **Enable authenticated API request rate limit**.
@@ -83,7 +82,7 @@ To enable the authenticated API request rate limit:
 
 To enable the authenticated request rate limit:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Network**.
 1. Expand **User and IP rate limits**.
 1. Select **Enable authenticated web request rate limit**.
@@ -100,7 +99,7 @@ plain-text body, which by default is `Retry later`.
 
 To use a custom response:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Network**.
 1. Expand **User and IP rate limits**.
 1. In the **Plain-text response to send to clients that hit a rate limit** text box,
@@ -118,7 +117,7 @@ To reduce timeouts, the `project/:id/jobs` endpoint has a default [rate limit](.
 
 To modify the maximum number of requests:
 
-1. In the upper-right corner, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**. If you've [turned on the new navigation](../../user/interface_redesign.md#turn-new-navigation-on-or-off), in the upper-right corner, select **Admin**.
 1. Select **Settings** > **Network**.
 1. Expand **User and IP rate limits**.
 1. Update the **Maximum authenticated requests to `project/:id/jobs` per minute** value.
@@ -138,8 +137,11 @@ Rate limits are enforced through two independent systems:
 A single request can count toward both types of rate limits simultaneously.
 Response headers only show the most restrictive `Rack::Attack` rate limit status.
 
-> [!note]
-> Application rate limits are not included in response headers.
+{{< alert type="note" >}}
+
+Application rate limits are not included in response headers.
+
+{{< /alert >}}
 
 #### Example
 
@@ -253,8 +255,6 @@ The possible names are:
 - `throttle_authenticated_files_api`
 - `throttle_unauthenticated_deprecated_api`
 - `throttle_authenticated_deprecated_api`
-- `throttle_unauthenticated_git_http`
-- `throttle_authenticated_git_http`
 
 For example, to try out throttles for all authenticated requests to
 non-protected paths can be done by setting

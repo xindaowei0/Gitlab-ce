@@ -38,15 +38,18 @@ You need to set up an irker daemon. To do so:
 If the irker server runs on the same machine, you are done. If not, you
 need to follow the first steps of the next section.
 
-> [!warning]
-> irker does **not** have built-in authentication, which makes it vulnerable to spamming IRC channels if
-> it is hosted outside of a firewall. To prevent abuse, make sure you run the daemon on a secured
-> network. For more details, read
-> [Security analysis of irker](http://www.catb.org/~esr/irker/security.html).
+{{< alert type="warning" >}}
+
+irker does **not** have built-in authentication, which makes it vulnerable to spamming IRC channels if
+it is hosted outside of a firewall. To prevent abuse, make sure you run the daemon on a secured
+network. For more details, read
+[Security analysis of irker](http://www.catb.org/~esr/irker/security.html).
+
+{{< /alert >}}
 
 ## Complete these steps in GitLab
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../interface_redesign.md#turn-new-navigation-on-or-off), this field is on the top bar.
 1. Select **Settings** > **Integrations**.
 1. Select **irker (IRC gateway)**.
 1. Ensure that the **Active** toggle is enabled.

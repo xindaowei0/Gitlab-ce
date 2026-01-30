@@ -161,8 +161,11 @@ To ensure agent for Kubernetes is properly installed:
     make test
    ```
 
-   > [!note]
-   > You might also need to do this in the `<GDK_ROOT>/gitlab-k8s-agent`, which is used by the GDK.
+   {{< alert type="note" >}}
+
+   You might also need to do this in the `<GDK_ROOT>/gitlab-k8s-agent`, which is used by the GDK.
+
+   {{< /alert >}}
 
 When `make test` passes, agent for Kubernetes is ready to use.
 
@@ -174,8 +177,11 @@ When `make test` passes, agent for Kubernetes is ready to use.
    1. Create a private project named `gitlab-agent-configurations` with a README.
    1. In the project, create a file at `.gitlab/agents/remotedev/config.yaml` with your `agentk` configuration.
 
-   > [!note]
-   > When you create or change this file, you must start or restart `agentk` described in step 4.
+   {{< alert type="note" >}}
+
+   When you create or change this file, you must start or restart `agentk` described in step 4.
+
+   {{< /alert >}}
 
 1. Register `agentk` with GitLab:
 
@@ -348,10 +354,13 @@ If you chose the GitLab Workspaces Proxy mode, complete these additional steps:
 
 1. To enable Extensions Marketplace for Web IDE in a workspace, see [manage extensions](../../user/project/web_ide/_index.md#manage-extensions).
 
-   > [!note]
-   > By default, the GitLab VS Code fork for Workspaces server uses [Open VSX](https://open-vsx.org/)
-   > Extensions Marketplace. These settings are configured during a workspace startup in the `product.json`
-   > file. This file is located in the `${GL_EDITOR_VOLUME_DIR}/code-server` directory.
+   {{< alert type="note" >}}
+
+   By default, the GitLab VS Code fork for Workspaces server uses [Open VSX](https://open-vsx.org/)
+   Extensions Marketplace. These settings are configured during a workspace startup in the `product.json`
+   file. This file is located in the `${GL_EDITOR_VOLUME_DIR}/code-server` directory.
+
+   {{< /alert >}}
 
    To customize the Extensions Marketplace configuration, these are the relevant properties in the
    `product.json` file:
@@ -373,29 +382,35 @@ To enable AI features in workspaces:
 1. Follow the instructions in [Set up GitLab Team Member License for GDK](../ai_features/ai_development_license.md#set-up-gitlab-team-member-license-for-gdk).
 
    This page also lists other set up AI features options for local development. To provision a
-   GitLab Self-Managed Ultimate Subscription with GitLab Duo Pro add-on license yourself, follow the cloud license
+   GitLab Self-Managed Ultimate Subscription with Duo Pro add-on license yourself, follow the cloud license
    with CustomersDot approach.
 
-1. Configure your instance to use the staging AI Gateway (`https://cloud.staging.gitlab.com/ai`).
+1. Configure your instance to use the staging AI gateway (`https://cloud.staging.gitlab.com/ai`).
 
-For workspaces, you must enable GitLab Duo Chat features. They are only available with a GitLab Duo Enterprise
+For workspaces, you must enable Duo Chat features. They are only available with a Duo Enterprise
 license. You cannot provision this license for yourself through the staging Customers Portal.
-To upgrade your subscription from GitLab Duo Pro to GitLab Duo Enterprise, submit your request in the
+To upgrade your subscription from Duo Pro to Duo Enterprise, submit your request in the
 `#g_provision` Slack channel.
 
 If configured correctly, in the **Admin** > **GitLab Duo Pro** settings, the message,
 **No health problems detected.** is displayed.
 
-> [!note]
-> While using GitLab Duo Chat, if you see the `Error code: A9999` response, clear and reset the chat until it succeeds.
-> It is a common error response from the GitLab Duo API when using the staging gateway.
+{{< alert type="note" >}}
+
+While using Duo Chat, if you see the `Error code: A9999` response, clear and reset the chat until it succeeds.
+It is a common error response from the GitLab Duo API when using the staging gateway.
+
+{{< /alert >}}
 
 ## IDE Setup
 
 ### RubyMine
 
-> [!note]
-> It is planned to move some of the information in this section to the [RubyMine](https://handbook.gitlab.com/handbook/tools-and-tips/editors-and-ides/jetbrains-ides/individual-ides/rubymine/) handbook section, or ideally shared with SCM.
+{{< alert type="note" >}}
+
+It is planned to move some of the information in this section to the [RubyMine](https://handbook.gitlab.com/handbook/tools-and-tips/editors-and-ides/jetbrains-ides/individual-ides/rubymine/) handbook section, or ideally shared with SCM.
+
+{{< /alert >}}
 
 #### Scopes
 
@@ -436,11 +451,14 @@ scripts/remote_development/run-smoke-test-suite.sh
 - There is an end to end test that verifies the creation of a new running workspace.
 - The test works by running UI actions on a running installation of a test GitLab instance, using GDK, KAS, and `agentk`.
 
-> [!note]
-> The test does not set up or teardown any of these components as a part of its execution.
-> 
-> At present, the test is tagged with a `quarantine` label so it does not run as a part of CI/CD, because
-> of complexities in spinning up KAS and `agentk` in the CI/CD environment. It must be run manually.
+{{< alert type="note" >}}
+
+The test does not set up or teardown any of these components as a part of its execution.
+
+At present, the test is tagged with a `quarantine` label so it does not run as a part of CI/CD, because
+of complexities in spinning up KAS and `agentk` in the CI/CD environment. It must be run manually.
+
+{{< /alert >}}
 
 To run the test:
 
@@ -559,8 +577,11 @@ To do this:
 | Get pod details             | `kubectl -n NAMESPACE get pods POD_NAME -o yaml` |
 | List API resources          | `kubectl api-resources` |
 
-> [!note]
-> If you omit `-n NAMESPACE` from commands, `kubectl` uses the current namespace.
+{{< alert type="note" >}}
+
+If you omit `-n NAMESPACE` from commands, `kubectl` uses the current namespace.
+
+{{< /alert >}}
 
 #### Logs and debugging
 
@@ -602,9 +623,12 @@ Run commands in the workspace container (example with log tailing):
 PODNAME=$(kubectl get po -o name | cut -d/ -f2) && CONTAINER_NAME=$(kubectl get pod $PODNAME -o jsonpath='{range .spec.containers[*]}{.name}{"\t"}{range .env[*]}{.name}{","}{end}{"\n"}{end}' | grep GL_TOOLS_DIR | cut -f 1) && kubectl exec $PODNAME -c $CONTAINER_NAME -it -- /bin/bash -c "tail -n 100 -f /tmp/*.log"
 ```
 
-> [!note]
-> These commands run in the current namespace. Use `kubens` to switch to the workspace namespace before
-> running them.
+{{< alert type="note" >}}
+
+These commands run in the current namespace. Use `kubens` to switch to the workspace namespace before
+running them.
+
+{{< /alert >}}
 
 #### Cleanup operations
 
@@ -626,8 +650,11 @@ Delete all workspace namespaces:
 kubectl get namespace | grep gl- | cut -f1 -d" " | xargs -I {} kubectl delete namespace {}
 ```
 
-> [!note]
-> This cleanup may take time. If it stalls, restart Rancher Desktop and try again.
+{{< alert type="note" >}}
+
+This cleanup may take time. If it stalls, restart Rancher Desktop and try again.
+
+{{< /alert >}}
 
 #### Additional resources
 

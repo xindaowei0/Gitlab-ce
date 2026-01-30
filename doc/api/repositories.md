@@ -25,12 +25,15 @@ command. For more information, refer to the section
 [Tree Objects](https://git-scm.com/book/en/v2/Git-Internals-Git-Objects.html#_tree_objects)
 in the Git internals documentation.
 
-> [!warning]
-> GitLab version 17.7 changes the error handling behavior when a requested path is not found.
-> The endpoint now returns a status code `404 Not Found`. Previously, the status code was `200 OK`.
->
-> If your implementation relies on receiving a `200` status code with an empty array for
-> missing paths, you must update your error handling to handle the new `404` responses.
+{{< alert type="warning" >}}
+
+GitLab version 17.7 changes the error handling behavior when a requested path is not found.
+The endpoint now returns a status code `404 Not Found`. Previously, the status code was `200 OK`.
+
+If your implementation relies on receiving a `200` status code with an empty array for
+missing paths, you must update your error handling to handle the new `404` responses.
+
+{{< /alert >}}
 
 ```plaintext
 GET /projects/:id/repository/tree
@@ -649,9 +652,7 @@ However, until that issue has been completed, the expected version header format
 {{< /history >}}
 
 Get statistics related to the health of a project repository.
-
-This endpoint is rate-limited to 5 requests/hour per project when `generate` is `true`. The endpoint is only available
-to users with push access to the repository.
+This endpoint is rate-limited to 5 requests/hour per project.
 
 ```plaintext
 GET /projects/:id/repository/health

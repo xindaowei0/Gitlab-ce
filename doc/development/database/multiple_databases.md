@@ -28,6 +28,7 @@ Each table of GitLab needs to have a `gitlab_schema` assigned:
 | `gitlab_main_cell` | See [Cells / Organizations schemas](../cells/_index.md#available-cells--organization-schemas) | |
 | `gitlab_main_org` | See [Cells / Organizations schemas](../cells/_index.md#available-cells--organization-schemas) | |
 | `gitlab_main_cell_setting` | See [Cells / Organizations schemas](../cells/_index.md#available-cells--organization-schemas) | |
+| `gitlab_main_clusterwide` | See [Cells / Organizations schemas](../cells/_index.md#available-cells--organization-schemas) | |
 | `gitlab_main_cell_local` | See [Cells / Organizations schemas](../cells/_index.md#available-cells--organization-schemas) | |
 | `gitlab_ci` | All CI tables that are being stored in the `ci:` database (for example, `ci_pipelines`, `ci_builds`) | |
 | `gitlab_ci_cell_local` | See [Cells / Organizations schemas](../cells/_index.md#available-cells--organization-schemas) | |
@@ -90,7 +91,7 @@ might be missing some of those application-defined `gitlab_shared` tables (like 
 
 ### The special purpose of `gitlab_pm`
 
-`gitlab_pm` stores package metadata describing public repositories. This data is used for the license compliance and dependency scanning product categories and is maintained by the [Composition Analysis Group](https://handbook.gitlab.com/handbook/engineering/development/sec/secure/composition-analysis/). It is an alias for `gitlab_main` intended to make it easier to route to a different database in the future.
+`gitlab_pm` stores package metadata describing public repositories. This data is used for the License Compliance and Dependency Scanning product categories and is maintained by the [Composition Analysis Group](https://handbook.gitlab.com/handbook/engineering/development/sec/secure/composition-analysis/). It is an alias for `gitlab_main` intended to make it easier to route to a different database in the future.
 
 ## Migrations
 
@@ -102,10 +103,13 @@ Read [Migrations for Multiple Databases](migrations_for_multiple_databases.md).
 
 By default, GDK is configured to run with multiple databases.
 
-> [!warning]
-> Switching back-and-forth between single and multiple databases in
-> the same development instance is discouraged. Any data in the `ci` or `sec`
-> database will not be accessible in single database mode. For single database, you should use a separate development instance.
+{{< alert type="warning" >}}
+
+Switching back-and-forth between single and multiple databases in
+the same development instance is discouraged. Any data in the `ci` or `sec`
+database will not be accessible in single database mode. For single database, you should use a separate development instance.
+
+{{< /alert >}}
 
 To configure GDK to use a single database:
 
@@ -491,7 +495,7 @@ The pipeline failed with the following [error](https://gitlab.com/gitlab-org/git
 ```ruby
 Database::PreventCrossJoins::CrossJoinAcrossUnsupportedTablesError:
 
-Unsupported cross-join across 'users, notification_settings' querying 'gitlab_main_user, gitlab_main_org' discovered when executing query 'SELECT "users".* FROM "users" WHERE "users"."id" IN (SELECT "notification_settings"."user_id" FROM ((SELECT "notification_settings"."user_id" FROM "notification_settings" WHERE "notification_settings"."source_id" = 119 AND "notification_settings"."source_type" = 'Project' AND (("notification_settings"."level" = 3 AND EXISTS (SELECT true FROM "notification_settings" "notification_settings_2" WHERE "notification_settings_2"."user_id" = "notification_settings"."user_id" AND "notification_settings_2"."source_id" IS NULL AND "notification_settings_2"."source_type" IS NULL AND "notification_settings_2"."level" = 2)) OR "notification_settings"."level" = 2))) notification_settings)'
+Unsupported cross-join across 'users, notification_settings' querying 'gitlab_main_clusterwide, gitlab_main_cell' discovered when executing query 'SELECT "users".* FROM "users" WHERE "users"."id" IN (SELECT "notification_settings"."user_id" FROM ((SELECT "notification_settings"."user_id" FROM "notification_settings" WHERE "notification_settings"."source_id" = 119 AND "notification_settings"."source_type" = 'Project' AND (("notification_settings"."level" = 3 AND EXISTS (SELECT true FROM "notification_settings" "notification_settings_2" WHERE "notification_settings_2"."user_id" = "notification_settings"."user_id" AND "notification_settings_2"."source_id" IS NULL AND "notification_settings_2"."source_type" IS NULL AND "notification_settings_2"."level" = 2)) OR "notification_settings"."level" = 2))) notification_settings)'
 ```
 
 To make the pipeline green, this cross-join query must be allow-listed.
@@ -535,8 +539,11 @@ class Group < Namespace
 end
 ```
 
-> [!warning]
-> Overriding an association can have unintended consequences and may even lead to data loss, as we noticed in [issue 424307](https://gitlab.com/gitlab-org/gitlab/-/issues/424307). Do not override existing ActiveRecord associations to mark a cross-join as allowed, as in the example below.
+{{< alert type="warning" >}}
+
+Overriding an association can have unintended consequences and may even lead to data loss, as we noticed in [issue 424307](https://gitlab.com/gitlab-org/gitlab/-/issues/424307). Do not override existing ActiveRecord associations to mark a cross-join as allowed, as in the example below.
+
+{{< /alert >}}
 
 ```ruby
 class Group < Namespace
@@ -816,18 +823,24 @@ longer updated. So this data can be removed by truncating the tables.
 
 For this purpose, GitLab provides separate Rake tasks, one for each database:
 
-> [!note]
-> These tasks can only be run when the tables in the database are
-> [locked for writes](#locking-writes-on-the-tables-that-dont-belong-to-the-database-schemas).
-
 - `gitlab:db:truncate_legacy_tables:main` will truncate the legacy tables in Main database.
 - `gitlab:db:truncate_legacy_tables:ci` will truncate the legacy tables in CI database.
 - `gitlab:db:truncate_legacy_tables:sec` will truncate the legacy tables in Sec database.
 
-> [!warning]
-> The examples in this section use `DRY_RUN=true`. This ensures no data is actually
-> truncated. GitLab highly recommends to have a backup available before you run any of
-> these tasks without `DRY_RUN=true`.
+{{< alert type="note" >}}
+
+These tasks can only be run when the tables in the database are
+[locked for writes](#locking-writes-on-the-tables-that-dont-belong-to-the-database-schemas).
+
+{{< /alert >}}
+
+{{< alert type="warning" >}}
+
+The examples in this section use `DRY_RUN=true`. This ensures no data is actually
+truncated. GitLab highly recommends to have a backup available before you run any of
+these tasks without `DRY_RUN=true`.
+
+{{< /alert >}}
 
 These tasks have the option to see what they do without actually changing the
 data:

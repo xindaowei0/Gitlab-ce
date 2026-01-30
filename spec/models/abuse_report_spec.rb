@@ -267,7 +267,7 @@ RSpec.describe AbuseReport, feature_category: :insider_threat do
     subject(:report_type) { report.report_type }
 
     context 'when reported from an issue' do
-      let(:url) { ::Gitlab::UrlBuilder.build(issue) }
+      let(:url) { project_issue_url(issue.project, issue) }
 
       it { is_expected.to eq :issue }
     end
@@ -326,7 +326,7 @@ RSpec.describe AbuseReport, feature_category: :insider_threat do
     subject(:reported_content) { report.reported_content }
 
     context 'when reported from an issue' do
-      let(:url) { ::Gitlab::UrlBuilder.build(issue) }
+      let(:url) { project_issue_url(issue.project, issue) }
 
       it { is_expected.to eq issue.description_html }
     end
@@ -429,8 +429,8 @@ RSpec.describe AbuseReport, feature_category: :insider_threat do
   end
 
   describe '#uploads_sharding_key' do
-    it 'returns organization_id' do
-      expect(report.uploads_sharding_key).to eq({ organization_id: report.organization_id })
+    it 'returns empty hash' do
+      expect(report.uploads_sharding_key).to eq({})
     end
   end
 end
