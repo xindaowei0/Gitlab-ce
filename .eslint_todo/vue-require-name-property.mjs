@@ -314,7 +314,6 @@ export default {
     'app/assets/javascripts/deployments/components/deployment_aside.vue',
     'app/assets/javascripts/deployments/components/deployment_deploy_block.vue',
     'app/assets/javascripts/deployments/components/deployment_header.vue',
-    'app/assets/javascripts/deployments/components/details_feedback.vue',
     'app/assets/javascripts/deployments/components/show_deployment.vue',
     'app/assets/javascripts/diffs/components/collapsed_files_warning.vue',
     'app/assets/javascripts/diffs/components/commit_item.vue',
