@@ -3257,6 +3257,16 @@
   :idempotent: true
   :tags: []
   :queue_namespace:
+- :name: anti_abuse_nsfw_scan
+  :worker_name: AntiAbuse::NsfwScanWorker
+  :feature_category: :insider_threat
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :memory
+  :weight: 1
+  :idempotent: true
+  :tags: []
+  :queue_namespace:
 - :name: anti_abuse_spam_abuse_events
   :worker_name: AntiAbuse::SpamAbuseEventsWorker
   :feature_category: :instance_resiliency

@@ -13,6 +13,8 @@ class Upload < ApplicationRecord
   belongs_to :model, polymorphic: true # rubocop:disable Cop/PolymorphicAssociations
   belongs_to :uploaded_by_user, class_name: 'User', optional: true
 
+  has_one :trust_and_safety_report, class_name: 'AntiAbuse::TrustAndSafetyReport'
+
   validates :size, presence: true
   validates :path, presence: true
   validates :model, presence: true
@@ -32,6 +34,7 @@ class Upload < ApplicationRecord
   after_commit :schedule_checksum, if: :needs_checksum?
 
   after_commit :update_project_statistics, on: [:create, :destroy], if: :project?
+  after_commit :schedule_nsfw_scan, on: :create, if: :should_scan_for_nsfw?
 
   class << self
     ##
@@ -190,6 +193,16 @@ class Upload < ApplicationRecord
     return unless sharding_key.each_key.all? { |k| respond_to?(k) }
 
     assign_attributes(sharding_key)
+  end
+
+  def should_scan_for_nsfw?
+    return false unless Feature.enabled?(:upload_nsfw_scanning, model, type: :ops)
+
+    local? && size.present? && size <= AntiAbuse::NsfwScanWorker::MAX_FILE_SIZE
+  end
+
+  def schedule_nsfw_scan
+    AntiAbuse::NsfwScanWorker.perform_async(id)
   end
 end
 

@@ -71,6 +71,8 @@
   - 1
 - - anti_abuse_new_abuse_report
   - 1
+- - anti_abuse_nsfw_scan
+  - 1
 - - anti_abuse_spam_abuse_events
   - 1
 - - app_config_cascade_duo_features_enabled
