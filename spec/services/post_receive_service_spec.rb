@@ -149,6 +149,14 @@ RSpec.describe PostReceiveService, feature_category: :source_code_management do
       expect(subject).to include(build_basic_message(message))
     end
 
+    it 'triggers reference cache update' do
+      expect_next_instance_of(Gitlab::Repositories::RefCacheUpdateService, repository, a_kind_of(Gitlab::Git::Changes)) do |instance|
+        expect(instance).to receive(:execute)
+      end
+
+      subject
+    end
+
     context 'when printing_merge_request_link_enabled is false' do
       let(:project) { create(:project, printing_merge_request_link_enabled: false) }
 
