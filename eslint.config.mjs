@@ -701,7 +701,7 @@ export default [
         parser: graphqlPlugin.parser,
         graphQLConfig: {
           documents: '{,ee/,jh/}app/**/*.graphql',
-          schema: path.resolve(dirname, 'tmp/tests/graphql/gitlab_schema_apollo.graphql'),
+          schema: path.resolve(dirname, 'tmp/tests/graphql/gitlab_schema.graphql'),
         },
       },
     },
