@@ -16,7 +16,6 @@ import { s__ } from '~/locale';
 import { SAVED_VIEW_VISIBILITY, NEW_SAVED_VIEWS_GID } from '~/work_items/constants';
 import getSubscribedSavedViewsQuery from '~/work_items/list/graphql/work_item_saved_views_namespace.query.graphql';
 import createSavedViewMutation from '~/work_items/graphql/create_saved_view.mutation.graphql';
-import updateSavedViewMutation from '~/work_items/graphql/update_saved_view.mutation.graphql';
 
 export default {
   name: 'WorkItemsNewSavedViewModal',
@@ -48,14 +47,10 @@ export default {
       type: Boolean,
       required: true,
     },
-    savedView: {
-      type: Object,
-      required: false,
-      default: () => ({}),
-    },
-    fullPath: {
+    title: {
       type: String,
-      required: true,
+      required: false,
+      default: s__('WorkItem|New view'),
     },
     filters: {
       type: Object,
@@ -67,6 +62,10 @@ export default {
       required: false,
       default: () => {},
     },
+    fullPath: {
+      type: String,
+      required: true,
+    },
     sortKey: {
       type: String,
       required: true,
@@ -77,33 +76,12 @@ export default {
   SAVED_VIEW_VISIBILITY,
   data() {
     return {
-      savedViewDescription: this.savedView?.description,
-      savedViewTitle: this.savedView?.name,
+      savedViewDescription: '',
+      savedViewTitle: '',
       isTitleValid: true,
-      savedViewVisibility: this.getSavedViewVisibility(),
+      savedViewVisibility: SAVED_VIEW_VISIBILITY.PRIVATE,
       error: '',
     };
-  },
-  computed: {
-    modalTitle() {
-      return this.isEdit ? s__('WorkItem|Edit view') : s__('WorkItem|New view');
-    },
-    submitButtonLabel() {
-      return this.isEdit ? s__('WorkItem|Save') : s__('WorkItem|Create view');
-    },
-    isEdit() {
-      return Boolean(this.savedView?.id);
-    },
-  },
-  watch: {
-    show: {
-      immediate: true,
-      handler() {
-        this.savedViewTitle = this.savedView?.name;
-        this.savedViewDescription = this.savedView?.description;
-        this.savedViewVisibility = this.getSavedViewVisibility();
-      },
-    },
   },
   methods: {
     focusTitleInput() {
@@ -112,66 +90,56 @@ export default {
     validateTitle() {
       this.isTitleValid = Boolean(this.savedViewTitle.trim());
     },
-    async saveSavedView() {
+    async createSavedView() {
       this.validateTitle();
 
       if (!this.isTitleValid) {
         return;
       }
 
-      const isPrivate = this.savedViewVisibility === SAVED_VIEW_VISIBILITY.PRIVATE;
-      const mutation = this.isEdit ? updateSavedViewMutation : createSavedViewMutation;
-      const mutationKey = this.isEdit ? 'workItemSavedViewUpdate' : 'workItemSavedViewCreate';
-
-      const commonInput = {
-        name: this.savedViewTitle,
-        description: this.savedViewDescription || '',
-        private: isPrivate,
-        filters: this.filters ?? {},
-        displaySettings: this.displaySettings ?? {},
-        sort: this.sortKey,
-      };
-
-      const inputVariables = this.isEdit
-        ? { id: this.savedView.id, ...commonInput }
-        : { namespacePath: this.fullPath, ...commonInput };
-
-      const commonSavedViewResponse = {
-        name: this.savedViewTitle,
-        description: this.savedViewDescription || '',
-        isPrivate,
-        filters: this.filters ?? {},
-        displaySettings: this.displaySettings ?? {},
-      };
-
-      const optimisticResponse = {
-        [mutationKey]: {
-          errors: [],
-          savedView: this.isEdit
-            ? {
-                id: this.savedView.id,
-                ...commonSavedViewResponse,
-                userPermissions: this.savedView.userPermissions,
-                subscribed: this.savedView.subscribed,
-              }
-            : {
-                id: NEW_SAVED_VIEWS_GID,
-                ...commonSavedViewResponse,
-                subscribed: true,
-                userPermissions: { updateSavedView: true },
-              },
-        },
-      };
-
       try {
-        const { data } = await this.$apollo.mutate({
-          mutation,
-          variables: { input: inputVariables },
-          optimisticResponse,
-          update: (cache, { data: responseData }) => {
+        const inputVariables = {
+          namespacePath: this.fullPath,
+          name: this.savedViewTitle,
+          description: this.savedViewDescription,
+          private: this.savedViewVisibility === SAVED_VIEW_VISIBILITY.PRIVATE,
+          filters: this.filters || {},
+          displaySettings: this.displaySettings || {},
+          sort: this.sortKey,
+        };
+        const {
+          data: {
+            workItemSavedViewCreate: { errors },
+          },
+        } = await this.$apollo.mutate({
+          mutation: createSavedViewMutation,
+          variables: {
+            input: inputVariables,
+          },
+          optimisticResponse: {
+            workItemSavedViewCreate: {
+              errors: [],
+              savedView: {
+                id: NEW_SAVED_VIEWS_GID,
+                name: this.savedViewTitle,
+                description: this.savedViewDescription,
+                isPrivate: this.savedViewVisibility === SAVED_VIEW_VISIBILITY.PRIVATE,
+                subscribed: true,
+                filters: this.filters || {},
+                displaySettings: this.displaySettings || {},
+                userPermissions: {
+                  updateSavedView: true,
+                },
+              },
+            },
+          },
+          update: (cache, { data }) => {
             const query = {
               query: getSubscribedSavedViewsQuery,
-              variables: { fullPath: this.fullPath, subscribedOnly: false },
+              variables: {
+                fullPath: this.fullPath,
+                subscribedOnly: false,
+              },
             };
             const sourceData = cache.readQuery(query);
 
@@ -180,35 +148,23 @@ export default {
             }
 
             const newData = produce(sourceData, (draftState) => {
-              const { savedView } = responseData[mutationKey];
-              const { nodes: savedViews } = draftState.namespace.savedViews;
-
-              if (this.isEdit) {
-                const index = savedViews.findIndex(({ id }) => id === savedView.id);
-                if (index !== -1) {
-                  savedViews[index] = savedView;
-                }
-              } else {
-                // TODO: shift the view to the overflow index rather than at last
-                // Also, redirect it to the new view
-                savedViews.push(savedView);
-              }
+              const newSavedView = data.workItemSavedViewCreate.savedView;
+              const savedViews = draftState.namespace.savedViews.nodes;
+              savedViews.push(newSavedView);
             });
 
             cache.writeQuery({ ...query, data: newData });
           },
         });
 
-        if (data[mutationKey].errors?.length) {
+        if (errors?.length > 0) {
           this.error = s__('WorkItem|Something went wrong while saving the view');
           return;
         }
 
-        this.$toast.show(
-          this.isEdit ? s__('WorkItem|View has been saved.') : s__('WorkItem|New view created.'),
-        );
+        this.$toast.show(s__('WorkItem|New view created.'));
         this.hideAddNewViewModal();
-      } catch {
+      } catch (e) {
         this.error = s__('WorkItem|Something went wrong while saving the view');
       }
     },
@@ -216,19 +172,12 @@ export default {
       this.isTitleValid = true;
       this.savedViewTitle = '';
       this.savedViewDescription = '';
+      this.savedViewDescription = '';
       this.savedViewVisibility = SAVED_VIEW_VISIBILITY.PRIVATE;
     },
     hideAddNewViewModal() {
-      this.resetModal();
       this.$emit('hide', false);
-    },
-    getSavedViewVisibility() {
-      if (!this.savedView?.id) {
-        return SAVED_VIEW_VISIBILITY.PRIVATE;
-      }
-      return this.savedView?.isPrivate
-        ? SAVED_VIEW_VISIBILITY.PRIVATE
-        : SAVED_VIEW_VISIBILITY.SHARED;
+      this.resetModal();
     },
   },
 };
@@ -238,8 +187,8 @@ export default {
   <gl-modal
     modal-id="create-saved-view-modal"
     modal-class="create-saved-view-modal"
-    :aria-label="modalTitle"
-    :title="modalTitle"
+    :aria-label="title"
+    :title="title"
     :visible="show"
     body-class="!gl-pb-0"
     size="sm"
@@ -247,7 +196,7 @@ export default {
     @shown="focusTitleInput"
     @hide="hideAddNewViewModal"
   >
-    <gl-form data-testid="add-new-saved-view-form" @submit.prevent="saveSavedView">
+    <gl-form data-testid="add-new-saved-view-form" @submit.prevent="createSavedView">
       <gl-alert v-if="error" variant="danger" :dismissible="true" @dismiss="error = undefined">
         {{ error }}
       </gl-alert>
@@ -319,7 +268,7 @@ export default {
           :disabled="!isTitleValid"
           data-testid="create-view-button"
         >
-          {{ submitButtonLabel }}
+          {{ s__('WorkItem|Create view') }}
         </gl-button>
       </div>
     </gl-form>
