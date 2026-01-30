@@ -1,9 +1,14 @@
+import { getScrollingElement } from '~/lib/utils/panels';
+
 export const observeIntersectionOnce = (element) => {
   return new Promise((resolve) => {
-    const observer = new IntersectionObserver(([entry]) => {
-      resolve(entry);
-      observer.disconnect();
-    });
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        resolve(entry);
+        observer.disconnect();
+      },
+      { root: getScrollingElement(element) },
+    );
     observer.observe(element);
   });
 };
