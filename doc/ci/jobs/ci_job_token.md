@@ -137,7 +137,7 @@ Prerequisites:
 
 To add a group or project to the allowlist:
 
-1. In the top bar, select **Search or go to** and find your project.
+1. On the top bar, select **Search or go to** and find your project.
 1. Select **Settings** > **CI/CD**.
 1. Expand **Job token permissions**.
 1. Select **Add group or project**.
@@ -171,7 +171,7 @@ Prerequisites:
 
 To set a feature to be only visible to project members:
 
-1. In the top bar, select **Search or go to** and find your project.
+1. On the top bar, select **Search or go to** and find your project.
 1. Select **Settings** > **General**.
 1. Expand **Visibility, project features, permissions**.
 1. Set the visibility to **Only project members** for the features you want to restrict access to.
@@ -193,10 +193,13 @@ To set a feature to be only visible to project members:
 
 {{< /history >}}
 
-> [!warning]
-> It is a security risk to disable the token access limit and allowlist. A malicious user could try to compromise
-> a pipeline created in an unauthorized project. If the pipeline was created by one of
-> your maintainers, the job token could be used in an attempt to access your project.
+{{< alert type="warning" >}}
+
+It is a security risk to disable the token access limit and allowlist. A malicious user could try to compromise
+a pipeline created in an unauthorized project. If the pipeline was created by one of
+your maintainers, the job token could be used in an attempt to access your project.
+
+{{< /alert >}}
 
 If you disable the CI/CD job token allowlist, jobs from any project can access your project
 with a job token. The user that triggers the pipeline must have permission to access your project.
@@ -213,7 +216,7 @@ Prerequisites:
 
 To disable the job token allowlist:
 
-1. In the top bar, select **Search or go to** and find your project.
+1. On the top bar, select **Search or go to** and find your project.
 1. Select **Settings** > **CI/CD**.
 1. Expand **Job token permissions**.
 1. Under **Authorized groups and projects**, select **All groups and projects**.
@@ -247,10 +250,13 @@ The job token has the same access permissions as the user who started the job.
 
 If you use the `semantic-release` tool, [this setting might prevent pipeline creation](#the-semantic-release-tool-and-job-tokens).
 
-> [!warning]
-> Do not enable this setting on projects configured as [pull mirrors](../../user/project/repository/mirror/pull.md),
-> especially if [pipelines are triggered for mirror updates](../../user/project/repository/mirror/pull.md#trigger-pipelines-for-mirror-updates).
-> The upstream repository owner could attempt to use the `CI_JOB_TOKEN` to push commits to the mirrored project.
+{{< alert type="warning" >}}
+
+Do not enable this setting on projects configured as [pull mirrors](../../user/project/repository/mirror/pull.md),
+especially if [pipelines are triggered for mirror updates](../../user/project/repository/mirror/pull.md#trigger-pipelines-for-mirror-updates).
+The upstream repository owner could attempt to use the `CI_JOB_TOKEN` to push commits to the mirrored project.
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -258,7 +264,7 @@ Prerequisites:
 
 To grant permission to job tokens generated in your project to push to the project's repository:
 
-1. In the top bar, select **Search or go to** and find your project.
+1. On the top bar, select **Search or go to** and find your project.
 1. Select **Settings** > **CI/CD**.
 1. Expand **Job token permissions**.
 1. In the **Permissions** section, select **Allow Git push requests to the repository**.
@@ -317,7 +323,7 @@ You cannot use job tokens to authenticate GraphQL requests.
 You can track which other projects use a CI/CD job token to authenticate with your project
 in an authentication log. To check the log:
 
-1. In the top bar, select **Search or go to** and find your project.
+1. On the top bar, select **Search or go to** and find your project.
 1. Select **Settings** > **CI/CD**.
 1. Expand **Job token permissions**. The **Authentication log** section displays the
    list of other projects that accessed your project by authenticating with a job token.
@@ -340,7 +346,7 @@ Beginning in GitLab 19.0, CI/CD job tokens use the JWT standard by default. Proj
 
 To use the legacy format for your CI/CD tokens:
 
-1. In the top bar, select **Search or go to** and find your group.
+1. On the top bar, select **Search or go to** and find your group.
 1. Select **Settings** > **CI/CD**.
 1. Expand **General pipelines**.
 1. Turn off **Enable JWT format for CI/CD job tokens**.

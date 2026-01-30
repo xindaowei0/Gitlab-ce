@@ -48,9 +48,7 @@ InitializerConnections.raise_if_new_database_connection do
       get '/.well-known/oauth-protected-resource' => 'oauth/protected_resource_metadata#show', as: :oauth_protected_resource_metadata
       post '/oauth/register(.:format)' => 'oauth/dynamic_registrations#create', as: :oauth_register
 
-      Gitlab.ee do
-        draw :oauth
-      end
+      draw :oauth
 
       use_doorkeeper_openid_connect do
         controllers discovery: 'jwks'
@@ -62,7 +60,6 @@ InitializerConnections.raise_if_new_database_connection do
       # https://github.com/mcp-auth/mcp-typescript-sdk/blob/31acdcbb189056ec83d14a4f7a37ae2b1c67680e/src/client/auth.ts#L697-L702
       get '/.well-known/oauth-authorization-server/api/v4/mcp', to: 'jwks#provider'
       get '/.well-known/openid-configuration/api/v4/mcp', to: 'jwks#provider'
-      get '/.well-known/oauth-protected-resource/api/v4/mcp', to: 'oauth/protected_resource_metadata#show'
 
       use_doorkeeper_device_authorization_grant do
         controller device_authorizations: 'oauth/device_authorizations'
@@ -76,12 +73,11 @@ InitializerConnections.raise_if_new_database_connection do
       match '/.well-known/webfinger' => 'jwks#webfinger', via: :options
       match '/.well-known/oauth-authorization-server/api/v4/mcp', to: 'jwks#provider', via: :options
       match '/.well-known/openid-configuration/api/v4/mcp', to: 'jwks#provider', via: :options
-      match '/.well-known/oauth-protected-resource/api/v4/mcp', to: 'oauth/protected_resource_metadata#show', via: :options
 
       match '/oauth/token' => 'oauth/tokens#create', via: :options
       match '/oauth/revoke' => 'oauth/tokens#revoke', via: :options
 
-      match '/-/jira_connect/oauth_application_id' => 'jira_connect/oauth_application_ids#show', via: :options, as: :jira_connect_oauth_application_id_options
+      match '/-/jira_connect/oauth_application_id' => 'jira_connect/oauth_application_ids#show', via: :options
       match '/-/jira_connect/subscriptions(.:format)' => 'jira_connect/subscriptions#index', via: :options
       match '/-/jira_connect/subscriptions/:id' => 'jira_connect/subscriptions#delete', via: :options
 
@@ -191,10 +187,7 @@ InitializerConnections.raise_if_new_database_connection do
           post '/reset_oauth_application_settings' => 'admin/applications#reset_web_ide_oauth_application_settings'
         end
 
-        Gitlab.ee do
-          draw :operations
-        end
-
+        draw :operations
         draw :jira_connect
 
         Gitlab.ee do
@@ -254,8 +247,8 @@ InitializerConnections.raise_if_new_database_connection do
         get 'jwks' => 'jwks#index'
 
         draw :snippets
-        draw_all :profile
-        draw_all :user_settings
+        draw :profile
+        draw :user_settings
 
         post '/mailgun/webhooks' => 'mailgun/webhooks#process_webhook'
 
@@ -312,7 +305,7 @@ InitializerConnections.raise_if_new_database_connection do
 
       get '/-/g/:id' => 'groups/redirect#redirect_from_id'
 
-      draw_all :group
+      draw :group
 
       resources :projects, only: [:index, :new, :create]
 
@@ -320,7 +313,7 @@ InitializerConnections.raise_if_new_database_connection do
       get '/-/p/:id' => 'projects/redirect#redirect_from_id'
 
       draw :git_http
-      draw_all :api
+      draw :api
       draw :activity_pub
       draw :customers_dot
       draw :device_auth
@@ -328,17 +321,13 @@ InitializerConnections.raise_if_new_database_connection do
       draw :help
       draw :google_api
       draw :import
-      draw_all :uploads
-      draw_all :explore
-      draw_all :admin
-      draw_all :dashboard
-
-      Gitlab.ee do
-        draw :identity_verification
-      end
-
-      draw_all :user
-      draw_all :project
+      draw :uploads
+      draw :explore
+      draw :admin
+      draw :dashboard
+      draw :identity_verification
+      draw :user
+      draw :project
       draw :unmatched_project
       draw :well_known
 
@@ -404,6 +393,6 @@ InitializerConnections.raise_if_new_database_connection do
 
     # Load all custom URLs definitions via `direct' after the last route
     # definition.
-    draw_all :directs
+    draw :directs
   end
 end

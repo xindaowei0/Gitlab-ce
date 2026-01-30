@@ -9,10 +9,7 @@ module Gitlab
             PATTERN = /==/
 
             def evaluate(variables = {})
-              left_value = @left.evaluate(variables)
-              right_value = @right.evaluate(variables)
-
-              compare_with_coercion(left_value, right_value)
+              @left.evaluate(variables) == @right.evaluate(variables)
             end
 
             def self.build(_value, behind, ahead)

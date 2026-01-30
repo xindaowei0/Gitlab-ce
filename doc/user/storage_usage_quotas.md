@@ -187,17 +187,23 @@ In addition to managing your storage usage you can consider these options for in
 
 {{< /details >}}
 
-> [!note]
-> To exceed the free tier 10 GiB limit on your Free GitLab.com namespace, you can purchase more storage for your personal or group namespace.
+{{< alert type="note" >}}
+
+To exceed the free tier 10 GiB limit on your Free GitLab.com namespace, you can purchase more storage for your personal or group namespace.
+
+{{< /alert >}}
 
 Prerequisites:
 
 - You must have the Owner role or be a billing account manager.
 - The billing account must be linked to the subscription for the personal or group's namespace.
 
-> [!note]
-> Storage subscriptions **renew automatically each year**.
-> You can [disable automatic subscription renewal](../subscriptions/manage_subscription.md#turn-on-or-turn-off-automatic-subscription-renewal).
+{{< alert type="note" >}}
+
+Storage subscriptions **renew automatically each year**.
+You can [disable automatic subscription renewal](../subscriptions/manage_subscription.md#turn-on-or-turn-off-automatic-subscription-renewal).
+
+{{< /alert >}}
 
 ### For your personal namespace
 

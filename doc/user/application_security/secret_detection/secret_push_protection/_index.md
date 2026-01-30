@@ -108,7 +108,7 @@ To enable secret push protection in a project:
 1. On the left sidebar, select **Secure** > **Security configuration**.
 1. Turn on the **Secret push protection** toggle.
 
-You can also enable secret push protection for all projects in a group [with the API](../../../../api/group_security_settings.md#update-group-security-settings).
+You can also enable secret push protection for all projects in a group [with the API](../../../../api/group_security_settings.md#update-the-secret_push_protection_enabled-setting).
 
 ## Coverage
 
@@ -147,12 +147,6 @@ Secret push protection does not check a file in a commit when:
 
 Secret push protection scans only the diffs of commits pushed over HTTP(S) and SSH.
 If a secret is already present in a file and not part of the changes, it is not detected.
-
-## Push size threshold
-
-Secret push protection is skipped when a push changes more than 3,150 paths. The threshold applies
-only to files that secret push protection scans (after excluding paths defined in [exclusions](../exclusions.md)).
-This threshold prevents push timeouts when you push large changesets.
 
 ## Understanding the results
 

@@ -24,9 +24,6 @@ class Projects::JobsController < Projects::ApplicationController
   before_action :verify_proxy_request!, only: :proxy_websocket_authorize
   before_action :reject_if_build_artifacts_size_refreshing!, only: [:erase]
   before_action :push_job_subscription_feature_flag, only: [:index]
-  before_action only: [:show] do
-    push_frontend_feature_flag(:ci_job_inputs, @project)
-  end
   layout 'project'
 
   feature_category :continuous_integration
@@ -110,8 +107,7 @@ class Projects::JobsController < Projects::ApplicationController
     return access_denied! unless can?(current_user, :play_job, @build)
     return respond_422 unless @build.playable?
 
-    result = @build.play(current_user, play_params[:job_variables_attributes])
-    job = result.payload[:job]
+    job = @build.play(current_user, play_params[:job_variables_attributes])
 
     if job.is_a?(Ci::Bridge)
       redirect_to pipeline_path(job.pipeline)

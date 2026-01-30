@@ -53,7 +53,7 @@ func (h *Handler) Shutdown(ctx context.Context) error {
 		return true
 	})
 
-	return shutdown.All(ctx, runners...)
+	return shutdown.ShutdownAll(ctx, runners...)
 }
 
 // Build returns an HTTP handler that processes Duo Workflow WebSocket connections.
@@ -85,7 +85,7 @@ func (h *Handler) Build() http.Handler {
 		if err := runner.Execute(r.Context()); err != nil {
 			log.WithRequest(r).WithError(err).WithFields(log.Fields{
 				"duration_ms": time.Since(start).Milliseconds(),
-			}).Error("error executing workflow")
+			}).Error()
 
 			if errors.Is(err, errFailedToAcquireLockError) {
 				// We provide the client with specific error details

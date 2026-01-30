@@ -3,7 +3,7 @@ stage: Fulfillment
 group: Utilization
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Understand how GitLab Credits work and view your credit usage.
-title: GitLab Credits and usage billing
+title: GitLab Credits
 ---
 
 {{< details >}}
@@ -30,9 +30,6 @@ GitLab provides three ways to obtain credits:
 - Monthly Commitment Pool
 - On-Demand credits
 
-For a click-through demo, see [GitLab Credits](https://gitlab.navattic.com/credits-dashboard).
-<!-- Demo published on 2026-01-28 -->
-
 For information about credit pricing, see [GitLab pricing](https://about.gitlab.com/pricing/).
 
 ## Included credits
@@ -52,8 +49,8 @@ All users in your subscription can draw from this shared pool after they have co
 You can purchase the Monthly Commitment Pool as a recurring annual or multi-year term.
 The number of credits purchased for the year is divided in 12.
 
-For example, when you purchase a monthly commitment pool of 1,000 credits,
-you will have 1,000 credits available each month for the contract term.
+For example, you purchase 12,000 GitLab Credits for the year.
+You get access to 1,000 per month, representing the Monthly Commitment Pool.
 
 You can increase your commitment at any time through your GitLab account team.
 The additional commitment applies for the remainder of your contract term.
@@ -65,22 +62,15 @@ The commitment is billed up front at the start of the contract term.
 Credits become available immediately after purchase, and reset on the first of every month.
 Unused credits do not roll over to the next month.
 
-> [!note]
-> When purchasing a monthly commitment pool, you accept the usage billing terms, including On-Demand credit usage.
-
-## On-Demand credits
+## On-Demand Credits
 
 On-Demand credits cover usage incurred after you have used all included credits
 and the credits in the Monthly Committed Pool.
 On-Demand credits are billed monthly.
 
-On-Demand credits are consumed at the list price of $1 per credit used.
-
 On-Demand credits can be used after you have accepted usage billing terms.
 You can accept these terms when you purchase your monthly commitment,
 or directly in the GitLab Credits dashboard.
-By accepting usage billing terms, you agree to pay for all On-Demand charges already accrued
-in the current monthly billing period, and any On-Demand charges incurred going forward.
 
 If you haven’t accepted usage billing terms, you can’t use GitLab Duo Agent Platform and consume On-Demand credits.
 You can regain access to GitLab Duo Agent Platform by either purchasing
@@ -139,7 +129,6 @@ For premium models with optimized integration:
 | claude-sonnet-4 >200k tokens | 1.1 |
 | claude-sonnet-4.5 <=200k tokens | 2.0 |
 | claude-sonnet-4.5 >200k tokens | 1.1 |
-| claude-opus-4.5 | 1.2 |
 
 ### Features
 
@@ -177,18 +166,21 @@ On the dashboard, used credits represent deductions from available credits.
 For overages (On-Demand credits), used credits represent on-demand usage that will be paid later,
 if you have agreed to the usage billing terms.
 
-To help you manage credit consumption, GitLab emails the following information to
+To help you manage credit consumption, GitLab emails the following information to 
 administrators and subscription owners:
 
 - Monthly credit usage summaries
-- Notifications when credit usage thresholds are at 50%, 80%, and 100%
+- Notifications when credit usage thresholds are at 50%, 80%, and 100% 
 
 You can access the dashboard in the Customers Portal and in GitLab.
 
-> [!note]
-> Usage data is not displayed in real time.
-> Data is synchronized to the dashboards periodically, so usage data should appear within a few hours of actual consumption.
-> This means your dashboard shows recent usage, but might not reflect actions taken in the last few hours.
+{{< alert type="note" >}}
+
+Usage data is not displayed in real time.
+Data is synchronized to the dashboards periodically, so usage data should appear within a few hours of actual consumption.
+This means your dashboard shows recent usage, but might not reflect actions taken in the last few hours.
+
+{{< /alert >}}
 
 ### In Customers Portal
 
@@ -236,7 +228,7 @@ Prerequisites:
 - You must have the Owner role for the group.
 
 1. On the left sidebar, select **Search or go to** and find your top-level group.
-1. Select **Settings** > **GitLab Credits**.
+1. Select **Settings** > **Usage**.
 
 {{< /tab >}}
 
@@ -248,11 +240,8 @@ Prerequisites:
 - Your instance must be able to synchronize your subscription data with GitLab.
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **GitLab Credits**.
+1. Select **Monitoring** > **Usage**.
 
 {{< /tab >}}
 
 {{< /tabs >}}
-
-By default, individual user data is not displayed in the GitLab Credits dashboard.
-To display it, you must enable this setting for your [group](../user/group/manage.md#display-gitlab-credits-user-data) or [instance](../administration/settings/visibility_and_access_controls.md#display-gitlab-credits-user-data).

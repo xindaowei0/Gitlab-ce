@@ -150,7 +150,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       end
     end
 
-    describe 'timed_out_running_builds', :freeze_time do
+    describe 'timed_out_builds', :freeze_time do
       let!(:running_build) { create(:ci_running_build, build: build) }
       let!(:timed_out_running_build) do
         create(:ci_running_build,
@@ -158,12 +158,11 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
           created_at: timed_out_build.timeout.seconds.ago)
       end
 
-      let!(:pending_build) { create(:ci_build, :pending, timeout: 600) }
       let(:build) { create(:ci_build, :running, timeout: 600) }
       let(:timed_out_build) { create(:ci_build, :running, timeout: 300) }
 
-      it 'only fetches the timed out running builds' do
-        expect(described_class.timed_out_running_builds.pluck(:id)).to contain_exactly(timed_out_build.id)
+      it 'only fetches the timed out builds' do
+        expect(described_class.timed_out_builds.pluck(:id)).to contain_exactly(timed_out_build.id)
       end
     end
 
@@ -179,7 +178,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       let(:timed_out_build) { create(:ci_build, :running, timeout: 300) }
 
       it 'only fetches the timed out builds' do
-        expect(described_class.not_timed_out_running_builds.pluck(:id)).to contain_exactly(build.id)
+        expect(described_class.not_timed_out_builds.pluck(:id)).to contain_exactly(build.id)
       end
     end
 
@@ -2381,6 +2380,42 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     end
   end
 
+  describe '#save_tags' do
+    let(:build) { create(:ci_build, :without_job_definition, tag_list: ['tag'], pipeline: pipeline) }
+
+    it 'saves tags' do
+      build.save!
+
+      expect(build.tag_list).to contain_exactly('tag')
+      expect(build.tags).to be_empty
+      expect(build.taggings).to be_empty
+    end
+
+    context 'when tags have white-space' do
+      before do
+        build.tag_list = ['       taga', 'tagb      ', '   tagc    ']
+      end
+
+      it 'strips tags' do
+        build.save!
+
+        expect(build.tag_list).to match_array(%w[taga tagb tagc])
+        expect(build.tags.map(&:name)).to be_empty
+      end
+    end
+
+    context 'with BulkInsertableTags.with_bulk_insert_tags' do
+      it 'does not save_tags' do
+        Ci::BulkInsertableTags.with_bulk_insert_tags do
+          build.save!
+        end
+
+        expect(build.tags).to be_empty
+        expect(build.taggings).to be_empty
+      end
+    end
+  end
+
   describe '#has_tags?' do
     context 'when build has tags' do
       subject { create(:ci_build, tag_list: ['tag'], pipeline: pipeline) }
@@ -2693,10 +2728,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     end
 
     it 'enqueues the build' do
-      result = build.play(user)
-
-      expect(result).to be_success
-      expect(result.payload[:job]).to be_pending
+      expect(build.play(user)).to be_pending
     end
   end
 
@@ -3095,14 +3127,14 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
           it 'returns variables in order depending on resource hierarchy' do
             expect(subject.to_runner_variables).to eq(
               [dependency_proxy_var,
-                job_jwt_var,
-                build_pre_var,
-                project_pre_var,
-                pipeline_pre_var,
-                build_yaml_var,
-                job_dependency_var,
-                { key: 'secret', value: 'value', public: false, masked: false },
-                { key: "CI_PAGES_URL", value: pages_url, masked: false, public: true }])
+               job_jwt_var,
+               build_pre_var,
+               project_pre_var,
+               pipeline_pre_var,
+               build_yaml_var,
+               job_dependency_var,
+               { key: 'secret', value: 'value', public: false, masked: false },
+               { key: "CI_PAGES_URL", value: pages_url, masked: false, public: true }])
           end
         end
 
@@ -4214,11 +4246,11 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
         it 'returns static predefined variables' do
           keys = %w[CI_JOB_NAME
-            CI_COMMIT_SHA
-            CI_COMMIT_SHORT_SHA
-            CI_COMMIT_REF_NAME
-            CI_COMMIT_REF_SLUG
-            CI_JOB_STAGE]
+                    CI_COMMIT_SHA
+                    CI_COMMIT_SHORT_SHA
+                    CI_COMMIT_REF_NAME
+                    CI_COMMIT_REF_SLUG
+                    CI_JOB_STAGE]
 
           variables = build.scoped_variables
 
@@ -4232,14 +4264,14 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
         it 'does not return prohibited variables' do
           keys = %w[CI_JOB_ID
-            CI_JOB_URL
-            CI_JOB_TOKEN
-            CI_REGISTRY_USER
-            CI_REGISTRY_PASSWORD
-            CI_REPOSITORY_URL
-            CI_ENVIRONMENT_URL
-            CI_DEPLOY_USER
-            CI_DEPLOY_PASSWORD]
+                    CI_JOB_URL
+                    CI_JOB_TOKEN
+                    CI_REGISTRY_USER
+                    CI_REGISTRY_PASSWORD
+                    CI_REPOSITORY_URL
+                    CI_ENVIRONMENT_URL
+                    CI_DEPLOY_USER
+                    CI_DEPLOY_PASSWORD]
 
           build.scoped_variables.map { |env| env[:key] }.tap do |names|
             expect(names).not_to include(*keys)
@@ -6529,6 +6561,22 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
         expect(recorder.log.first).to match(/"p_ci_builds"."token_encrypted" IN/)
         expect(recorder.log.first).to match(/"p_ci_builds"."partition_id" =/)
       end
+
+      context 'when ci_build_find_token_authenticatable feature flag is disabled' do
+        before do
+          stub_feature_flags(ci_build_find_token_authenticatable: false)
+        end
+
+        it 'does not use partition_id filter in query' do
+          recorder = ActiveRecord::QueryRecorder.new do
+            expect(described_class.find_by_token(token)).to eq(job)
+          end
+
+          expect(recorder.count).to eq(1)
+          expect(recorder.log.first).to match(/"p_ci_builds"."token_encrypted" IN/)
+          expect(recorder.log.first).not_to match(/"p_ci_builds"."partition_id" =/)
+        end
+      end
     end
 
     describe 'for persisting record' do
@@ -6543,28 +6591,20 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
         expect(recorder.log).to include(/"p_ci_builds"."partition_id" =/)
       end
-    end
-  end
 
-  describe '.by_ref' do
-    subject(:with_ref) { described_class.with_ref(ref) }
+      context 'when ci_build_find_token_authenticatable feature flag is disabled' do
+        before do
+          stub_feature_flags(ci_build_find_token_authenticatable: false)
+        end
 
-    let_it_be(:build2) do
-      create(:ci_build, pipeline: pipeline, yaml_variables: [])
-    end
+        it 'does not use partition_id filter in query' do
+          recorder = ActiveRecord::QueryRecorder.new do
+            job.save!
+          end
 
-    context 'when matching ref exists' do
-      let(:ref) { project.default_branch }
-
-      it 'returns the matching build' do
-        is_expected.to contain_exactly(build, build2)
+          expect(recorder.log).not_to include(/"p_ci_builds"."partition_id" =/)
+        end
       end
-    end
-
-    context 'when matching ref does not exist' do
-      let(:ref) { 'nonexistent_ref' }
-
-      it { is_expected.to be_empty }
     end
   end
 end

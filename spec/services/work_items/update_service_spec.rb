@@ -110,7 +110,10 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
 
       context 'when work item labels, assignees & milestone widgets are disabled' do
         before do
-          stub_work_item_widget(work_item, labels: false, assignees: false, milestone: false)
+          widget_definitions = WorkItems::Type.default_by_type(:issue).widget_definitions
+          widget_definitions.find_by_widget_type(:labels).update!(disabled: true)
+          widget_definitions.find_by_widget_type(:assignees).update!(disabled: true)
+          widget_definitions.find_by_widget_type(:milestone).update!(disabled: true)
         end
 
         it_behaves_like 'issuable record that does not supports quick actions' do

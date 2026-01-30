@@ -193,7 +193,7 @@ export default {
         return queryVariables;
       },
       update(data) {
-        return data.namespace?.issuable;
+        return data.workspace?.issuable;
       },
       error() {
         createAlert({ message: __('Error fetching labels.') });

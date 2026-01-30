@@ -155,7 +155,7 @@ export default {
       displaySuccessfulInvitationAlert();
     }
 
-    eventHub.$on('open-project-members-modal', () => {
+    eventHub.$on('openProjectMembersModal', () => {
       this.openModal();
     });
   },

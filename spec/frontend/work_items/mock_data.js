@@ -478,7 +478,6 @@ export const updateWorkItemMutationResponse = {
         id: 'gid://gitlab/WorkItem/1',
         iid: '1',
         archived: false,
-        externalAuthor: null,
         hidden: false,
         imported: false,
         title: 'Updated _title_',
@@ -591,31 +590,6 @@ export const updateWorkItemMutationErrorResponse = {
   },
 };
 
-export const workItemHierarchyAddChildrenMutationResponse = {
-  data: {
-    workItemHierarchyAddChildrenItems: {
-      addedChildren: [
-        {
-          id: 'gid://gitlab/WorkItem/444',
-          iid: '4',
-          createdAt: '2022-08-03T12:41:54Z',
-          closedAt: null,
-          confidential: false,
-          title: '123',
-          state: 'OPEN',
-          webUrl: '/gitlab-org/gitlab-test/-/work_items/4',
-          reference: 'test-project-path#4',
-          workItemType: {
-            id: '1',
-            name: 'Task',
-            iconName: 'issue-type-task',
-          },
-        },
-      ],
-    },
-  },
-};
-
 export const mockWorkItemReferenceQueryResponse = {
   data: {
     workItemsByReference: {
@@ -666,7 +640,6 @@ export const convertWorkItemMutationResponse = {
         id: 'gid://gitlab/WorkItem/1',
         iid: '1',
         archived: false,
-        externalAuthor: null,
         hidden: false,
         imported: false,
         title: 'Updated _title_',
@@ -1842,7 +1815,6 @@ export const workItemResponseFactory = ({
   parent = mockParent.parent,
   workItemType = taskType,
   author = mockAssignees[0],
-  externalAuthor = null,
   createdAt = '2022-08-03T12:41:54Z',
   updatedAt = '2022-08-08T12:32:54Z',
   awardEmoji = mockAwardsWidget,
@@ -1880,7 +1852,6 @@ export const workItemResponseFactory = ({
       id,
       iid,
       archived,
-      externalAuthor,
       hidden,
       imported,
       title: 'Updated _title_',
@@ -2299,7 +2270,6 @@ export const createWorkItemMutationResponse = {
         id: 'gid://gitlab/WorkItem/1',
         iid: '1',
         archived: false,
-        externalAuthor: null,
         hidden: false,
         imported: false,
         title: 'Updated _title_',
@@ -3630,7 +3600,6 @@ export const changeWorkItemParentMutationResponse = {
         id: 'gid://gitlab/WorkItem/2',
         iid: '2',
         archived: false,
-        externalAuthor: null,
         hidden: false,
         imported: false,
         state: 'OPEN',
@@ -3894,7 +3863,7 @@ export const projectMembersAutocompleteResponseWithCurrentUser = {
 
 export const projectMembersAutocompleteResponseWithNoMatchingUsers = {
   data: {
-    namespace: {
+    workspace: {
       id: '1',
       __typename: 'Project',
       users: [],
@@ -5663,7 +5632,7 @@ export const groupWorkItemStateCountsQueryResponse = {
 
 export const groupEpicsWithMilestonesQueryResponse = {
   data: {
-    namespace: {
+    group: {
       id: 'gid://gitlab/Group/3',
       __typename: 'Group',
       workItems: {
@@ -5682,11 +5651,6 @@ export const groupEpicsWithMilestonesQueryResponse = {
                 milestone: mockMilestone,
               },
             ],
-            namespace: {
-              id: 'gid://gitlab/Group/3',
-              fullPath: 'twitter',
-              __typename: 'Namespace',
-            },
             workItemType: {
               id: 'gid://gitlab/WorkItems::Type/8',
               name: 'Epic',
@@ -5707,11 +5671,6 @@ export const groupEpicsWithMilestonesQueryResponse = {
                 milestone: mockMilestone,
               },
             ],
-            namespace: {
-              id: 'gid://gitlab/Group/3',
-              fullPath: 'twitter',
-              __typename: 'Namespace',
-            },
             workItemType: {
               id: 'gid://gitlab/WorkItems::Type/8',
               name: 'Epic',
@@ -5885,7 +5844,6 @@ export const workItemsWithSubChildQueryResponse = {
             closedAt: '',
             confidential: true,
             createdAt: '2020-01-23T12:34:56Z',
-            externalAuthor: null,
             hidden: true,
             namespace: {
               id: 'full-path-epic-id',
@@ -5933,7 +5891,6 @@ export const workItemsWithSubChildQueryResponse = {
             closedAt: '',
             confidential: true,
             createdAt: '2020-01-23T12:34:56Z',
-            externalAuthor: null,
             hidden: true,
             namespace: {
               id: 'full-path-epic-id',
@@ -6002,7 +5959,6 @@ export const workItemsQueryResponseNoLabels = {
             closedAt: '',
             confidential: true,
             createdAt: '2020-01-23T12:34:56Z',
-            externalAuthor: null,
             hidden: true,
             namespace: {
               id: 'full-path-epic-id',
@@ -6044,7 +6000,6 @@ export const workItemsQueryResponseNoLabels = {
             closedAt: '',
             confidential: true,
             createdAt: '2020-01-23T12:34:56Z',
-            externalAuthor: null,
             hidden: true,
             namespace: {
               id: 'full-path-epic-id',
@@ -6107,7 +6062,6 @@ export const workItemsQueryResponseNoAssignees = {
             closedAt: '',
             confidential: true,
             createdAt: '2020-01-23T12:34:56Z',
-            externalAuthor: null,
             hidden: true,
             namespace: {
               id: 'full-path-epic-id',
@@ -6159,7 +6113,6 @@ export const workItemsQueryResponseNoAssignees = {
             closedAt: '',
             confidential: true,
             createdAt: '2020-01-23T12:34:56Z',
-            externalAuthor: null,
             hidden: true,
             namespace: {
               id: 'full-path-epic-id',
@@ -6218,7 +6171,6 @@ export const combinedQueryResultExample = [
     closedAt: '',
     confidential: true,
     createdAt: '2020-01-23T12:34:56Z',
-    externalAuthor: null,
     hidden: true,
     namespace: {
       id: 'full-path-epic-id',
@@ -6277,7 +6229,6 @@ export const combinedQueryResultExample = [
     closedAt: '',
     confidential: true,
     createdAt: '2020-01-23T12:34:56Z',
-    externalAuthor: null,
     hidden: true,
     namespace: {
       id: 'full-path-epic-id',
@@ -6674,7 +6625,6 @@ export const createWorkItemQueryResponse = (widgets = []) => ({
         hidden: false,
         imported: false,
         archived: false,
-        externalAuthor: null,
         title: '',
         titleHtml: null,
         movedToWorkItemUrl: null,
@@ -9052,17 +9002,6 @@ export const namespaceWorkItemTypesQueryResponse = {
   },
 };
 
-export const organisationWorkItemTypesQueryResponse = {
-  data: {
-    organisation: {
-      id: 'gid://gitlab/2',
-      workItemTypes: {
-        nodes: [...namespaceWorkItemTypesQueryResponse.data.namespace.workItemTypes.nodes],
-      },
-    },
-  },
-};
-
 export const namespaceWorkItemTypesWithOKRsQueryResponse = {
   data: {
     namespace: {
@@ -9496,6 +9435,7 @@ export const workItemMetadataProviderResponse = {
     namespace: {
       id: 'gid://gitlab/Namespaces::ProjectNamespace/34',
       availableFeatures: {
+        hasDesignManagementFeature: true,
         hasIssueWeightsFeature: true,
         hasIterationsFeature: true,
         hasOkrsFeature: true,
@@ -9650,966 +9590,5 @@ export const mockIssueSuggestionResponse = {
       },
       __typename: 'Project',
     },
-  },
-};
-
-export const mockMetadataQueryResponse = {
-  data: {
-    namespace: {
-      __typename: 'Group',
-      id: 'gid://gitlab/Group/15',
-      availableFeatures: {
-        __typename: 'AvailableFeatures',
-        hasIssueWeightsFeature: true,
-        hasIterationsFeature: true,
-        hasOkrsFeature: true,
-        hasSubepicsFeature: true,
-        hasIssuableHealthStatusFeature: true,
-        hasEpicsFeature: true,
-        hasScopedLabelsFeature: true,
-        hasQualityManagementFeature: true,
-        hasLinkedItemsEpicsFeature: true,
-        hasIssueDateFilterFeature: true,
-        hasWorkItemStatusFeature: true,
-        hasBlockedIssuesFeature: true,
-        hasGroupBulkEditFeature: true,
-        hasCustomFieldsFeature: true,
-        hasDuoRemoteFlowsFeature: true,
-        hasProjects: true,
-      },
-      linkPaths: {
-        __typename: 'LinkPaths',
-        issuesList: '/issues',
-        epicsList: '/epics',
-        groupIssues: '/group/issues',
-        labelsFetch: '/labels/fetch',
-        labelsManage: '/labels/manage',
-        newProject: '/projects/new',
-        register: '/register',
-        reportAbuse: '/abuse',
-        signIn: '/sign_in',
-        calendarPath: '/calendar',
-        rssPath: '/rss',
-        autocompleteAwardEmojisPath: '/emojis',
-        newTrialPath: '/trial',
-        newIssuePath: '/issues/new',
-        groupPath: '/group',
-        releasesPath: '/releases',
-        projectImportJiraPath: '/jira',
-        exportCsvPath: '/export',
-        contributionGuidePath: '/contribute',
-        emailsHelpPagePath: '/help/emails',
-        markdownHelpPath: '/help/markdown',
-        quickActionsHelpPath: '/help/quick-actions',
-        issuesSettings: '/settings',
-        epicsListPath: '/epic/list',
-      },
-      userPermissions: {
-        __typename: 'NamespaceUserPermissions',
-        adminLabel: true,
-        createProjects: true,
-        bulkAdminEpic: true,
-        adminIssue: true,
-        adminProject: true,
-        importWorkItems: true,
-        readCrmOrganization: true,
-        readCrmContact: true,
-        createWorkItem: true,
-      },
-      metadata: {
-        __typename: 'NamespaceMetadata',
-        groupId: 1,
-        isIssueRepositioningDisabled: false,
-        maxAttachmentSize: 262144000,
-        showNewWorkItem: true,
-        timeTrackingLimitToHours: false,
-        userExportEmail: 'user@example.com',
-        newWorkItemEmailAddress: 'new@example.com',
-        createWorkItem: true,
-        issuesSettings: {
-          __typename: 'IssuesSettings',
-          epicsDisplayed: true,
-        },
-        namespaceFullPath: 'my-group',
-      },
-    },
-  },
-};
-
-export const mockWorkItemTypesConfigurationResponse = {
-  data: {
-    namespace: {
-      id: 'gid://gitlab/Group/1',
-      workItemTypes: {
-        nodes: [
-          {
-            id: 'gid://gitlab/WorkItems::Type/1',
-            name: 'Issue',
-            archived: false,
-            canPromoteToObjective: true,
-            canUserCreateItems: true,
-            isConfigurable: true,
-            isFilterable: true,
-            isGroupWorkItemType: false,
-            isIncidentManagement: false,
-            isServiceDesk: false,
-            showProjectSelector: false,
-            supportsMoveAction: true,
-            supportsRoadmapView: false,
-            useIssueView: true,
-            visibleInSettings: true,
-            widgetDefinitions: [
-              {
-                type: 'HIERARCHY',
-                propagatesMilestone: false,
-                autoExpandTreeOnMove: false,
-                __typename: 'WorkItemWidgetDefinitionHierarchy',
-              },
-            ],
-            __typename: 'WorkItemType',
-          },
-          {
-            id: 'gid://gitlab/WorkItems::Type/2',
-            name: 'Task',
-            archived: false,
-            canPromoteToObjective: false,
-            canUserCreateItems: true,
-            isConfigurable: true,
-            isFilterable: true,
-            isGroupWorkItemType: false,
-            isIncidentManagement: false,
-            isServiceDesk: false,
-            showProjectSelector: false,
-            supportsMoveAction: true,
-            supportsRoadmapView: false,
-            useIssueView: false,
-            visibleInSettings: true,
-            widgetDefinitions: [
-              {
-                type: 'PROGRESS',
-                showPopover: true,
-                __typename: 'WorkItemWidgetDefinitionProgress',
-              },
-              {
-                type: 'START_AND_DUE_DATE',
-                canRollUp: true,
-                __typename: 'WorkItemWidgetDefinitionStartAndDueDate',
-              },
-            ],
-            __typename: 'WorkItemType',
-          },
-        ],
-        __typename: 'WorkItemTypeConnection',
-      },
-      __typename: 'Namespace',
-    },
-  },
-};
-
-export const mockFullWorkItemTypeConfiguration = {
-  Epic: {
-    __typename: 'WorkItemType',
-    id: 'gid://gitlab/WorkItems::Type/8',
-    name: 'Epic',
-    archived: null,
-    canPromoteToObjective: null,
-    canUserCreateItems: null,
-    isConfigurable: null,
-    isFilterable: null,
-    isGroupWorkItemType: null,
-    isIncidentManagement: null,
-    isServiceDesk: null,
-    showProjectSelector: null,
-    supportsMoveAction: null,
-    supportsRoadmapView: null,
-    useIssueView: null,
-    visibleInSettings: null,
-    widgetDefinitions: [
-      {
-        __typename: 'WorkItemWidgetDefinitionAssignees',
-        type: 'ASSIGNEES',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'AWARD_EMOJI',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'COLOR',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'CURRENT_USER_TODOS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionCustomFields',
-        type: 'CUSTOM_FIELDS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'DESCRIPTION',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'HEALTH_STATUS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionHierarchy',
-        type: 'HIERARCHY',
-        propagatesMilestone: null,
-        autoExpandTreeOnMove: null,
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionLabels',
-        type: 'LABELS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'LINKED_ITEMS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'MILESTONE',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'NOTES',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'NOTIFICATIONS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'PARTICIPANTS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionStartAndDueDate',
-        type: 'START_AND_DUE_DATE',
-        canRollUp: null,
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'VERIFICATION_STATUS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'TIME_TRACKING',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionWeight',
-        type: 'WEIGHT',
-      },
-    ],
-  },
-  Incident: {
-    __typename: 'WorkItemType',
-    id: 'gid://gitlab/WorkItems::Type/2',
-    name: 'Incident',
-    archived: null,
-    canPromoteToObjective: null,
-    canUserCreateItems: null,
-    isConfigurable: null,
-    isFilterable: null,
-    isGroupWorkItemType: null,
-    isIncidentManagement: null,
-    isServiceDesk: null,
-    showProjectSelector: null,
-    supportsMoveAction: null,
-    supportsRoadmapView: null,
-    useIssueView: null,
-    visibleInSettings: null,
-    widgetDefinitions: [
-      {
-        __typename: 'WorkItemWidgetDefinitionAssignees',
-        type: 'ASSIGNEES',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'AWARD_EMOJI',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'CRM_CONTACTS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'CURRENT_USER_TODOS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionCustomFields',
-        type: 'CUSTOM_FIELDS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'DESCRIPTION',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'DEVELOPMENT',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'EMAIL_PARTICIPANTS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionHierarchy',
-        type: 'HIERARCHY',
-        propagatesMilestone: null,
-        autoExpandTreeOnMove: null,
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'ITERATION',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionLabels',
-        type: 'LABELS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'LINKED_ITEMS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'LINKED_RESOURCES',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'MILESTONE',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'NOTES',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'NOTIFICATIONS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'PARTICIPANTS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'TIME_TRACKING',
-      },
-    ],
-  },
-  Issue: {
-    __typename: 'WorkItemType',
-    id: 'gid://gitlab/WorkItems::Type/1',
-    name: 'Issue',
-    archived: null,
-    canPromoteToObjective: null,
-    canUserCreateItems: null,
-    isConfigurable: null,
-    isFilterable: null,
-    isGroupWorkItemType: null,
-    isIncidentManagement: null,
-    isServiceDesk: null,
-    showProjectSelector: null,
-    supportsMoveAction: null,
-    supportsRoadmapView: null,
-    useIssueView: null,
-    visibleInSettings: null,
-    widgetDefinitions: [
-      {
-        __typename: 'WorkItemWidgetDefinitionAssignees',
-        type: 'ASSIGNEES',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'AWARD_EMOJI',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'CRM_CONTACTS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'CURRENT_USER_TODOS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionCustomFields',
-        type: 'CUSTOM_FIELDS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'DESCRIPTION',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'DESIGNS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'DEVELOPMENT',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'EMAIL_PARTICIPANTS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'ERROR_TRACKING',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'HEALTH_STATUS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionHierarchy',
-        type: 'HIERARCHY',
-        propagatesMilestone: null,
-        autoExpandTreeOnMove: null,
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'ITERATION',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionLabels',
-        type: 'LABELS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'LINKED_ITEMS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'MILESTONE',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'NOTES',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'NOTIFICATIONS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'PARTICIPANTS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionStartAndDueDate',
-        type: 'START_AND_DUE_DATE',
-        canRollUp: null,
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'TIME_TRACKING',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'VULNERABILITIES',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'LINKED_RESOURCES',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionWeight',
-        type: 'WEIGHT',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionStatus',
-        type: 'STATUS',
-      },
-    ],
-  },
-  'Key Result': {
-    __typename: 'WorkItemType',
-    id: 'gid://gitlab/WorkItems::Type/7',
-    name: 'Key Result',
-    archived: null,
-    canPromoteToObjective: null,
-    canUserCreateItems: null,
-    isConfigurable: null,
-    isFilterable: null,
-    isGroupWorkItemType: null,
-    isIncidentManagement: null,
-    isServiceDesk: null,
-    showProjectSelector: null,
-    supportsMoveAction: null,
-    supportsRoadmapView: null,
-    useIssueView: null,
-    visibleInSettings: null,
-    widgetDefinitions: [
-      {
-        __typename: 'WorkItemWidgetDefinitionAssignees',
-        type: 'ASSIGNEES',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'AWARD_EMOJI',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'CURRENT_USER_TODOS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionCustomFields',
-        type: 'CUSTOM_FIELDS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'DESCRIPTION',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'HEALTH_STATUS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionHierarchy',
-        type: 'HIERARCHY',
-        propagatesMilestone: null,
-        autoExpandTreeOnMove: null,
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionLabels',
-        type: 'LABELS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'LINKED_ITEMS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'NOTES',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'NOTIFICATIONS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'PARTICIPANTS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionStartAndDueDate',
-        type: 'START_AND_DUE_DATE',
-        canRollUp: null,
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionProgress',
-        type: 'PROGRESS',
-        showPopover: null,
-      },
-    ],
-  },
-  Objective: {
-    __typename: 'WorkItemType',
-    id: 'gid://gitlab/WorkItems::Type/6',
-    name: 'Objective',
-    archived: null,
-    canPromoteToObjective: null,
-    canUserCreateItems: null,
-    isConfigurable: null,
-    isFilterable: null,
-    isGroupWorkItemType: null,
-    isIncidentManagement: null,
-    isServiceDesk: null,
-    showProjectSelector: null,
-    supportsMoveAction: null,
-    supportsRoadmapView: null,
-    useIssueView: null,
-    visibleInSettings: null,
-    widgetDefinitions: [
-      {
-        __typename: 'WorkItemWidgetDefinitionAssignees',
-        type: 'ASSIGNEES',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'AWARD_EMOJI',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'CURRENT_USER_TODOS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionCustomFields',
-        type: 'CUSTOM_FIELDS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'DESCRIPTION',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'HEALTH_STATUS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionHierarchy',
-        type: 'HIERARCHY',
-        propagatesMilestone: null,
-        autoExpandTreeOnMove: null,
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionLabels',
-        type: 'LABELS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'LINKED_ITEMS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'MILESTONE',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'NOTES',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'NOTIFICATIONS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'PARTICIPANTS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionProgress',
-        type: 'PROGRESS',
-        showPopover: null,
-      },
-    ],
-  },
-  Requirement: {
-    __typename: 'WorkItemType',
-    id: 'gid://gitlab/WorkItems::Type/4',
-    name: 'Requirement',
-    archived: null,
-    canPromoteToObjective: null,
-    canUserCreateItems: null,
-    isConfigurable: null,
-    isFilterable: null,
-    isGroupWorkItemType: null,
-    isIncidentManagement: null,
-    isServiceDesk: null,
-    showProjectSelector: null,
-    supportsMoveAction: null,
-    supportsRoadmapView: null,
-    useIssueView: null,
-    visibleInSettings: null,
-    widgetDefinitions: [
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'AWARD_EMOJI',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'CURRENT_USER_TODOS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionCustomFields',
-        type: 'CUSTOM_FIELDS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'DESCRIPTION',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'LINKED_ITEMS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'NOTES',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'NOTIFICATIONS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'PARTICIPANTS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'REQUIREMENT_LEGACY',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'VERIFICATION_STATUS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'TEST_REPORTS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'TIME_TRACKING',
-      },
-    ],
-  },
-  Task: {
-    __typename: 'WorkItemType',
-    id: 'gid://gitlab/WorkItems::Type/5',
-    name: 'Task',
-    archived: null,
-    canPromoteToObjective: null,
-    canUserCreateItems: null,
-    isConfigurable: null,
-    isFilterable: null,
-    isGroupWorkItemType: null,
-    isIncidentManagement: null,
-    isServiceDesk: null,
-    showProjectSelector: null,
-    supportsMoveAction: null,
-    supportsRoadmapView: null,
-    useIssueView: null,
-    visibleInSettings: null,
-    widgetDefinitions: [
-      {
-        __typename: 'WorkItemWidgetDefinitionAssignees',
-        type: 'ASSIGNEES',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'AWARD_EMOJI',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'CRM_CONTACTS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'CURRENT_USER_TODOS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionCustomFields',
-        type: 'CUSTOM_FIELDS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'DESCRIPTION',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'DEVELOPMENT',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionHierarchy',
-        type: 'HIERARCHY',
-        propagatesMilestone: null,
-        autoExpandTreeOnMove: null,
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'ITERATION',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionLabels',
-        type: 'LABELS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'LINKED_ITEMS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'LINKED_RESOURCES',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'MILESTONE',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'NOTES',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'NOTIFICATIONS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'PARTICIPANTS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionStartAndDueDate',
-        type: 'START_AND_DUE_DATE',
-        canRollUp: null,
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'TIME_TRACKING',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionWeight',
-        type: 'WEIGHT',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionStatus',
-        type: 'STATUS',
-      },
-    ],
-  },
-  'Test Case': {
-    __typename: 'WorkItemType',
-    id: 'gid://gitlab/WorkItems::Type/3',
-    name: 'Test Case',
-    archived: null,
-    canPromoteToObjective: null,
-    canUserCreateItems: null,
-    isConfigurable: null,
-    isFilterable: null,
-    isGroupWorkItemType: null,
-    isIncidentManagement: null,
-    isServiceDesk: null,
-    showProjectSelector: null,
-    supportsMoveAction: null,
-    supportsRoadmapView: null,
-    useIssueView: null,
-    visibleInSettings: null,
-    widgetDefinitions: [
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'AWARD_EMOJI',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'CURRENT_USER_TODOS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionCustomFields',
-        type: 'CUSTOM_FIELDS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'DESCRIPTION',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'LINKED_ITEMS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'NOTES',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'NOTIFICATIONS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'PARTICIPANTS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'TIME_TRACKING',
-      },
-    ],
-  },
-  Ticket: {
-    __typename: 'WorkItemType',
-    id: 'gid://gitlab/WorkItems::Type/9',
-    name: 'Ticket',
-    archived: null,
-    canPromoteToObjective: null,
-    canUserCreateItems: null,
-    isConfigurable: null,
-    isFilterable: null,
-    isGroupWorkItemType: null,
-    isIncidentManagement: null,
-    isServiceDesk: null,
-    showProjectSelector: null,
-    supportsMoveAction: null,
-    supportsRoadmapView: null,
-    useIssueView: null,
-    visibleInSettings: null,
-    widgetDefinitions: [
-      {
-        __typename: 'WorkItemWidgetDefinitionAssignees',
-        type: 'ASSIGNEES',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'AWARD_EMOJI',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'CRM_CONTACTS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'CURRENT_USER_TODOS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionCustomFields',
-        type: 'CUSTOM_FIELDS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'DESCRIPTION',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'DESIGNS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'DEVELOPMENT',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'EMAIL_PARTICIPANTS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'HEALTH_STATUS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionHierarchy',
-        type: 'HIERARCHY',
-        propagatesMilestone: null,
-        autoExpandTreeOnMove: null,
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'ITERATION',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionLabels',
-        type: 'LABELS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'LINKED_ITEMS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'MILESTONE',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'NOTES',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'NOTIFICATIONS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'PARTICIPANTS',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionStartAndDueDate',
-        type: 'START_AND_DUE_DATE',
-        canRollUp: null,
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionGeneric',
-        type: 'TIME_TRACKING',
-      },
-      {
-        __typename: 'WorkItemWidgetDefinitionWeight',
-        type: 'WEIGHT',
-      },
-    ],
   },
 };

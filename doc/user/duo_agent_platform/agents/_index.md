@@ -8,13 +8,14 @@ title: Agents
 {{< details >}}
 
 - Tier: Premium, Ultimate
+- Add-on: GitLab Duo Core, Pro, or Enterprise
 - Offering: GitLab.com, GitLab Self-Managed
 
 {{< /details >}}
 
 {{< collapsible title="Model information" >}}
 
-- [Default LLM](../model_selection.md#default-models)
+- LLM: Anthropic [Claude Sonnet 4](https://www.anthropic.com/claude/sonnet)
 
 {{< /collapsible >}}
 
@@ -26,9 +27,12 @@ title: Agents
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 Agents are AI-powered assistants that help you accomplish specific
 tasks and answer complex questions.

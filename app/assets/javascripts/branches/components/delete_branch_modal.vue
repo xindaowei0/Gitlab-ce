@@ -60,10 +60,10 @@ export default {
     },
   },
   mounted() {
-    eventHub.$on('open-modal', this.openModal);
+    eventHub.$on('openModal', this.openModal);
   },
   destroyed() {
-    eventHub.$off('open-modal', this.openModal);
+    eventHub.$off('openModal', this.openModal);
   },
   methods: {
     openModal({ isProtectedBranch, branchName, defaultBranchName, deletePath, merged }) {

@@ -38,12 +38,12 @@ For further details on this additional data, see [vulnerability risk assessment 
 If the scanner determined the vulnerability to be a false positive, an alert message is included at
 the top of the vulnerability's page.
 
-## Agentic SAST vulnerability resolution
+## SAST false positive detection
 
 {{< details >}}
 
 - Tier: Ultimate
-- Add-on: GitLab Duo Enterprise
+- Add-on: GitLab Duo Core, Pro, or Enterprise
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 - Status: Beta
 
@@ -51,17 +51,89 @@ the top of the vulnerability's page.
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/17889) in GitLab 18.9 as a [beta](../../../policy/development_stages_support.md#beta) [with feature flags](../../../administration/feature_flags/_index.md) named `enable_vulnerability_resolution` and `agentic_sast_vr_ui`. Disabled by default.
+- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/18977) in GitLab 18.7 as a [beta](../../../policy/development_stages_support.md#beta) feature [with feature flags](../../../administration/feature_flags/_index.md) named `enable_vulnerability_fp_detection` and `ai_experiment_sast_fp_detection`. Enabled by default.
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
+GitLab Duo automatically analyzes Critical and High severity SAST vulnerabilities to identify potential false positives. This reduces noise in your vulnerability report by flagging findings that are likely not actual security risks.
 
-GitLab Duo automatically analyzes SAST vulnerabilities and generates merge requests with context-aware code fixes. This agentic approach uses multi-shot reasoning to resolve vulnerabilities with minimal human intervention.
+For each analyzed vulnerability, GitLab Duo provides:
 
-For more information, see [Agentic SAST vulnerability resolution](agentic_vulnerability_resolution.md).
+- A confidence score indicating the likelihood of the assessment
+- An explanation of why the finding might or might not be a true positive
+- Visual indicators that a vulnerability has been identified as a potential false positive in the vulnerability report
+
+For more information, see [SAST false positive detection](false_positive_detection.md).
+
+## Vulnerability Explanation
+
+{{< details >}}
+
+- Tier: Ultimate
+- Add-on: GitLab Duo Enterprise, GitLab Duo with Amazon Q
+- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+
+{{< /details >}}
+
+{{< collapsible title="Model information" >}}
+
+- LLM: Anthropic [Claude 4.5 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4-5)
+- LLM for Amazon Q: Amazon Q Developer
+- Available on [GitLab Duo with self-hosted models](../../../administration/gitlab_duo_self_hosted/_index.md)
+
+{{< /collapsible >}}
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/10368) in GitLab 16.0 as an [experiment](../../../policy/development_stages_support.md#experiment) on GitLab.com.
+- Promoted to [beta](../../../policy/development_stages_support.md#beta) status in GitLab 16.2.
+- [Generally available](https://gitlab.com/groups/gitlab-org/-/epics/10642) in GitLab 17.2.
+- Changed to require GitLab Duo add-on in GitLab 17.6 and later.
+
+{{< /history >}}
+
+GitLab Duo Vulnerability Explanation can help you with a vulnerability by using a large language model to:
+
+- Summarize the vulnerability.
+- Help developers and security analysts to understand the vulnerability, how it could be exploited, and how to fix it.
+- Provide a suggested mitigation.
+
+<i class="fa-youtube-play" aria-hidden="true"></i> [Watch an overview](https://www.youtube.com/watch?v=MMVFvGrmMzw&list=PLFGfElNsQthZGazU1ZdfDpegu0HflunXW)
+
+Prerequisites:
+
+- [GitLab Duo](../../gitlab_duo/turn_on_off.md) must be enabled for the group or instance.
+- You must be a member of the project.
+- The vulnerability must be from a SAST scanner.
+
+To explain the vulnerability:
+
+1. On the top bar, select **Search or go to** and find your project.
+1. Select **Secure** > **Vulnerability report**.
+1. Optional. To remove the default filters, select **Clear** ({{< icon name="clear" >}}).
+1. Above the list of vulnerabilities, select the filter bar.
+1. In the dropdown list that appears, select **Tool**, then select all the values in the **SAST** category.
+1. Select outside the filter field. The vulnerability severity totals and list of matching vulnerabilities are updated.
+1. Select the SAST vulnerability you want explained.
+1. Do one of the following:
+
+   - Select the text below the vulnerability description that reads _You can also use AI by asking GitLab Duo Chat to explain this vulnerability and a suggested fix._
+   - In the upper right, from the **Resolve with merge request** dropdown list, select **Explain vulnerability**, then select **Explain vulnerability**.
+   - Open GitLab Duo Chat and use the [explain a vulnerability](../../gitlab_duo_chat/examples.md#explain-a-vulnerability) command by typing `/vulnerability_explain`.
+
+The response is shown on the right side of the page.
+
+On GitLab.com this feature is available. By default, it is powered by the Anthropic [`claude-3-haiku`](https://docs.anthropic.com/en/docs/about-claude/models#claude-3-a-new-generation-of-ai)
+model. GitLab cannot guarantee that the large language model produces results that are correct. Use the
+explanation with caution.
+
+### Data shared with third-party AI APIs for Vulnerability Explanation
+
+The following data is shared with third-party AI APIs:
+
+- Vulnerability title (which might contain the filename, depending on which scanner is used).
+- Vulnerability identifiers.
+- Filename.
 
 ## Vulnerability Resolution
 
@@ -75,7 +147,8 @@ For more information, see [Agentic SAST vulnerability resolution](agentic_vulner
 
 {{< collapsible title="Model information" >}}
 
-- [Default LLM](../../gitlab_duo/model_selection.md#default-models)
+- LLM for GitLab Self-Managed, GitLab Dedicated: Anthropic [Claude 3.5 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-5-sonnet)
+- LLM for GitLab.com: Anthropic [Claude 4.5 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4-5)
 - LLM for Amazon Q: Amazon Q Developer
 - Available on [GitLab Duo with self-hosted models](../../../administration/gitlab_duo_self_hosted/_index.md)
 
@@ -447,7 +520,7 @@ To link a vulnerability to existing Jira issues, add the following line to the J
 /-/security/vulnerabilities/<id>
 ```
 
-`<id>` is any [vulnerability ID](../../../api/vulnerabilities.md#retrieve-a-vulnerability).
+`<id>` is any [vulnerability ID](../../../api/vulnerabilities.md#single-vulnerability).
 You can add several lines with different IDs to one description.
 
 Jira issues with appropriate description are added to the **Related Jira issues** section, and the linked issues counter is
@@ -511,10 +584,13 @@ To manually apply the patch that GitLab generated for a vulnerability:
 
 ## Enable security training for vulnerabilities
 
-> [!note]
-> Security training is not accessible in an environment that is offline, meaning computers that are isolated from the public internet as a security measure. Specifically, the GitLab server needs the ability to query the API endpoints for any training provider you choose to enable. Some third-party training vendors may require you to sign up for a free account. Sign up for an account by going to
-> any of [Secure Code Warrior](https://www.securecodewarrior.com/), [Kontra](https://application.security/), or [SecureFlag](https://www.secureflag.com/index.html).
-> GitLab does not send any user information to these third-party vendors; GitLab does send the CWE or OWASP identifier and the language name of the file extension.
+{{< alert type="note" >}}
+
+Security training is not accessible in an environment that is offline, meaning computers that are isolated from the public internet as a security measure. Specifically, the GitLab server needs the ability to query the API endpoints for any training provider you choose to enable. Some third-party training vendors may require you to sign up for a free account. Sign up for an account by going to
+any of [Secure Code Warrior](https://www.securecodewarrior.com/), [Kontra](https://application.security/), or [SecureFlag](https://www.secureflag.com/index.html).
+GitLab does not send any user information to these third-party vendors; GitLab does send the CWE or OWASP identifier and the language name of the file extension.
+
+{{< /alert >}}
 
 Security training helps your developers learn how to fix vulnerabilities. Developers can view security training from selected educational providers, relevant to the detected vulnerability.
 
@@ -552,9 +628,12 @@ To view the security training for a vulnerability:
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
 
 When managing vulnerabilities found in dependencies in the vulnerability details, under **Location**, you can view:
 

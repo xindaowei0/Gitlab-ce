@@ -1,7 +1,5 @@
 <script>
-export default {
-  name: 'AsideItem',
-};
+export default {};
 </script>
 <template>
   <div class="gl-flex gl-flex-col">

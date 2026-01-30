@@ -1,20 +1,16 @@
-query getUserWorkItemsPreferences(
-  $namespace: ID!
-  $workItemTypeId: WorkItemsTypeID!
-  $userPreferencesOnly: Boolean = false
-) {
+query getUserWorkItemsPreferences($namespace: ID!, $workItemTypeId: WorkItemsTypeID!) {
   currentUser {
     id
     userPreferences {
       workItemsDisplaySettings
     }
-    workItemPreferences(namespacePath: $namespace) @skip(if: $userPreferencesOnly) {
+    workItemPreferences(namespacePath: $namespace) {
       displaySettings
     }
     workItemPreferencesWithType: workItemPreferences(
       namespacePath: $namespace
       workItemTypeId: $workItemTypeId
-    ) @skip(if: $userPreferencesOnly) {
+    ) {
       sort
     }
   }

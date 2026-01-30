@@ -31,10 +31,13 @@ title: Product analytics
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
-> This feature is not ready for production use.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is not ready for production use.
+
+{{< /alert >}}
 
 The product analytics feature empowers you to track user behavior and gain insights into how your
 applications are used and how users interact with your product.
@@ -151,9 +154,12 @@ Prerequisites:
 
 - You must have administrator access for the instance.
 
-> [!note]
-> These instance-level settings are required to enable product analytics on GitLab Self-Managed,
-> and cascade to all projects by default.
+{{< alert type="note" >}}
+
+These instance-level settings are required to enable product analytics on GitLab Self-Managed,
+and cascade to all projects by default.
+
+{{< /alert >}}
 
 To enable product analytics on your instance:
 
@@ -172,7 +178,7 @@ Prerequisites:
 - You must have at least the Maintainer role for the project or group the project belongs to.
 - The project must be in a group namespace.
 
-1. In the top bar, select **Search or go to** and find your project.
+1. On the top bar, select **Search or go to** and find your project.
 1. Select **Settings** > **Analytics**.
 1. Expand **Data sources** and enter the configuration values.
 1. Select **Save changes**.
@@ -193,7 +199,7 @@ Onboarding a GitLab project means preparing it to receive events that are used f
 
 To onboard a project:
 
-1. In the top bar, select **Search or go to** and find your project.
+1. On the top bar, select **Search or go to** and find your project.
 1. Select **Analyze** > **Analytics dashboards**.
 1. Under **Product analytics**, select **Set up**.
 
@@ -350,7 +356,7 @@ Product analytics usage quota is calculated from the number of events received f
 
 To view product analytics usage quota:
 
-1. In the top bar, select **Search or go to** and find your group.
+1. On the top bar, select **Search or go to** and find your group.
 1. Select **Settings** > **Usage quota**.
 1. Select the **Product analytics** tab.
 

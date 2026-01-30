@@ -19,9 +19,12 @@ In this CI/CD example, the release is triggered by one of the following events:
 You can use this method if you prefer to create the Git tag manually, and create a release as a
 result.
 
-> [!note]
-> Do not provide Release notes when you create the Git tag in the UI. Providing release notes
-> creates a release, resulting in the pipeline failing.
+{{< alert type="note" >}}
+
+Do not provide Release notes when you create the Git tag in the UI. Providing release notes
+creates a release, resulting in the pipeline failing.
+
+{{< /alert >}}
 
 Key points in the following extract of an example `.gitlab-ci.yml` file:
 
@@ -67,10 +70,13 @@ release_job:
     ref: '$CI_COMMIT_SHA'                          # The tag is created from the pipeline SHA.
 ```
 
-> [!note]
-> Environment variables set in `before_script` or `script` are not available for expanding
-> in the same job. Read more about
-> [potentially making variables available for expanding](https://gitlab.com/gitlab-org/gitlab-runner/-/issues/6400).
+{{< alert type="note" >}}
+
+Environment variables set in `before_script` or `script` are not available for expanding
+in the same job. Read more about
+[potentially making variables available for expanding](https://gitlab.com/gitlab-org/gitlab-runner/-/issues/6400).
+
+{{< /alert >}}
 
 ## Create release metadata in a custom script
 
@@ -78,7 +84,7 @@ In this CI/CD example the release preparation is split into separate jobs for gr
 
 - The `prepare_job` job generates the release metadata. Any image can be used to run the job,
   including a custom image. The generated metadata is stored in the variable file `variables.env`.
-  This metadata is [passed to the downstream job](../../../ci/variables/job_scripts.md#pass-environment-variables-to-later-jobs).
+  This metadata is [passed to the downstream job](../../../ci/variables/job_scripts.md#pass-an-environment-variable-to-another-job).
 - The `release_job` uses the content from the variables file to create a release, using the
   metadata passed to it in the variables file. This job must use the
   `registry.gitlab.com/gitlab-org/cli:latest` image because it contains the `glab` CLI.

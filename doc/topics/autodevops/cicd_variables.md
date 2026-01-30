@@ -195,9 +195,12 @@ Add replica variables when you want to scale your deployments:
 1. Add a replica variable as a [project CI/CD variable](../../ci/variables/_index.md#for-a-project).
 1. To scale your application, redeploy it.
 
-   > [!warning]
-   > Do not scale your application using Kubernetes directly. Helm might not detect the change,
-   > and subsequent deployments with Auto DevOps can undo your changes.
+   {{< alert type="warning" >}}
+
+   Do not scale your application using Kubernetes directly. Helm might not detect the change,
+   and subsequent deployments with Auto DevOps can undo your changes.
+
+   {{< /alert >}}
 
 ### Custom replica variables
 

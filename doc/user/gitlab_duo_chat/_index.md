@@ -15,7 +15,7 @@ title: GitLab Duo Chat (Classic)
 
 {{< collapsible title="Model information" >}}
 
-- [Default LLM](../gitlab_duo/model_selection.md#default-models)
+- Default LLM: Anthropic [Claude Sonnet 4.5](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4-5)
 - LLM for Amazon Q: Amazon Q Developer
 - Available on [GitLab Duo with self-hosted models](../../administration/gitlab_duo_self_hosted/_index.md)
 
@@ -122,10 +122,8 @@ On the GitLab Duo sidebar, select **GitLab Duo Chat history** ({{< icon name="hi
 In GitLab 17.10 and later, you can have an unlimited number of simultaneous conversations with Chat.
 
 1. Create a new Chat conversation by doing either of the following:
-
    - On the GitLab Duo sidebar, select **New GitLab Duo Chat** ({{< icon name="pencil-square" >}}).
    - In the message box, type `/new` and press <kbd>Enter</kbd> or select **Send**.
-
    A new Chat conversation replaces the previous one.
 1. Under the Chat text box, turn off the **Agentic** toggle.
 1. To view all of your conversations, view the [Chat history](#view-the-chat-history).
@@ -388,7 +386,7 @@ Prerequisites:
 Different language models can be the source for GitLab Duo Chat.
 
 - On GitLab.com or GitLab Self-Managed, the default GitLab AI vendor models and
-  cloud-based AI Gateway that is hosted by GitLab.
+  cloud-based AI gateway that is hosted by GitLab.
 - On GitLab Self-Managed, in GitLab 17.9 and later, [GitLab Duo Self-Hosted with a supported self-hosted model](../../administration/gitlab_duo_self_hosted/_index.md). Self-hosted models maximize
   security and privacy by making sure nothing is sent to an external model. You can use GitLab AI vendor models, other supported language models, or bring your own compatible model.
 

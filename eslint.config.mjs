@@ -22,6 +22,7 @@ const NO_HARDCODED_URLS_OPTIONS = {
     'PROMO_URL',
     'CONTRIBUTE_URL',
     'DOCS_URL_IN_EE_DIR',
+    'CUSTOMERS_PORTAL_URL',
   ],
   allowedPatterns: ['\\/api\\/:version'],
   disallowedObjectProperties: ['relative_url_root'],
@@ -134,33 +135,33 @@ const baseNoRestrictedSyntax = [
   },
   {
     selector: 'Literal[value=/docs.gitlab.+\\u002Fee/]',
-    message: 'No hard coded url, use `DOCS_URL_IN_EE_DIR` in `~/constants`',
+    message: 'No hard coded url, use `DOCS_URL_IN_EE_DIR` in `jh_else_ce/lib/utils/url_utility`',
   },
   {
     selector: 'TemplateElement[value.cooked=/docs.gitlab.+\\u002Fee/]',
-    message: 'No hard coded url, use `DOCS_URL_IN_EE_DIR` in `~/constants`',
+    message: 'No hard coded url, use `DOCS_URL_IN_EE_DIR` in `jh_else_ce/lib/utils/url_utility`',
   },
   {
     selector: 'Literal[value=/(?=.*docs.gitlab.*)(?!.*\\u002Fee\\b.*)/]',
-    message: 'No hard coded url, use `DOCS_URL` in `~/constants`',
+    message: 'No hard coded url, use `DOCS_URL` in `jh_else_ce/lib/utils/url_utility`',
   },
   {
     selector: 'TemplateElement[value.cooked=/(?=.*docs.gitlab.*)(?!.*\\u002Fee\\b.*)/]',
-    message: 'No hard coded url, use `DOCS_URL` in `~/constants`',
+    message: 'No hard coded url, use `DOCS_URL` in `jh_else_ce/lib/utils/url_utility`',
   },
   {
     selector: 'Literal[value=/(?=.*about.gitlab.*)(?!.*\\u002Fblog\\b.*)/]',
-    message: 'No hard coded url, use `PROMO_URL` in `~/constants`',
+    message: 'No hard coded url, use `PROMO_URL` in `jh_else_ce/lib/utils/url_utility`',
   },
   {
     selector: 'TemplateElement[value.cooked=/(?=.*about.gitlab.*)(?!.*\\u002Fblog\\b.*)/]',
-    message: 'No hard coded url, use `PROMO_URL` in `~/constants`',
+    message: 'No hard coded url, use `PROMO_URL` in `jh_else_ce/lib/utils/url_utility`',
   },
   {
     selector:
       'TemplateLiteral[expressions.0.name=DOCS_URL] > TemplateElement[value.cooked=/\\u002Fjh|\\u002Fee/]',
     message:
-      '`/ee` or `/jh` path found in docs url, use `DOCS_URL_IN_EE_DIR` in `~/constants`',
+      '`/ee` or `/jh` path found in docs url, use `DOCS_URL_IN_EE_DIR` in `jh_else_ce/lib/utils/url_utility`',
   },
   {
     selector: "MemberExpression[object.type='ThisExpression'][property.name=/(\\$delete|\\$set)/]",
@@ -185,8 +186,6 @@ export default [
       'storybook/public',
       'spec/fixtures/**/*.graphql',
       'ee/frontend_islands/',
-      'app/assets/javascripts/lib/utils/path_helpers/*.js',
-      'ee/app/assets/javascripts/lib/utils/path_helpers/*.js',
     ],
   },
   ...compat.extends(...extendConfigs),
@@ -372,7 +371,7 @@ export default [
           object: 'window',
           property: 'open',
           message:
-            'Use `visitUrl` in `~/constants` to avoid cross-site leaks.',
+            'Use `visitUrl` in `jh_else_ce/lib/utils/url_utility` to avoid cross-site leaks.',
         },
         {
           object: 'window',
@@ -466,7 +465,6 @@ export default [
       'unicorn/no-array-callback-reference': 'off',
       'local-rules/require-valid-help-page-path': 'error',
       'local-rules/vue-require-valid-help-page-link-component': 'error',
-      'local-rules/vue-require-vue-constructor-name': 'error',
     },
   },
   {
@@ -486,7 +484,8 @@ export default [
             '^router-link$',
             '^router-view$',
             '^gl-emoji$',
-            'fe-island-duo-next'
+            'fe-island-duo-next',
+            'fe-island-visual-ci-editor',
           ],
         },
       ],
@@ -574,34 +573,34 @@ export default [
         {
           selector: 'Literal[value=/docs.gitlab.+\\u002Fee/]',
           message:
-            'No hard coded url, use `DOCS_URL_IN_EE_DIR` in `~/constants`',
+            'No hard coded url, use `DOCS_URL_IN_EE_DIR` in `jh_else_ce/lib/utils/url_utility`',
         },
         {
           selector: 'TemplateElement[value.cooked=/docs.gitlab.+\\u002Fee/]',
           message:
-            'No hard coded url, use `DOCS_URL_IN_EE_DIR` in `~/constants`',
+            'No hard coded url, use `DOCS_URL_IN_EE_DIR` in `jh_else_ce/lib/utils/url_utility`',
         },
         {
           selector: 'Literal[value=/(?=.*docs.gitlab.*)(?!.*\\u002Fee\\b.*)/]',
-          message: 'No hard coded url, use `DOCS_URL` in `~/constants`',
+          message: 'No hard coded url, use `DOCS_URL` in `jh_else_ce/lib/utils/url_utility`',
         },
         {
           selector: 'TemplateElement[value.cooked=/(?=.*docs.gitlab.*)(?!.*\\u002Fee\\b.*)/]',
-          message: 'No hard coded url, use `DOCS_URL` in `~/constants`',
+          message: 'No hard coded url, use `DOCS_URL` in `jh_else_ce/lib/utils/url_utility`',
         },
         {
           selector: 'Literal[value=/(?=.*about.gitlab.*)(?!.*\\u002Fblog\\b.*)/]',
-          message: 'No hard coded url, use `PROMO_URL` in `~/constants`',
+          message: 'No hard coded url, use `PROMO_URL` in `jh_else_ce/lib/utils/url_utility`',
         },
         {
           selector: 'TemplateElement[value.cooked=/(?=.*about.gitlab.*)(?!.*\\u002Fblog\\b.*)/]',
-          message: 'No hard coded url, use `PROMO_URL` in `~/constants`',
+          message: 'No hard coded url, use `PROMO_URL` in `jh_else_ce/lib/utils/url_utility`',
         },
         {
           selector:
             'TemplateLiteral[expressions.0.name=DOCS_URL] > TemplateElement[value.cooked=/\\u002Fjh|\\u002Fee/]',
           message:
-            '`/ee` or `/jh` path found in docs url, use `DOCS_URL_IN_EE_DIR` in `~/constants`',
+            '`/ee` or `/jh` path found in docs url, use `DOCS_URL_IN_EE_DIR` in `jh_else_ce/lib/utils/url_utility`',
         },
         {
           selector: 'CallExpression[callee.property.name=/(\\$delete|\\$set)/]',
@@ -721,7 +720,6 @@ export default [
       '@graphql-eslint/no-unused-fragments': 'error',
       '@graphql-eslint/no-duplicate-fields': 'error',
       'local-rules/graphql-require-feature-category': 'error',
-      'local-rules/graphql-require-valid-urgency': 'error',
     },
   },
   {

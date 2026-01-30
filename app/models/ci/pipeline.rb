@@ -734,10 +734,6 @@ module Ci
       stages.order(:position).pluck(:name)
     end
 
-    def ref_status_name
-      ci_ref&.status_name&.to_s
-    end
-
     def ref_exists?
       project.repository.ref_exists?(git_ref)
     rescue Gitlab::Git::Repository::NoRepository
@@ -1074,14 +1070,6 @@ module Ci
       @all_merge_requests ||=
         if merge_request?
           MergeRequest.where(id: merge_request_id)
-        elsif Feature.enabled?(:merge_request_diff_commits_dedup, project)
-          # When FF merge_request_diff_commits_dedup is enabled, commits SHAs are stored in
-          # `merge_request_commits_metadata` with `project_id` set to the MR's target_project_id.
-          merge_requests_for_source_project = MergeRequest.where(source_project_id: project_id, source_branch: ref)
-          target_project_ids = merge_requests_for_source_project.from_fork.pluck(:target_project_id)
-          target_project_ids << project_id
-
-          merge_requests_for_source_project.by_commit_sha(project, sha, target_project_ids)
         else
           MergeRequest.where(source_project_id: project_id, source_branch: ref)
             .by_commit_sha(project, sha)
@@ -1650,6 +1638,12 @@ module Ci
       end
     end
 
+    private
+
+    def add_message(severity, content)
+      messages.build(severity: severity, content: content, project_id: project_id)
+    end
+
     def merge_request_diff_sha
       return unless merge_request?
 
@@ -1658,12 +1652,6 @@ module Ci
       else
         sha
       end
-    end
-
-    private
-
-    def add_message(severity, content)
-      messages.build(severity: severity, content: content, project_id: project_id)
     end
 
     def push_details

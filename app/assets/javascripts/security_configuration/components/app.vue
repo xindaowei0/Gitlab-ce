@@ -47,13 +47,11 @@ export default {
     SectionLayout,
     GlButton,
     GlExperimentBadge,
+    UpgradeBanner: () =>
+      import('ee_component/security_configuration/components/upgrade_banner.vue'),
     UserCalloutDismisser,
     TrainingProviderList,
     RefTrackingList,
-    ScanProfileConfiguration: () =>
-      import(
-        'ee_component/security_configuration/components/scan_profiles/scan_profile_configuration.vue'
-      ),
     ContainerScanningForRegistryFeatureCard: () =>
       import(
         'ee_component/security_configuration/components/container_scanning_for_registry_feature_card.vue'
@@ -111,6 +109,9 @@ export default {
     };
   },
   computed: {
+    canUpgrade() {
+      return [...this.augmentedSecurityFeatures].some(({ available }) => !available);
+    },
     canViewCiHistory() {
       return Boolean(this.gitlabCiPresent && this.gitlabCiHistoryPath);
     },
@@ -135,9 +136,6 @@ export default {
         this.glFeatures?.securityContextLabels &&
         this.canReadAttributes
       );
-    },
-    shouldShowScannerProfiles() {
-      return this.glFeatures?.securityScanProfilesFeature;
     },
     trackedRefsHelpPagePath() {
       // Once the help page content is available, we can use the anchor to link to the specific section
@@ -211,6 +209,12 @@ export default {
 
     <page-heading :heading="$options.i18n.securityConfiguration" />
 
+    <user-callout-dismisser v-if="canUpgrade" feature-name="security_configuration_upgrade_banner">
+      <template #default="{ dismiss, shouldShowCallout }">
+        <upgrade-banner v-if="shouldShowCallout" @close="dismiss" />
+      </template>
+    </user-callout-dismisser>
+
     <gl-tabs
       content-class="gl-pt-0"
       data-testid="security-configuration-container"
@@ -228,22 +232,6 @@ export default {
           class="gl-mt-3"
           @dismiss="dismissAutoDevopsEnabledAlert"
         />
-
-        <section-layout
-          v-if="shouldShowScannerProfiles"
-          stacked
-          class="gl-border-b-0"
-          :heading="$options.i18n.securityProfiles"
-        >
-          <template #description>
-            <p>
-              {{ $options.i18n.securityProfilesDesc }}
-            </p>
-          </template>
-          <template #features>
-            <scan-profile-configuration />
-          </template>
-        </section-layout>
 
         <section-layout stacked class="gl-border-b-0" :heading="$options.i18n.securityTesting">
           <template #description>

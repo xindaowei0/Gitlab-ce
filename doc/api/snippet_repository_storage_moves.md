@@ -38,9 +38,7 @@ For other repository types see:
 - [Project repository storage moves API](project_repository_storage_moves.md).
 - [Group repository storage moves API](group_repository_storage_moves.md).
 
-## List all snippet repository storage moves
-
-Lists all snippet repository storage moves.
+## Retrieve all snippet repository storage moves
 
 ```plaintext
 GET /snippet_repository_storage_moves
@@ -83,9 +81,7 @@ Example response:
 ]
 ```
 
-## List all repository storage moves for a snippet
-
-Lists all repository storage moves for a specified snippet.
+## Retrieve all repository storage moves for a snippet
 
 ```plaintext
 GET /snippets/:snippet_id/repository_storage_moves
@@ -134,9 +130,7 @@ Example response:
 ]
 ```
 
-## Retrieve a snippet repository storage move
-
-Retrieves a specified snippet repository storage move.
+## Get a single snippet repository storage move
 
 ```plaintext
 GET /snippet_repository_storage_moves/:repository_storage_id
@@ -180,9 +174,7 @@ Example response:
 }
 ```
 
-## Retrieve a repository storage move for a snippet
-
-Retrieves a repository storage move for a specified snippet.
+## Get a single repository storage move for a snippet
 
 ```plaintext
 GET /snippets/:snippet_id/repository_storage_moves/:repository_storage_id
@@ -228,8 +220,6 @@ Example response:
 ```
 
 ## Schedule a repository storage move for a snippet
-
-Schedules a repository storage move for a specified snippet.
 
 ```plaintext
 POST /snippets/:snippet_id/repository_storage_moves

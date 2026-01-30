@@ -20,7 +20,7 @@ title: Merge requests API
 - `reference` [deprecated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/20354) in GitLab 12.7.
 - `merged_by` [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/350534) in GitLab 14.7.
 - `merge_status` [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/3169#note_1162532204) in favor of `detailed_merge_status` in GitLab 15.6.
-- `with_merge_status_recheck` [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/115948) in GitLab 15.11 [with a flag](../administration/feature_flags/_index.md) named `restrict_merge_status_recheck` to be ignored for requests from users with insufficient permissions. Disabled by default.
+- `with_merge_status_recheck` [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/115948) in GitLab 15.11 [with a flag](../administration/feature_flags/_index.md) named `restrict_merge_status_recheck` to be ignored for requests from users insufficient permissions. Disabled by default.
 - `approvals_before_merge` [deprecated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/119503) in GitLab 16.0.
 - `prepared_at` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/122001) in GitLab 16.1.
 - `merge_after` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/165092) in GitLab 17.5.
@@ -44,9 +44,9 @@ in API v5 in favor of the [Merge request approvals API](merge_request_approvals.
 
 ## List merge requests
 
-List all merge requests accessible to the authenticated user. By
-default, returns only merge requests created by the current user.
-Use `scope=all` to retrieve all merge requests.
+Get all merge requests the authenticated user has access to. By
+default it returns only merge requests created by the current user. To
+get all merge requests, use parameter `scope=all`.
 
 Use the `state` parameter to get only merge requests with a
 given state (`opened`, `closed`, `locked`, or `merged`) or all states (`all`).
@@ -371,7 +371,7 @@ Example response:
 
 ## List project merge requests
 
-List all merge requests for a project.
+Get all merge requests for this project.
 
 ```plaintext
 GET /projects/:id/merge_requests
@@ -406,7 +406,7 @@ Supported attributes:
 | `order_by`                      | string         | No       | Returns requests ordered by `created_at`, `title` or `updated_at` fields. Default is `created_at`. |
 | `reviewer_id`                   | integer        | No       | Returns merge requests which have the user as a [reviewer](../user/project/merge_requests/reviews/_index.md) with the given user `id`. `None` returns merge requests with no reviewers. `Any` returns merge requests with any reviewer. Mutually exclusive with `reviewer_username`.  |
 | `reviewer_username`             | string         | No       | Returns merge requests which have the user as a [reviewer](../user/project/merge_requests/reviews/_index.md) with the given `username`. `None` returns merge requests with no reviewers. `Any` returns merge requests with any reviewer. Mutually exclusive with `reviewer_id`. |
-| `scope`                         | string         | No       | Returns merge requests for the given scope: `created_by_me`, `assigned_to_me`, `reviews_for_me`, or `all`. `reviews_for_me` returns merge requests where the current user is assigned as a reviewer. |
+| `scope`                         | string         | No       | Returns merge requests for the given scope: `created_by_me`, `assigned_to_me`, or `all`. |
 | `search`                        | string         | No       | Search merge requests against their `title` and `description`. |
 | `sort`                          | string         | No       | Returns requests sorted in `asc` or `desc` order. Default is `desc`. |
 | `source_branch`                 | string         | No       | Returns merge requests with the given source branch. |
@@ -618,7 +618,7 @@ For important notes on response data, see [Merge requests list response notes](#
 
 ## List group merge requests
 
-List all merge requests for a group and its subgroups.
+Get all merge requests for this group and its subgroups.
 
 ```plaintext
 GET /groups/:id/merge_requests
@@ -931,9 +931,9 @@ Example response:
 
 For important notes on response data, see [Merge requests list response notes](#merge-requests-list-response-notes).
 
-## Retrieve a merge request
+## Get single MR
 
-Retrieve information about a merge request.
+Shows information about a single merge request.
 
 ```plaintext
 GET /projects/:id/merge_requests/:merge_request_iid
@@ -1188,7 +1188,7 @@ Example response:
   "milestone": null,
   "merge_when_pipeline_succeeds": false,
   "merge_status": "can_be_merged",
-  "detailed_merge_status": "mergeable",
+  "detailed_merge_status": "can_be_merged",
   "sha": "e82eb4a098e32c796079ca3915e07487fc4db24c",
   "merge_commit_sha": null,
   "squash_commit_sha": null,
@@ -1341,9 +1341,9 @@ The `prepared_at` field populates one time, only after these steps complete:
 
 The `prepared_at` field does not update if more changes are added to the merge request.
 
-## Retrieve merge request participants
+## Get single merge request participants
 
-Retrieve participants for a merge request.
+Get a list of merge request participants.
 
 ```plaintext
 GET /projects/:id/merge_requests/:merge_request_iid/participants
@@ -1379,9 +1379,9 @@ Example response:
 ]
 ```
 
-## Retrieve merge request reviewers
+## Get single merge request reviewers
 
-Retrieve reviewers for a merge request.
+Get a list of merge request reviewers.
 
 ```plaintext
 GET /projects/:id/merge_requests/:merge_request_iid/reviewers
@@ -1425,9 +1425,9 @@ Example response:
 ]
 ```
 
-## Retrieve merge request commits
+## Get single merge request commits
 
-Retrieve commits for a merge request.
+Get a list of merge request commits.
 
 ```plaintext
 GET /projects/:id/merge_requests/:merge_request_iid/commits
@@ -1508,13 +1508,16 @@ Example response:
 ]
 ```
 
-## Retrieve merge request dependencies
+## Get merge request dependencies
 
-Retrieve dependencies that must be resolved before a merge request can be merged.
+Shows information about the merge request dependencies that must be resolved before merging.
 
-> [!note]
-> If the user does not have access to the blocking merge request, no `blocking_merge_request`
-> attribute is returned.
+{{< alert type="note" >}}
+
+If the user does not have access to the blocking merge request, no `blocking_merge_request`
+attribute is returned.
+
+{{< /alert >}}
 
 ```plaintext
 GET /projects/:id/merge_requests/:merge_request_iid/blocks
@@ -1807,36 +1810,17 @@ POST /projects/:id/merge_requests/:merge_request_iid/blocks
 
 Supported attributes:
 
-| Attribute                    | Type              | Required    | Description |
-|------------------------------|-------------------|-------------|-------------|
-| `id`                         | integer or string | Yes         | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) owned by the authenticated user. |
-| `merge_request_iid`          | integer           | Yes         | The internal ID of the merge request to be blocked. |
-| `blocking_merge_request_id`  | integer           | Conditional | The global ID of the blocking merge request. Required if `blocking_merge_request_iid` is not provided. |
-| `blocking_merge_request_iid` | integer           | Conditional | The IID of the blocking merge request. Required if `blocking_merge_request_id` is not provided. |
-| `blocking_project_id`        | integer or string | No          | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) that contains the blocking merge request. Required when `blocking_merge_request_iid` refers to a merge request in a different project. Defaults to the current project. |
+| Attribute                   | Type              | Required | Description |
+|-----------------------------|-------------------|----------|-------------|
+| `id`                        | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) owned by the authenticated user. |
+| `merge_request_iid`         | integer           | Yes      | The internal ID of the merge request. |
+| `blocking_merge_request_id` | integer           | Yes      | The internal ID of the blocking merge request. |
 
-Example request using IID (same project):
+Example request:
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/1/merge_requests/1/blocks?blocking_merge_request_iid=2"
-```
-
-Example request using IID (cross-project):
-
-```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/1/merge_requests/1/blocks?blocking_merge_request_iid=5&blocking_project_id=2"
-```
-
-Example request using global ID (legacy method):
-
-```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/1/merge_requests/1/blocks?blocking_merge_request_id=12345"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
+  --url "https://gitlab.example.com/api/v4/projects/1/merge_requests/1/blocks?blocking_merge_request_id=2"
 ```
 
 Returns:
@@ -1966,9 +1950,9 @@ Example response:
 }
 ```
 
-## Retrieve blocked merge requests
+## Get merge request blocked MRs
 
-Retrieve merge requests blocked by a merge request.
+Shows information about the merge requests blocked by the current merge request.
 
 ```plaintext
 GET /projects/:id/merge_requests/:merge_request_iid/blockees
@@ -2160,15 +2144,18 @@ Example response:
 ]
 ```
 
-## Retrieve merge request changes
+## Get single merge request changes
 
-> [!warning]
-> This endpoint was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/322117) in GitLab 15.7
-> and [is scheduled for removal](rest/deprecations.md) in API v5. Use the
-> [List merge request diffs](#list-merge-request-diffs) endpoint instead.
-> <!-- Do not remove line until endpoint is actually removed -->
+{{< alert type="warning" >}}
 
-Retrieve information about a merge request, including its files and changes.
+This endpoint was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/322117) in GitLab 15.7
+and [is scheduled for removal](rest/deprecations.md) in API v5. Use the
+[List merge request diffs](#list-merge-request-diffs) endpoint instead.
+<!-- Do not remove line until endpoint is actually removed -->
+
+{{< /alert >}}
+
+Shows information about the merge request including its files and changes.
 
 ```plaintext
 GET /projects/:id/merge_requests/:merge_request_iid/changes
@@ -2257,7 +2244,7 @@ Example response:
   },
   "merge_when_pipeline_succeeds": true,
   "merge_status": "can_be_merged",
-  "detailed_merge_status": "mergeable",
+  "detailed_merge_status": "can_be_merged",
   "subscribed" : true,
   "sha": "8888888888888888888888888888888888888888",
   "merge_commit_sha": null,
@@ -2384,9 +2371,12 @@ Example response:
 ]
 ```
 
-> [!note]
-> This endpoint is subject to [Merge requests diff limits](../administration/instance_limits.md#diff-limits).
-> Merge requests that exceed the diff limits return limited results.
+{{< alert type="note" >}}
+
+This endpoint is subject to [Merge requests diff limits](../administration/instance_limits.md#diff-limits).
+Merge requests that exceed the diff limits return limited results.
+
+{{< /alert >}}
 
 ## Show merge request raw diffs
 
@@ -2445,13 +2435,16 @@ index e02d9eea1852f19fe5311acda6aa17465eeb422e..f32b38585398a18fea75c11d7b8ebb73
      before { authenticate_non_get! }
 ```
 
-> [!note]
-> This endpoint is subject to [Merge requests diff limits](../administration/instance_limits.md#diff-limits).
-> Merge requests that exceed the diff limits return limited results.
+{{< alert type="note" >}}
+
+This endpoint is subject to [Merge requests diff limits](../administration/instance_limits.md#diff-limits).
+Merge requests that exceed the diff limits return limited results.
+
+{{< /alert >}}
 
 ## List merge request pipelines
 
-List all pipelines for a merge request.
+Get a list of merge request pipelines.
 
 ```plaintext
 GET /projects/:id/merge_requests/:merge_request_iid/pipelines
@@ -2545,9 +2538,9 @@ Example response:
 }
 ```
 
-## Create a merge request
+## Create MR
 
-Create a new merge request.
+Creates a new merge request.
 
 ```plaintext
 POST /projects/:id/merge_requests
@@ -2702,9 +2695,9 @@ Example response:
 
 For important notes on response data, see [Single merge request response notes](#single-merge-request-response-notes).
 
-## Update a merge request
+## Update MR
 
-Update an existing merge request.
+Updates an existing merge request. You can change the target branch, title, or even close the MR.
 
 ```plaintext
 PUT /projects/:id/merge_requests/:merge_request_iid
@@ -2879,7 +2872,7 @@ For important notes on response data, see [Single merge request response notes](
 
 ## Delete a merge request
 
-Delete a merge request. Only administrators and project owners can delete merge requests.
+Only for administrators and project owners. Deletes the merge request in question.
 
 ```plaintext
 DELETE /projects/:id/merge_requests/:merge_request_iid
@@ -2913,7 +2906,7 @@ Supported attributes:
 | `auto_merge`                   | boolean           | No       | If `true`, the merge request merges when the pipeline succeeds. |
 | `merge_commit_message`         | string            | No       | Custom merge commit message. |
 | `merge_when_pipeline_succeeds` | boolean           | No       | [Deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/521291) in GitLab 17.11. Use `auto_merge` instead. |
-| `sha`                          | string            | No       | If present, this SHA must match the HEAD of the source branch. Use to ensure that only reviewed commits are merged. |
+| `sha`                          | string            | No       | If present, then this SHA must match the HEAD of the source branch, otherwise the merge fails. |
 | `should_remove_source_branch`  | boolean           | No       | If `true`, removes the source branch. |
 | `squash_commit_message`        | string            | No       | Custom squash commit message. |
 | `squash`                       | boolean           | No       | If `true`, squash all commits into a single commit on merge. |
@@ -3311,7 +3304,7 @@ If the request is added to the queue successfully, the response contains:
 }
 ```
 
-You can poll the [Retrieve a merge request](#retrieve-a-merge-request) endpoint with the
+You can poll the [Get single MR](#get-single-mr) endpoint with the
 `include_rebase_in_progress` parameter to check the status of the
 asynchronous request.
 
@@ -3349,7 +3342,7 @@ The [notes](notes.md) resource creates comments.
 
 ## List issues that close on merge
 
-List issues that would close when a merge request is merged.
+Get all the issues that would close by merging the provided merge request.
 
 ```plaintext
 GET /projects/:id/merge_requests/:merge_request_iid/closes_issues
@@ -3509,7 +3502,7 @@ Example response when you use an external issue tracker, like Jira:
 
 ## List issues related to the merge request
 
-List issues related to a merge request from its title, description, commit messages, comments, and discussions.
+Get all the related issues from title, description, commit messages, comments, and discussions of the merge request.
 
 ```plaintext
 GET /projects/:id/merge_requests/:merge_request_iid/related_issues
@@ -4043,9 +4036,9 @@ Example response:
 }
 ```
 
-## Retrieve merge request diff versions
+## Get merge request diff versions
 
-Retrieve diff versions for a merge request.
+Get a list of merge request diff versions.
 
 ```plaintext
 GET /projects/:id/merge_requests/:merge_request_iid/versions
@@ -4098,7 +4091,7 @@ Example response:
 | `head_commit_sha`  | The HEAD commit of the source branch.                                               |
 | `start_commit_sha` | The HEAD commit SHA of the target branch when this version of the diff was created. |
 
-## Retrieve a merge request diff version
+## Get a single merge request diff version
 
 {{< history >}}
 
@@ -4106,7 +4099,7 @@ Example response:
 
 {{< /history >}}
 
-Retrieve a specific diff version for a merge request.
+Get a single merge request diff version.
 
 ```plaintext
 GET /projects/:id/merge_requests/:merge_request_iid/versions/:version_id
@@ -4372,9 +4365,7 @@ Example response:
 }
 ```
 
-## Retrieve time tracking statistics
-
-Retrieve time tracking statistics for a merge request.
+## Get time tracking stats
 
 ```plaintext
 GET /projects/:id/merge_requests/:merge_request_iid/time_stats

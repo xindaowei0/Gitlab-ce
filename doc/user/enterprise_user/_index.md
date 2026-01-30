@@ -88,14 +88,17 @@ To add a custom domain for a group:
 
 After successful verification, the domain status changes to **Verified** and can be used for enterprise user management.
 
-> [!note]
-> Generally, DNS propagation completes in a few minutes, but can take up to 24 hours.
-> Until it completes, the domain remains unverified in GitLab.
-> 
-> If the domain is still unverified after seven days, GitLab automatically removes the domain.
-> 
-> After verification, GitLab periodically reverifies the domain. To avoid potential issues,
-> maintain the `TXT` record on your domain provider.
+{{< alert type="note" >}}
+
+Generally, DNS propagation completes in a few minutes, but can take up to 24 hours.
+Until it completes, the domain remains unverified in GitLab.
+
+If the domain is still unverified after seven days, GitLab automatically removes the domain.
+
+After verification, GitLab periodically reverifies the domain. To avoid potential issues,
+maintain the `TXT` record on your domain provider.
+
+{{< /alert >}}
 
 ### View group domains
 
@@ -239,7 +242,7 @@ The new email address must be from a verified domain. If your organization has n
 domains, your enterprise users cannot change their primary email address.
 
 Group Owners can modify the email address for enterprise users in their group with the
-[group enterprise users API](../../api/group_enterprise_users.md#update-an-enterprise-user).
+[group enterprise users API](../../api/group_enterprise_users.md#modify-an-enterprise-user).
 
 Only GitLab support can change the primary email address to an email address from a
 non-verified domain. This action [releases the enterprise user](#release-an-enterprise-user).
@@ -257,7 +260,7 @@ the user, you can choose to either:
 
 - Permanently delete the user and their
   [contributions](../../user/profile/account/delete_account.md#associated-records).
-- Keep their contributions and transfer them to a ghost user.
+- Keep their contributions and transfer them to a system-wide ghost user account.
 
 ### Release an enterprise user
 

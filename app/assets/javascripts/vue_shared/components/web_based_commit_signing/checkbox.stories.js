@@ -4,9 +4,9 @@ export default {
   component: WebBasedCommitSigningCheckbox,
   title: 'vue_shared/web_based_commit_signing/checkbox',
   argTypes: {
-    initialValue: {
+    isChecked: {
       control: 'boolean',
-      description: 'Initial checkbox state',
+      description: 'Current setting state',
     },
     hasGroupPermissions: {
       control: 'boolean',
@@ -18,15 +18,11 @@ export default {
     },
     isGroupLevel: {
       control: 'boolean',
-      description: 'Whether this is a group-level setting',
+      description: 'Whether the setting is inherited from group level',
     },
-    groupWebBasedCommitSigningEnabled: {
+    disabled: {
       control: 'boolean',
-      description: 'Whether web based commit signing is enabled at group level (project only)',
-    },
-    fullPath: {
-      control: 'text',
-      description: 'Full path of the group or project',
+      description: 'Whether checkbox is disabled',
     },
   },
 };
@@ -35,63 +31,35 @@ const Template = (args, { argTypes }) => ({
   components: { WebBasedCommitSigningCheckbox },
   props: Object.keys(argTypes),
   template: `
-    <web-based-commit-signing-checkbox v-bind="$props" />
+    <web-based-commit-signing-checkbox
+      v-bind="$props"
+      @update:model-value="value = $event"
+    />
   `,
 });
 
-export const GroupLevel = Template.bind({});
-GroupLevel.args = {
-  initialValue: false,
-  hasGroupPermissions: true,
-  groupSettingsRepositoryPath: '/groups/my-group/-/settings/repository',
-  isGroupLevel: true,
-  fullPath: 'my-group',
-};
-
-export const GroupLevelChecked = Template.bind({});
-GroupLevelChecked.args = {
-  initialValue: true,
-  hasGroupPermissions: true,
-  groupSettingsRepositoryPath: '/groups/my-group/-/settings/repository',
-  isGroupLevel: true,
-  fullPath: 'my-group',
-};
-
-export const GroupLevelNoPermissions = Template.bind({});
-GroupLevelNoPermissions.args = {
-  initialValue: false,
-  hasGroupPermissions: false,
-  groupSettingsRepositoryPath: '/groups/my-group/-/settings/repository',
-  isGroupLevel: true,
-  fullPath: 'my-group',
-};
-
-export const ProjectLevel = Template.bind({});
-ProjectLevel.args = {
-  initialValue: false,
-  hasGroupPermissions: true,
-  groupSettingsRepositoryPath: '/groups/my-group/-/settings/repository',
-  isGroupLevel: false,
-  groupWebBasedCommitSigningEnabled: false,
-  fullPath: 'my-group/my-project',
-};
-
-export const ProjectLevelGroupEnabled = Template.bind({});
-ProjectLevelGroupEnabled.args = {
-  initialValue: false,
-  hasGroupPermissions: true,
-  groupSettingsRepositoryPath: '/groups/my-group/-/settings/repository',
-  isGroupLevel: false,
-  groupWebBasedCommitSigningEnabled: true,
-  fullPath: 'my-group/my-project',
-};
-
-export const ProjectLevelNoPermissions = Template.bind({});
-ProjectLevelNoPermissions.args = {
-  initialValue: false,
+export const Default = Template.bind({});
+Default.args = {
+  isChecked: false,
   hasGroupPermissions: false,
   groupSettingsRepositoryPath: '/groups/my-group/-/settings/repository',
   isGroupLevel: false,
-  groupWebBasedCommitSigningEnabled: false,
-  fullPath: 'my-group/my-project',
+  disabled: false,
+};
+
+export const WithGroupInheritance = Template.bind({});
+WithGroupInheritance.args = {
+  isChecked: false,
+  hasGroupPermissions: false,
+  groupSettingsRepositoryPath: '/groups/my-group/-/settings/repository',
+  isGroupLevel: true,
+  disabled: false,
+};
+
+export const Disabled = Template.bind({});
+Disabled.args = {
+  isChecked: false,
+  hasGroupPermissions: false,
+  groupSettingsRepositoryPath: '/groups/my-group/-/settings/repository',
+  disabled: true,
 };

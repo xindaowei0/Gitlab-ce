@@ -1,4 +1,5 @@
 import { nextTick } from 'vue';
+import { GlSkeletonLoader } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import CommitInfo from '~/repository/components/commit_info.vue';
 import BlameInfo from '~/vue_shared/components/source_viewer/components/blame_info.vue';
@@ -7,13 +8,9 @@ import { BLAME_DATA_MOCK } from '../mock_data';
 describe('BlameInfo component', () => {
   let wrapper;
 
-  const createComponent = (props = {}) => {
+  const createComponent = () => {
     wrapper = shallowMountExtended(BlameInfo, {
-      propsData: {
-        blameInfo: BLAME_DATA_MOCK,
-        projectPath: 'gitlab-org/gitlab',
-        ...props,
-      },
+      propsData: { blameInfo: BLAME_DATA_MOCK },
     });
   };
 
@@ -22,6 +19,7 @@ describe('BlameInfo component', () => {
   });
 
   const findCommitInfoComponents = () => wrapper.findAllComponents(CommitInfo);
+  const findSkeletonLoader = () => wrapper.findComponent(GlSkeletonLoader);
 
   const findBlameWrappers = () => wrapper.findAll('.blame-commit-wrapper');
 
@@ -31,12 +29,11 @@ describe('BlameInfo component', () => {
 
   it.each(BLAME_DATA_MOCK)(
     'sets the correct data and positioning for the commitInfo',
-    ({ commit, index, blameOffset, previousPath }) => {
+    ({ commit, commitData, index, blameOffset }) => {
       const commitInfoComponent = findCommitInfoComponents().at(index);
 
       expect(commitInfoComponent.props('commit')).toEqual(commit);
-      expect(commitInfoComponent.props('previousPath')).toBe(previousPath);
-      expect(commitInfoComponent.props('projectPath')).toBe('gitlab-org/gitlab');
+      expect(commitInfoComponent.props('prevBlameLink')).toBe(commitData?.projectBlameLink || null);
       expect(commitInfoComponent.element.style.top).toBe(blameOffset);
     },
   );
@@ -91,6 +88,44 @@ describe('BlameInfo component', () => {
 
         expect(wrappers).toHaveLength(4);
       });
+    });
+  });
+
+  describe('skeleton loader', () => {
+    it('renders skeleton loaders when loading with no data', () => {
+      wrapper = shallowMountExtended(BlameInfo, {
+        propsData: {
+          blameInfo: [],
+          isBlameLoading: true,
+        },
+      });
+
+      expect(findSkeletonLoader().exists()).toBe(true);
+      expect(findCommitInfoComponents()).toHaveLength(0);
+    });
+
+    it('does not render skeleton loader when loading is false', () => {
+      wrapper = shallowMountExtended(BlameInfo, {
+        propsData: {
+          blameInfo: BLAME_DATA_MOCK,
+          isBlameLoading: false,
+        },
+      });
+
+      expect(findSkeletonLoader().exists()).toBe(false);
+      expect(findCommitInfoComponents()).toHaveLength(BLAME_DATA_MOCK.length);
+    });
+
+    it('does not render skeleton loader when data exists even if loading', () => {
+      wrapper = shallowMountExtended(BlameInfo, {
+        propsData: {
+          blameInfo: BLAME_DATA_MOCK,
+          isBlameLoading: true,
+        },
+      });
+
+      expect(findSkeletonLoader().exists()).toBe(false);
+      expect(findCommitInfoComponents()).toHaveLength(BLAME_DATA_MOCK.length);
     });
   });
 });

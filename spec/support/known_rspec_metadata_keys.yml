@@ -1,5 +1,6 @@
 - :absolute_file_path
 - :active_context
+- :add_ci_connection
 - :aggregate_failures
 - :allow_forgery_protection
 - :allow_rich_text_editor_for_new_users
@@ -8,7 +9,6 @@
 - :api
 - :assume_throttled
 - :aws_s3
-- :background_operation
 - :block
 - :broken_storage
 - :capybara_ignore_server_errors
