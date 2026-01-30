@@ -4,5 +4,7 @@ description: Grants the ability to create packages
 permissions:
   - authorize_helm_chart
   - upload_helm_chart
+  - authorize_generic_package
+  - publish_generic_package
 boundaries:
   - project

@@ -1,0 +1,5 @@
+---
+name: publish_generic_package
+description: Grants the ability to publish generic packages
+boundaries:
+  - project
