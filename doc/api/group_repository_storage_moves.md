@@ -46,9 +46,7 @@ APIs are also available to move other types of repositories:
 - [Project repository storage moves API](project_repository_storage_moves.md).
 - [Snippet repository storage moves API](snippet_repository_storage_moves.md).
 
-## List all group repository storage moves
-
-Lists all group repository storage moves for an instance.
+## Retrieve all group repository storage moves
 
 ```plaintext
 GET /group_repository_storage_moves
@@ -83,9 +81,9 @@ Example response:
 ]
 ```
 
-## List all repository storage moves for a group
+## Retrieve all repository storage moves for a single group
 
-Lists all repository storage moves for a specified group.
+To retrieve all the repository storage moves for a single group you can use the following endpoint:
 
 ```plaintext
 GET /groups/:group_id/repository_storage_moves
@@ -126,9 +124,10 @@ Example response:
 ]
 ```
 
-## Retrieve a group repository storage move
+## Get a single group repository storage move
 
-Retrieves a specified group repository storage move.
+To retrieve a single repository storage move throughout all the existing repository
+storage moves, you can use the following endpoint:
 
 ```plaintext
 GET /group_repository_storage_moves/:repository_storage_id
@@ -164,9 +163,10 @@ Example response:
 }
 ```
 
-## Retrieve a repository storage move for a group
+## Get a single repository storage move for a group
 
-Retrieves a specified repository storage move for a group.
+Given a group, you can retrieve a specific repository storage move for that group,
+through the following endpoint:
 
 ```plaintext
 GET /groups/:group_id/repository_storage_moves/:repository_storage_id
@@ -203,9 +203,9 @@ Example response:
 }
 ```
 
-## Create a group repository storage move
+## Schedule a repository storage move for a group
 
-Creates a group repository storage move for a specified group. This endpoint:
+Schedules a repository storage move for a group. This endpoint:
 
 - Moves only group Wiki repositories.
 - Doesn't move repositories for projects in a group. To schedule project moves, use the [Project repository storage moves](project_repository_storage_moves.md) API.
@@ -247,9 +247,10 @@ Example response:
 }
 ```
 
-## Create group repository storage moves for a storage shard
+## Schedule repository storage moves for all groups on a storage shard
 
-Creates repository storage moves for all groups on a specified storage shard.
+Schedules repository storage moves for each group repository stored on the source storage shard.
+This endpoint migrates all groups at once.
 
 ```plaintext
 POST /group_repository_storage_moves
