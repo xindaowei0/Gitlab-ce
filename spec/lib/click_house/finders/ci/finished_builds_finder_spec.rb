@@ -15,4 +15,5 @@ RSpec.describe ClickHouse::Finders::Ci::FinishedBuildsFinder, :click_house, :fre
   it_behaves_like 'finished builds finder filters'
   it_behaves_like 'finished builds finder method chaining'
   it_behaves_like 'finished builds finder execution'
+  # test
 end

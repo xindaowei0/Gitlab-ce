@@ -160,6 +160,7 @@ RSpec.describe ClickHouse::Finders::Ci::FinishedBuildsDeduplicatedFinder, :click
     end
   end
 
+  # test
   describe '#filter_by_job_name with HAVING' do
     it 'applies job name filter via HAVING clause' do
       sql = instance.for_project(project.id)

@@ -25888,6 +25888,9 @@ msgstr ""
 msgid "DuoAgentPlatform|Session triggered"
 msgstr ""
 
+msgid "DuoAgentPlatform|Show tool details"
+msgstr ""
+
 msgid "DuoAgentPlatform|Triggered"
 msgstr ""
 
@@ -34736,9 +34739,6 @@ msgid "Help translate GitLab into your language"
 msgstr ""
 
 msgid "Help translate to your language"
-msgstr ""
-
-msgid "Help us improve the merge train visualization by sharing your feedback with us."
 msgstr ""
 
 msgid "Helpful"
@@ -68150,9 +68150,6 @@ msgid "Telephone number"
 msgstr ""
 
 msgid "Tell us about your company"
-msgstr ""
-
-msgid "Tell us what you think"
 msgstr ""
 
 msgid "Template"
