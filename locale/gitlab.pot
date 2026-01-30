@@ -27393,9 +27393,6 @@ msgstr ""
 msgid "Enable searching"
 msgstr ""
 
-msgid "Enable security training"
-msgstr ""
-
 msgid "Enable two-factor authentication"
 msgstr ""
 
@@ -54687,9 +54684,6 @@ msgstr ""
 msgid "Promotions|Add Group Webhooks and GitLab Enterprise Edition."
 msgstr ""
 
-msgid "Promotions|Better Protected Branches"
-msgstr ""
-
 msgid "Promotions|Burndown Charts are visual representations of the progress of completing a milestone. At a glance, you see the current state for the completion a given milestone. Without them, you would have to organize the data from the milestone and plot it yourself to have the same sense of progress."
 msgstr ""
 
@@ -54717,9 +54711,6 @@ msgstr ""
 msgid "Promotions|Dismiss burndown charts promotion"
 msgstr ""
 
-msgid "Promotions|Dismiss repository features promotion"
-msgstr ""
-
 msgid "Promotions|Don't show me this again"
 msgstr ""
 
@@ -54738,9 +54729,6 @@ msgstr ""
 msgid "Promotions|Improve milestones with Burndown Charts."
 msgstr ""
 
-msgid "Promotions|Improve repositories with GitLab Enterprise Edition."
-msgstr ""
-
 msgid "Promotions|Improve search with Advanced Search and GitLab Enterprise Edition."
 msgstr ""
 
@@ -54751,18 +54739,6 @@ msgid "Promotions|Merge request approvals"
 msgstr ""
 
 msgid "Promotions|Not now, thanks!"
-msgstr ""
-
-msgid "Promotions|Push rules"
-msgstr ""
-
-msgid "Promotions|Push rules are defined per project so you can have different rules applied to different projects depends on your needs."
-msgstr ""
-
-msgid "Promotions|Repository Mirroring"
-msgstr ""
-
-msgid "Promotions|Repository Mirroring is a way to mirror repositories from external sources. It can be used to mirror all branches, tags, and commits that you have in your repository."
 msgstr ""
 
 msgid "Promotions|See the other features in the %{subscription_link}"
@@ -54804,9 +54780,6 @@ msgstr ""
 msgid "Promotions|Upgrade your plan to improve milestones with Burndown Charts."
 msgstr ""
 
-msgid "Promotions|Upgrade your plan to improve repositories"
-msgstr ""
-
 msgid "Promotions|Use GitLab Mobile DevOps to quickly build, sign, and release native and cross-platform mobile apps for Android and iOS using GitLab CI/CD."
 msgstr ""
 
@@ -54820,9 +54793,6 @@ msgid "Promotions|Weighting your issue"
 msgstr ""
 
 msgid "Promotions|When you have a lot of issues, it can be hard to get an overview. By adding a weight to your issues, you can get a better idea of the effort, cost, required time, or value of each, and so better manage them."
-msgstr ""
-
-msgid "Promotions|You can restrict access to protected branches by choosing a role (Maintainers, Developers) as well as certain users."
 msgstr ""
 
 msgid "Prompt cache"
@@ -55893,9 +55863,6 @@ msgid "Reduce incident management alert volume (for example, if too many issues 
 msgstr ""
 
 msgid "Reduce project visibility"
-msgstr ""
-
-msgid "Reduce risk and triage fewer vulnerabilities with security training"
 msgstr ""
 
 msgid "Reference"
@@ -64051,13 +64018,7 @@ msgstr[1] ""
 msgid "SecurityTrackedRefs|tag"
 msgstr ""
 
-msgid "SecurityTraining|Enable security training to learn how to fix vulnerabilities. View security training from selected educational providers relevant to the detected vulnerability."
-msgstr ""
-
 msgid "SecurityTraining|Primary Training"
-msgstr ""
-
-msgid "SecurityTraining|Resolve with security training"
 msgstr ""
 
 msgid "SecurityTraining|Training from this partner takes precedence when more than one training partner is enabled."
