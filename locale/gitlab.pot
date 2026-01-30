@@ -70025,9 +70025,6 @@ msgstr ""
 msgid "This is an automated message. Please don't reply to this message."
 msgstr ""
 
-msgid "This is an experimental feature developed by GitLab Incubation Engineering."
-msgstr ""
-
 msgid "This is really just a warning"
 msgstr ""
 
@@ -76699,9 +76696,6 @@ msgstr ""
 msgid "We heard back from your device. You have been authenticated."
 msgstr ""
 
-msgid "We invite you to %{featureLinkStart}request a feature%{featureLinkEnd}, %{bugLinkStart}report a bug%{bugLinkEnd} or %{feedbackLinkStart}share feedback%{feedbackLinkEnd}"
-msgstr ""
-
 msgid "We recommend a work email address."
 msgstr ""
 
@@ -78299,6 +78293,9 @@ msgstr ""
 msgid "WorkItem|Edit type name and icon"
 msgstr ""
 
+msgid "WorkItem|Edit view"
+msgstr ""
+
 msgid "WorkItem|Edit work item"
 msgstr ""
 
@@ -79225,6 +79222,9 @@ msgid "WorkItem|Use work items (also known as tickets or stories on other platfo
 msgstr ""
 
 msgid "WorkItem|View current version"
+msgstr ""
+
+msgid "WorkItem|View has been saved."
 msgstr ""
 
 msgid "WorkItem|View on a roadmap"
