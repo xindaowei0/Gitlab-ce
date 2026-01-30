@@ -12880,9 +12880,6 @@ msgstr ""
 msgid "Branches|Please type the following to confirm: %{codeStart}delete%{codeEnd}."
 msgstr ""
 
-msgid "Branches|See all branch-related settings together with branch rules"
-msgstr ""
-
 msgid "Branches|Show active branches"
 msgstr ""
 
@@ -12935,9 +12932,6 @@ msgid "Branches|Yes, delete protected branch"
 msgstr ""
 
 msgid "Branches|You are about to %{strongStart}delete all branches%{strongEnd} that were merged into %{codeStart}%{defaultBranch}%{codeEnd}."
-msgstr ""
-
-msgid "Branches|You can now find an overview of settings for protected branches, merge request approvals, status checks, and security approvals conveniently in one spot."
 msgstr ""
 
 msgid "Branches|You're about to permanently delete the branch %{branchName}."
@@ -34422,12 +34416,6 @@ msgstr ""
 msgid "Groups|Groups that are archived or pending deletion will appear here."
 msgstr ""
 
-msgid "Groups|Learn more about subgroups"
-msgstr ""
-
-msgid "Groups|Members, projects, trials, and paid subscriptions are tied to a specific top-level group. If you are already a member of a top-level group, you can create a subgroup so your new work is part of your existing top-level group. Do you want to create a subgroup instead?"
-msgstr ""
-
 msgid "Groups|Must start with letter, digit, emoji, or underscore. Can also contain periods, dashes, spaces, and parentheses."
 msgstr ""
 
@@ -34480,9 +34468,6 @@ msgid "Groups|You don't have any active groups yet."
 msgstr ""
 
 msgid "Groups|You don't have any inactive groups."
-msgstr ""
-
-msgid "Groups|You're creating a new top-level group"
 msgstr ""
 
 msgid "Groups|Your group name must not contain a period if you intend to use SCIM integration, as it can lead to errors."
@@ -70025,9 +70010,6 @@ msgstr ""
 msgid "This is an automated message. Please don't reply to this message."
 msgstr ""
 
-msgid "This is an experimental feature developed by GitLab Incubation Engineering."
-msgstr ""
-
 msgid "This is really just a warning"
 msgstr ""
 
@@ -75213,6 +75195,9 @@ msgstr ""
 msgid "Virtual registry"
 msgstr ""
 
+msgid "Virtual registry|Upstream not found."
+msgstr ""
+
 msgid "VirtualRegistries|API endpoints rate limit"
 msgstr ""
 
@@ -75408,6 +75393,9 @@ msgstr ""
 msgid "VirtualRegistry|Connection successful."
 msgstr ""
 
+msgid "VirtualRegistry|Container"
+msgstr ""
+
 msgid "VirtualRegistry|Container virtual registries"
 msgstr ""
 
@@ -75427,6 +75415,9 @@ msgid "VirtualRegistry|Create registry"
 msgstr ""
 
 msgid "VirtualRegistry|Create upstream"
+msgstr ""
+
+msgid "VirtualRegistry|Delete Container upstream cache entry?"
 msgstr ""
 
 msgid "VirtualRegistry|Delete Maven registry"
@@ -76697,9 +76688,6 @@ msgid "We have detected that your message might be composed against %{linkStart}
 msgstr ""
 
 msgid "We heard back from your device. You have been authenticated."
-msgstr ""
-
-msgid "We invite you to %{featureLinkStart}request a feature%{featureLinkEnd}, %{bugLinkStart}report a bug%{bugLinkEnd} or %{feedbackLinkStart}share feedback%{feedbackLinkEnd}"
 msgstr ""
 
 msgid "We recommend a work email address."
