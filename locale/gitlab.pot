@@ -2950,19 +2950,13 @@ msgstr ""
 msgid "AICatalog|Is visible only to users with at least the Developer role for this project, and to users with the Owner role for the top-level group."
 msgstr ""
 
-msgid "AICatalog|Is visible to everyone, including users outside your organization."
+msgid "AICatalog|Is visible to all users."
 msgstr ""
 
 msgid "AICatalog|Learn more about foundational agents"
 msgstr ""
 
 msgid "AICatalog|Learn more about foundational flows"
-msgstr ""
-
-msgid "AICatalog|Make %{itemType} public?"
-msgstr ""
-
-msgid "AICatalog|Make public"
 msgstr ""
 
 msgid "AICatalog|Manage agent settings."
@@ -12880,6 +12874,9 @@ msgstr ""
 msgid "Branches|Please type the following to confirm: %{codeStart}delete%{codeEnd}."
 msgstr ""
 
+msgid "Branches|See all branch-related settings together with branch rules"
+msgstr ""
+
 msgid "Branches|Show active branches"
 msgstr ""
 
@@ -12932,6 +12929,9 @@ msgid "Branches|Yes, delete protected branch"
 msgstr ""
 
 msgid "Branches|You are about to %{strongStart}delete all branches%{strongEnd} that were merged into %{codeStart}%{defaultBranch}%{codeEnd}."
+msgstr ""
+
+msgid "Branches|You can now find an overview of settings for protected branches, merge request approvals, status checks, and security approvals conveniently in one spot."
 msgstr ""
 
 msgid "Branches|You're about to permanently delete the branch %{branchName}."
@@ -25933,12 +25933,6 @@ msgstr ""
 msgid "DuoAgenticChat|Select default namespace"
 msgstr ""
 
-msgid "DuoAgenticChat|Start a Free Trial"
-msgstr ""
-
-msgid "DuoAgenticChat|Start your free %{strongStart}%{trialDuration}-day trial%{strongEnd} to collaborate with agents and automate workflows across your development process."
-msgstr ""
-
 msgid "DuoAgenticChat|The agent associated with this conversation is no longer available. You can view the conversation history but cannot send new messages."
 msgstr ""
 
@@ -25949,9 +25943,6 @@ msgid "DuoAgenticChat|To use Agentic Chat, select a default namespace in your %{
 msgstr ""
 
 msgid "DuoAgenticChat|To use Agentic Chat, select a default namespace in your user profile preferences. Alternatively, turn off the Agentic toggle to return to Classic Chat."
-msgstr ""
-
-msgid "DuoAgenticChat|Try GitLab Duo Agent Platform"
 msgstr ""
 
 msgid "DuoAgenticChat|Turn off Agentic mode"
@@ -25978,9 +25969,6 @@ msgstr ""
 msgid "DuoAgentsPlatform|An error occurred while fetching users."
 msgstr ""
 
-msgid "DuoAgentsPlatform|Analyze pipeline failures and get fix suggestions"
-msgstr ""
-
 msgid "DuoAgentsPlatform|Are you sure you want to cancel this session? This action cannot be undone."
 msgstr ""
 
@@ -25994,12 +25982,6 @@ msgid "DuoAgentsPlatform|Cancel session"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Cancel session?"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Chat with a specialized agent"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Complete multi-step tasks with flows"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Concise view"
@@ -26080,9 +26062,6 @@ msgstr ""
 msgid "DuoAgentsPlatform|Failed to fetch workflows"
 msgstr ""
 
-msgid "DuoAgentsPlatform|Fix a failing pipeline"
-msgstr ""
-
 msgid "DuoAgentsPlatform|Fix pipeline"
 msgstr ""
 
@@ -26096,9 +26075,6 @@ msgid "DuoAgentsPlatform|Get issue"
 msgstr ""
 
 msgid "DuoAgentsPlatform|GitLab Duo can autonomously change code. Responses and changes can be inaccurate. Review carefully."
-msgstr ""
-
-msgid "DuoAgentsPlatform|Identify code improvements"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Issue to merge request"
@@ -26140,13 +26116,7 @@ msgstr ""
 msgid "DuoAgentsPlatform|Path to configuration file"
 msgstr ""
 
-msgid "DuoAgentsPlatform|Planning Agent"
-msgstr ""
-
 msgid "DuoAgentsPlatform|Read file"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Review a merge request"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Save changes"
@@ -26162,9 +26132,6 @@ msgid "DuoAgentsPlatform|Search for a session"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Search issues"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Security Agent"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Select a service account user"
@@ -26219,9 +26186,6 @@ msgid "DuoAgentsPlatform|Triggers"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Unknown"
-msgstr ""
-
-msgid "DuoAgentsPlatform|With a trial you can chat with AI agents tailored to your development workflow, such as the following agents:"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Write file"
@@ -34449,10 +34413,7 @@ msgstr ""
 msgid "Groups|There was an error creating the Group README."
 msgstr ""
 
-msgid "Groups|This action will place this group, including its subgroups and projects, in a pending deletion state for %{delayedDeletionPeriodInDays} days, and delete it permanently on %{date}."
-msgstr ""
-
-msgid "Groups|This group is scheduled for deletion on %{date}. This action will permanently delete this group, including its subgroups and projects, %{strongStart}immediately%{strongEnd}. This action cannot be undone."
+msgid "Groups|This group can be restored until %{date}. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
 msgid "Groups|This process deletes the group, subgroups and project repositories, and all related resources."
@@ -50402,6 +50363,9 @@ msgstr ""
 msgid "Pipelines|Pipeline inputs empty state image"
 msgstr ""
 
+msgid "Pipelines|Pipeline inputs now available!"
+msgstr ""
+
 msgid "Pipelines|Pipeline syntax is correct. %{linkStart}Learn more%{linkEnd}"
 msgstr ""
 
@@ -50445,6 +50409,9 @@ msgid "Pipelines|Something went wrong while cleaning runners cache."
 msgstr ""
 
 msgid "Pipelines|Something went wrong while updating pipeline information"
+msgstr ""
+
+msgid "Pipelines|Start using inputs"
 msgstr ""
 
 msgid "Pipelines|Start with a migration plan"
@@ -50601,6 +50568,9 @@ msgid "Pipelines|Use CI/CD pipelines to automatically build, test, and deploy yo
 msgstr ""
 
 msgid "Pipelines|Use a template based on your project's language or framework to get started with GitLab CI/CD."
+msgstr ""
+
+msgid "Pipelines|Use inputs to increase the flexibility of your CI/CD configuration files and enhance reusability across your projects."
 msgstr ""
 
 msgid "Pipelines|Use template"
@@ -54571,12 +54541,6 @@ msgid "Projects|Projects that are archived or pending deletion will appear here.
 msgstr ""
 
 msgid "Projects|Projects where you contribute code, create issues or epics, or participate in discussions will appear here."
-msgstr ""
-
-msgid "Projects|This action will place this project, including all its resources, in a pending deletion state for %{delayedDeletionPeriodInDays} days, and delete it permanently on %{date}."
-msgstr ""
-
-msgid "Projects|This project is scheduled for deletion on %{date}. This action will permanently delete this project, including all its resources, %{strongStart}immediately%{strongEnd}. This action cannot be undone."
 msgstr ""
 
 msgid "Projects|View projects that are archived or pending deletion."
@@ -60957,6 +60921,12 @@ msgstr ""
 msgid "SecurityConfiguration|Enabled"
 msgstr ""
 
+msgid "SecurityConfiguration|High-level vulnerability statistics across projects and groups"
+msgstr ""
+
+msgid "SecurityConfiguration|Immediately begin risk analysis and remediation with application security features. Start with SAST and Secret Detection, available to all plans. Upgrade to Ultimate to get all features, including:"
+msgstr ""
+
 msgid "SecurityConfiguration|Learn more about our vulnerability data retention policies"
 msgstr ""
 
@@ -60975,6 +60945,9 @@ msgstr ""
 msgid "SecurityConfiguration|Manage profiles for use by DAST scans."
 msgstr ""
 
+msgid "SecurityConfiguration|More scan types, including DAST, Dependency Scanning, Fuzzing"
+msgstr ""
+
 msgid "SecurityConfiguration|Not enabled"
 msgstr ""
 
@@ -60987,10 +60960,16 @@ msgstr ""
 msgid "SecurityConfiguration|Quickly enable all continuous testing and compliance tools by enabling %{linkStart}Auto DevOps%{linkEnd}"
 msgstr ""
 
+msgid "SecurityConfiguration|Runtime security metrics for application environments"
+msgstr ""
+
 msgid "SecurityConfiguration|SAST configuration"
 msgstr ""
 
 msgid "SecurityConfiguration|Secret detection configuration"
+msgstr ""
+
+msgid "SecurityConfiguration|Secure your project"
 msgstr ""
 
 msgid "SecurityConfiguration|Security configuration"
@@ -61017,6 +60996,9 @@ msgstr ""
 msgid "SecurityConfiguration|Toggle secret push protection"
 msgstr ""
 
+msgid "SecurityConfiguration|Upgrade or start a free trial"
+msgstr ""
+
 msgid "SecurityConfiguration|Using custom settings. You won't receive automatic updates on this variable. %{anchorStart}Restore to default%{anchorEnd}"
 msgstr ""
 
@@ -61030,6 +61012,9 @@ msgid "SecurityConfiguration|Vulnerability Management"
 msgstr ""
 
 msgid "SecurityConfiguration|Vulnerability archives"
+msgstr ""
+
+msgid "SecurityConfiguration|Vulnerability details and statistics in the merge request"
 msgstr ""
 
 msgid "SecurityDescription|The linked group refers to the groups that are linked to security policy projects. Security policy projects store your organization's security policies. They are identified when policies are created, or when a project is linked as a security policy project. %{linkStart}Learn more%{linkEnd}."
@@ -61531,9 +61516,6 @@ msgstr ""
 msgid "SecurityOrchestration|A vulnerability management policy can contain only rules of same type."
 msgstr ""
 
-msgid "SecurityOrchestration|API Fuzzing Scanning Rule"
-msgstr ""
-
 msgid "SecurityOrchestration|API request"
 msgstr ""
 
@@ -61792,9 +61774,6 @@ msgstr ""
 msgid "SecurityOrchestration|Container Scanning Rule"
 msgstr ""
 
-msgid "SecurityOrchestration|Coverage Fuzzing Scanning Rule"
-msgstr ""
-
 msgid "SecurityOrchestration|Create custom variable"
 msgstr ""
 
@@ -61823,9 +61802,6 @@ msgid "SecurityOrchestration|Custom roles"
 msgstr ""
 
 msgid "SecurityOrchestration|Custom scan experiment has ended in 17.3"
-msgstr ""
-
-msgid "SecurityOrchestration|DAST Scanning Rule"
 msgstr ""
 
 msgid "SecurityOrchestration|Days of month"
@@ -69998,6 +69974,9 @@ msgstr ""
 msgid "This is an automated message. Please don't reply to this message."
 msgstr ""
 
+msgid "This is an experimental feature developed by GitLab Incubation Engineering."
+msgstr ""
+
 msgid "This is really just a warning"
 msgstr ""
 
@@ -70235,6 +70214,9 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "This process deletes the project repository and all related resources."
+msgstr ""
+
+msgid "This project can be restored until %{date}. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
 msgid "This project cannot be %{visibilityLevel} because the visibility of %{openShowLink}%{name}%{closeShowLink} is %{visibility}."
@@ -72116,9 +72098,6 @@ msgstr ""
 msgid "Trial|Start your free Ultimate and GitLab Duo Enterprise trial"
 msgstr ""
 
-msgid "Trial|Start your free Ultimate trial"
-msgstr ""
-
 msgid "Trial|Start your free Ultimate trial!"
 msgstr ""
 
@@ -73119,7 +73098,7 @@ msgstr ""
 msgid "UsageBilling|Date/Time"
 msgstr ""
 
-msgid "UsageBilling|Displaying user data is disabled. %{linkStart}Learn how to enable it%{linkEnd}."
+msgid "UsageBilling|Displaying user data is disabled."
 msgstr ""
 
 msgid "UsageBilling|GitLab Credits"
@@ -75186,9 +75165,6 @@ msgstr ""
 msgid "Virtual registry"
 msgstr ""
 
-msgid "Virtual registry|Upstream not found."
-msgstr ""
-
 msgid "VirtualRegistries|API endpoints rate limit"
 msgstr ""
 
@@ -75384,9 +75360,6 @@ msgstr ""
 msgid "VirtualRegistry|Connection successful."
 msgstr ""
 
-msgid "VirtualRegistry|Container"
-msgstr ""
-
 msgid "VirtualRegistry|Container virtual registries"
 msgstr ""
 
@@ -75406,9 +75379,6 @@ msgid "VirtualRegistry|Create registry"
 msgstr ""
 
 msgid "VirtualRegistry|Create upstream"
-msgstr ""
-
-msgid "VirtualRegistry|Delete Container upstream cache entry?"
 msgstr ""
 
 msgid "VirtualRegistry|Delete Maven registry"
@@ -76679,6 +76649,9 @@ msgid "We have detected that your message might be composed against %{linkStart}
 msgstr ""
 
 msgid "We heard back from your device. You have been authenticated."
+msgstr ""
+
+msgid "We invite you to %{featureLinkStart}request a feature%{featureLinkEnd}, %{bugLinkStart}report a bug%{bugLinkEnd} or %{feedbackLinkStart}share feedback%{feedbackLinkEnd}"
 msgstr ""
 
 msgid "We recommend a work email address."

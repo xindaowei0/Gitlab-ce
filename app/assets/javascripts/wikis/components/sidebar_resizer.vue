@@ -13,41 +13,45 @@ export default {
       sidebarWidth: 220,
       minWidth: 200,
       maxWidth: 600,
+      prevTransitions: {},
     };
   },
   mounted() {
     window.addEventListener('resize', this.updateWidths);
     this.updateWidths();
-    this.getSidebarContainer().classList.remove('gl-hidden');
+    this.getSidebar().classList.remove('gl-hidden');
   },
   beforeDestroy() {
     window.removeEventListener('resize', this.updateWidths);
   },
   methods: {
-    getSidebarContainer() {
+    getSidebar() {
       return document.querySelector('.sidebar-container');
     },
-    getSidebar() {
-      return document.querySelector('.wiki-sidebar');
-    },
     updateSidebarWidth(width) {
-      const el = this.getSidebarContainer();
+      const el = this.getSidebar();
       el.style.width = width;
     },
+    updateSidebarTransition(transition) {
+      const el = this.getSidebar();
+      el.style.transition = transition;
+    },
     removeTransitions() {
-      this.getSidebar().classList.remove('transition-enabled');
+      this.prevTransitions = {
+        sidebar: this.getSidebar().style.transition,
+      };
+
+      this.updateSidebarTransition('0s');
     },
     restoreTransitions() {
-      this.getSidebar().classList.add('transition-enabled');
+      this.updateSidebarTransition(this.prevTransitions.sidebar);
     },
     updateWidths(width) {
-      this.removeTransitions();
-
       if (typeof width === 'number') this.sidebarWidth = width;
 
       this.updateSidebarWidth(`${this.sidebarWidth}px`);
 
-      requestAnimationFrame(this.restoreTransitions);
+      this.resizeEnabled = true;
     },
     resetSize() {
       this.sidebarWidth = this.defaultWidth;

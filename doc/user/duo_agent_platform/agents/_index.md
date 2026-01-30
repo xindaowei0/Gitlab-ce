@@ -14,7 +14,7 @@ title: Agents
 
 {{< collapsible title="Model information" >}}
 
-- [Default LLM](../model_selection.md#default-models)
+- LLM: Anthropic [Claude Sonnet 4](https://www.anthropic.com/claude/sonnet)
 
 {{< /collapsible >}}
 

@@ -7,22 +7,18 @@ describe('SidebarResizer component', () => {
   useLocalStorageSpy();
 
   let wrapper;
-  let sidebarContainer;
   let sidebar;
 
   const createComponent = () => {
     document.body.innerHTML = `
-      <div class="sidebar-container">
-        <div class="wiki-sidebar"></div>
-      </div>
+      <div class="sidebar-container"></div>
     `;
 
-    sidebarContainer = document.querySelector('.sidebar-container');
-    sidebar = document.querySelector('.wiki-sidebar');
+    sidebar = document.querySelector('.sidebar-container');
 
     wrapper = mount(SidebarResizer, {
       attachTo: document.body,
-      sidebar: sidebarContainer,
+      sidebar,
     });
   };
 
@@ -41,17 +37,17 @@ describe('SidebarResizer component', () => {
   it('removes gl-hidden class from sidebar on mount', () => {
     createComponent();
 
-    expect(sidebarContainer.classList.contains('gl-hidden')).toBe(false);
+    expect(sidebar.classList.contains('gl-hidden')).toBe(false);
   });
 
   it('updates sidebar width when PanelResizer emits update:size', async () => {
     createComponent();
 
-    const initialWidth = sidebarContainer.style.width;
+    const initialWidth = sidebar.style.width;
     await wrapper.findComponent(PanelResizer).vm.$emit('update:size', 350);
 
-    expect(sidebarContainer.style.width).toBe('350px');
-    expect(sidebarContainer.style.width).not.toBe(initialWidth);
+    expect(sidebar.style.width).toBe('350px');
+    expect(sidebar.style.width).not.toBe(initialWidth);
   });
 
   it('removes transition styles when PanelResizer emits resize-start', async () => {
@@ -59,7 +55,7 @@ describe('SidebarResizer component', () => {
 
     await wrapper.findComponent(PanelResizer).vm.$emit('resize-start');
 
-    expect(sidebar.classList).not.toContain('transition-enabled');
+    expect(sidebar.style.transition).toBe('0s');
   });
 
   it('restores transition styles when PanelResizer emits resize-end', async () => {
@@ -67,7 +63,7 @@ describe('SidebarResizer component', () => {
 
     await wrapper.findComponent(PanelResizer).vm.$emit('resize-end');
 
-    expect(sidebar.classList).toContain('transition-enabled');
+    expect(sidebar.style.transition).toBe('');
   });
 
   it('persists resize across multiple component renders', async () => {
@@ -75,13 +71,13 @@ describe('SidebarResizer component', () => {
 
     await wrapper.findComponent(PanelResizer).vm.$emit('update:size', 400);
 
-    expect(sidebarContainer.style.width).toBe('400px');
+    expect(sidebar.style.width).toBe('400px');
 
     // Simulate component re-render or page refresh
     wrapper.destroy();
     createComponent();
 
     // Check if the width is still persisted
-    expect(sidebarContainer.style.width).toBe('400px');
+    expect(sidebar.style.width).toBe('400px');
   });
 });

@@ -239,9 +239,9 @@ export default {
         :file-line-coverage="fileLineCoverage"
         :coverage-loaded="coverageLoaded"
         :user-can-reply="userCanReply"
-        @show-comment-form="(code) => singleLineComment(code, line)"
-        @set-highlighted-row="setHighlightedRow"
-        @toggle-line-discussions="
+        @showCommentForm="(code) => singleLineComment(code, line)"
+        @setHighlightedRow="setHighlightedRow"
+        @toggleLineDiscussions="
           ({ lineCode, expanded }) =>
             toggleLineDiscussions({ lineCode, fileHash: diffFile.file_hash, expanded })
         "

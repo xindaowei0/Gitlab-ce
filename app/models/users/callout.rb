@@ -65,7 +65,7 @@ module Users
       new_top_level_group_alert: 61,
       # 62, removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/131314
       # 63 and 64 were removed with https://gitlab.com/gitlab-org/gitlab/-/merge_requests/120233
-      # 65 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/221274
+      branch_rules_info_callout: 65,
       # 66 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/135470/
       # 67 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/121920
       project_repository_limit_alert_warning_threshold: 68, # EE-only
@@ -101,7 +101,7 @@ module Users
       # EE-only
       pipl_compliance_alert: 98,
       # 99 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/221009
-      # 100 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/220975
+      pipeline_inputs_announcement_banner: 100,
       pipeline_new_inputs_adoption_banner: 101,
       pipeline_schedules_inputs_adoption_banner: 102,
       product_usage_data_collection_changes: 103,
