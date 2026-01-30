@@ -1,0 +1,10 @@
+---
+table_name: upload_trust_and_safety_reports
+classes:
+- AntiAbuse::TrustAndSafetyReport
+feature_categories:
+- insider_threat
+description: Stores NSFW detection results and other trust & safety scan metadata for uploads
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/TBD
+milestone: '18.9'
+gitlab_schema: gitlab_main

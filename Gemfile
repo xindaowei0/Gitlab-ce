@@ -199,6 +199,10 @@ gem 'carrierwave', '~> 1.3', feature_category: :shared # rubocop:todo Gemfile/Mi
 gem 'mini_magick', '~> 4.12', feature_category: :shared # rubocop:todo Gemfile/MissingFeatureCategory -- https://gitlab.com/gitlab-org/gitlab/-/issues/581839
 gem 'marcel', '~> 1.0.4', feature_category: :shared # rubocop:todo Gemfile/MissingFeatureCategory -- https://gitlab.com/gitlab-org/gitlab/-/issues/581839
 
+# NSFW content detection
+gem 'nsfw-rb', path: 'vendor/gems/nsfw-rb', feature_category: :insider_threat
+gem 'onnxruntime', '~> 0.9', feature_category: :insider_threat
+
 # PDF generation
 gem 'prawn', feature_category: :vulnerability_management
 gem 'prawn-svg', feature_category: :vulnerability_management
