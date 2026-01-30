@@ -28,12 +28,15 @@ Make your changes in your fork, then submit them through a merge request to the 
 To create a [confidential merge request](../merge_requests/confidential.md),
 use a personal fork of a public repository.
 
-> [!note]
-> If the upstream project is archived, the fork relationship is automatically removed.
-> Merge requests that were closed due to a broken fork relationship are not reopened
-> if the fork relationship is later restored.
-> 
-> For more information, see [Archive a project](../working_with_projects.md#archive-a-project).
+{{< alert type="note" >}}
+
+If the upstream project is archived, the fork relationship is automatically removed.
+Merge requests that were closed due to a broken fork relationship are not reopened
+if the fork relationship is later restored.
+
+For more information, see [Archive a project](../working_with_projects.md#archive-a-project).
+
+{{< /alert >}}
 
 ## Create a fork
 
@@ -182,11 +185,14 @@ Prerequisites:
 
 - You must be a project owner to unlink a fork.
 
-> [!warning]
-> If you remove a fork relationship, you can't send new merge requests to the source.
-> Any existing open merge requests from the fork to the source are also closed.
-> If anyone has forked your repository, their fork also loses the relationship.
-> To restore the fork relationship, [use the API](../../../api/project_forks.md#create-a-fork-relationship-between-projects).
+{{< alert type="warning" >}}
+
+If you remove a fork relationship, you can't send new merge requests to the source.
+Any existing open merge requests from the fork to the source are also closed.
+If anyone has forked your repository, their fork also loses the relationship.
+To restore the fork relationship, [use the API](../../../api/project_forks.md#create-a-fork-relationship-between-projects).
+
+{{< /alert >}}
 
 To remove a fork relationship:
 

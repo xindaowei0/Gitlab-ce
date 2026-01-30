@@ -12,13 +12,9 @@ module Ci
     def execute
       check_access!
 
-      job = Ci::EnqueueJobService.new(build, current_user: current_user, variables: variables || []).execute
-
-      ServiceResponse.success(payload: { job: job })
+      Ci::EnqueueJobService.new(build, current_user: current_user, variables: variables || []).execute
     rescue StateMachines::InvalidTransition
-      job = retry_build(build.reset)
-
-      ServiceResponse.success(payload: { job: job })
+      retry_build(build.reset)
     end
 
     private

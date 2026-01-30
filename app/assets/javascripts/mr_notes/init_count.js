@@ -4,7 +4,7 @@ export function initOverviewTabCounter() {
   const discussionsCount = document.querySelector('.js-discussions-count');
 
   const store = useNotes();
-  let counter = parseInt(discussionsCount.textContent, 10);
+  let counter = store.discussionTabCounter;
   store.$subscribe(() => {
     const newCounter = store.discussionTabCounter;
     if (counter !== newCounter) {

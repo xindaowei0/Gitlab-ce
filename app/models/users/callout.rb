@@ -65,7 +65,7 @@ module Users
       new_top_level_group_alert: 61,
       # 62, removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/131314
       # 63 and 64 were removed with https://gitlab.com/gitlab-org/gitlab/-/merge_requests/120233
-      # 65 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/221274
+      branch_rules_info_callout: 65,
       # 66 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/135470/
       # 67 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/121920
       project_repository_limit_alert_warning_threshold: 68, # EE-only
@@ -100,8 +100,8 @@ module Users
       # 97 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/196130
       # EE-only
       pipl_compliance_alert: 98,
-      # 99 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/221009
-      # 100 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/220975
+      new_merge_request_dashboard_welcome: 99,
+      pipeline_inputs_announcement_banner: 100,
       pipeline_new_inputs_adoption_banner: 101,
       pipeline_schedules_inputs_adoption_banner: 102,
       product_usage_data_collection_changes: 103,
@@ -113,14 +113,14 @@ module Users
       merge_request_dashboard_display_preferences_popover: 109,
       vulnerability_archival: 110, # EE-only
       duo_amazon_q_alert: 111, # EE-only
-      # 112 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/221009
+      personal_homepage_preferences_banner: 112,
       # 113 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/210564
       email_otp_enrollment_callout: 114,
       merge_request_dashboard_show_drafts: 115,
       focused_vulnerability_reporting: 116,
       expired_trial_status_widget: 117, # EE-only
       work_item_consolidated_list_feedback: 118,
-      # 119 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/221219
+      ai_experiment_sast_fp_detection: 119, # EE-only
       vulnerability_report_limited_experience: 120, # EE-only
       file_tree_browser_popover: 121,
       virtual_registry_permission_change_alert: 122 # EE-only

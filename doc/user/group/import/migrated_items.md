@@ -44,9 +44,12 @@ Group items that are migrated to the destination GitLab instance include:
 - Epic board lists
 - Group labels
 
-  > [!note]
-  > Group labels cannot retain any associated label priorities during import.
-  > You must prioritize these labels again manually after you migrate the relevant project to the destination instance.
+  {{< alert type="note" >}}
+
+  Group labels cannot retain any associated label priorities during import.
+  You must prioritize these labels again manually after you migrate the relevant project to the destination instance.
+
+  {{< /alert >}}
 
 - Group milestones
 - Iterations
@@ -114,9 +117,12 @@ Project items that are migrated to the destination GitLab instance include:
 - Badges
 - Branches (including protected branches)
 
-  > [!note]
-  > Imported branches respect the [default branch protection settings](../../project/repository/branches/protected.md) of the destination group.
-  > These settings might cause an unprotected branch to be imported as protected.
+  {{< alert type="note" >}}
+
+  Imported branches respect the [default branch protection settings](../../project/repository/branches/protected.md) of the destination group.
+  These settings might cause an unprotected branch to be imported as protected.
+
+  {{< /alert >}}
 
 - CI pipelines
 - Commit comments

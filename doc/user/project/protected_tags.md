@@ -45,9 +45,12 @@ Prerequisites:
    1. Select **Create wildcard**.
 1. In **Allowed to create**, select roles that may create protected tags.
 
-   > [!note]
-   > In GitLab Premium and Ultimate, you can also add groups or individual users
-   > to **Allowed to create**.
+   {{< alert type="note" >}}
+
+   In GitLab Premium and Ultimate, you can also add groups or individual users
+   to **Allowed to create**.
+
+   {{< /alert >}}
 
 1. Select **Protect**.
 

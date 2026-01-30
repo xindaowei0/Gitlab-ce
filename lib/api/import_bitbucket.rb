@@ -38,7 +38,7 @@ module API
     end
 
     route_setting :authorization, permissions: :create_bitbucket_import,
-      boundaries: [{ boundary_type: :group, boundary_param: :target_namespace }, { boundary_type: :user }]
+      boundary_type: :group, boundary_param: :target_namespace
     post 'import/bitbucket' do
       result = Import::BitbucketService.new(
         current_user,

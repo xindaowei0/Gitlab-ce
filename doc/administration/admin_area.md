@@ -435,11 +435,14 @@ The page includes this information about each Gitaly server:
 
 {{< /history >}}
 
-> [!flag]
-> On GitLab Self-Managed, by default this feature is not available. To make it available, an administrator
-> can [enable the feature flag](feature_flags/_index.md) named `ui_for_organizations`.
-> On GitLab.com and GitLab Dedicated, this feature is not available.
-> This feature is not ready for production use.
+{{< alert type="flag" >}}
+
+On GitLab Self-Managed, by default this feature is not available. To make it available, an administrator
+can [enable the feature flag](feature_flags/_index.md) named `ui_for_organizations`.
+On GitLab.com and GitLab Dedicated, this feature is not available.
+This feature is not ready for production use.
+
+{{< /alert >}}
 
 The Organizations page in the **Admin** area lists all projects by default, in reverse order of when
 they were last updated. Each project shows:
@@ -720,7 +723,7 @@ control, analyze, and track every change.
 
 The **Instance overview** section of the Dashboard lists the current statistics of the GitLab instance.
 Retrieve this information with the
-[Application statistics API](../api/statistics.md#retrieve-application-statistics).
+[Application statistics API](../api/statistics.md#get-details-on-current-application-statistics).
 
 These statistics show exact counts for values less than 10,000. For values of 10,000 and higher,
 these statistics show approximate data

@@ -177,11 +177,14 @@ requires at least two separate environments:
 
 If the primary site becomes unavailable, you can fail over to one of the secondary sites.
 
-> [!note]
-> Use this **advanced and complex** setup only if DR is
-> a key requirement for your environment. You must also make additional decisions
-> on how each site is configured. For example, if each secondary site would be the
-> same architecture as the primary or if each site is configured for HA.
+{{< alert type="note" >}}
+
+Use this **advanced and complex** setup only if DR is
+a key requirement for your environment. You must also make additional decisions
+on how each site is configured. For example, if each secondary site would be the
+same architecture as the primary or if each site is configured for HA.
+
+{{< /alert >}}
 
 ### Large monorepos / Additional workloads
 
@@ -398,12 +401,15 @@ can be set up using the Linux package as the specifications reflect. For more de
 
 ## Recommended cloud providers and services
 
-> [!note]
-> The following lists are non-exhaustive. Other cloud providers not listed
-> here may work with the same specifications, but they have not been validated.
-> For the cloud provider services not listed here,
-> use caution because each implementation can be notably different.
-> Test thoroughly before using them in production.
+{{< alert type="note" >}}
+
+The following lists are non-exhaustive. Other cloud providers not listed
+here may work with the same specifications, but they have not been validated.
+For the cloud provider services not listed here,
+use caution because each implementation can be notably different.
+Test thoroughly before using them in production.
+
+{{< /alert >}}
 
 The following architectures are recommended for the following cloud providers based on testing and real life usage:
 

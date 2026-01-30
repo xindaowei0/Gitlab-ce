@@ -69,15 +69,18 @@ The following table describes the most common models of structuring groups.
 
 <!-- vale gitlab_base.Simplicity = YES -->
 
-> [!note]
-> On GitLab Self-Managed, if you want to see an overview of your entire organization, you should create one top-level group.
-> For more information about efforts to create an organization view of all groups,
-> [see epic 9266](https://gitlab.com/groups/gitlab-org/-/epics/9266).
-> A top-level group offers insights in your entire organization through a complete
-> [Security Dashboard and Center](../application_security/security_dashboard/_index.md),
-> [Vulnerability report](../application_security/vulnerability_report/_index.md),
-> [compliance center](../compliance/compliance_center/_index.md), and
-> [value stream analytics](value_stream_analytics/_index.md).
+{{< alert type="note" >}}
+
+On GitLab Self-Managed, if you want to see an overview of your entire organization, you should create one top-level group.
+For more information about efforts to create an organization view of all groups,
+[see epic 9266](https://gitlab.com/groups/gitlab-org/-/epics/9266).
+A top-level group offers insights in your entire organization through a complete
+[Security Dashboard and Center](../application_security/security_dashboard/_index.md),
+[Vulnerability report](../application_security/vulnerability_report/_index.md),
+[compliance center](../compliance/compliance_center/_index.md), and
+[value stream analytics](value_stream_analytics/_index.md).
+
+{{< /alert >}}
 
 ## Group visibility
 
@@ -483,9 +486,12 @@ Prerequisites:
    If you enter an access expiration date, the group member gets an email notification
    seven days before their access expires.
 
-   > [!warning]
-   > Maintainers have full permissions until their role expires, including the ability to
-   > extend their own access expiration date.
+   {{< alert type="warning" >}}
+
+   Maintainers have full permissions until their role expires, including the ability to
+   extend their own access expiration date.
+
+   {{< /alert >}}
 
 1. Select **Invite**.
    If you invite the user by their:

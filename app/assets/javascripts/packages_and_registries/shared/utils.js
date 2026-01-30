@@ -24,8 +24,7 @@ export const extractFilterAndSorting = (queryObject) => {
     filters.push(keyValueToFilterToken('status', status));
   }
   if (search) {
-    const searchArray = Array.isArray(search) ? search : [search];
-    filters.push(...searchArrayToFilterTokens(searchArray));
+    filters.push(...searchArrayToFilterTokens(search));
   }
   if (sort) {
     sorting.sort = sort;

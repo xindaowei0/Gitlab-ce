@@ -49,8 +49,6 @@
   - 1
 - - ai_active_context_disable
   - 1
-- - ai_catalog_delete_service_account_members_from_hierarchy
-  - 1
 - - ai_catalog_flows_cascade_sync_foundational_flows
   - 1
 - - ai_duo_workflows_code_review_timeout
@@ -1070,6 +1068,8 @@
 - - security_policies_scheduled_scans_not_enforced_audit
   - 1
 - - security_policies_skip_pipelines_audit
+  - 1
+- - security_process_scan_result_policy
   - 1
 - - security_project_tracked_contexts_update_default_context
   - 1

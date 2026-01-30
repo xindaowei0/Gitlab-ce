@@ -182,9 +182,9 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
         _old_build = create(:ci_build, :retried, pipeline: pipeline)
         _expired_build = create(:ci_build, :expired, pipeline: pipeline)
         _failed_jobs = [create(:ci_build, :failed, pipeline: pipeline),
-          create(:ci_bridge, :failed, pipeline: pipeline)]
+                        create(:ci_bridge, :failed, pipeline: pipeline)]
         successful_jobs = [create(:ci_build, :success, pipeline: pipeline),
-          create(:ci_bridge, :success, pipeline: pipeline)]
+                           create(:ci_bridge, :success, pipeline: pipeline)]
 
         expect(pipeline.latest_successful_jobs).to contain_exactly(successful_jobs.first, successful_jobs.second)
       end
@@ -933,7 +933,7 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     it 'filters on expected sources' do
       expect(::Enums::Ci::Pipeline.ci_sources.keys).to contain_exactly(
         *%i[unknown push web trigger schedule api external pipeline chat
-          merge_request_event external_pull_request_event])
+            merge_request_event external_pull_request_event])
     end
   end
 
@@ -954,7 +954,7 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     it 'filters on expected sources' do
       expect(::Enums::Ci::Pipeline.ci_branch_sources.keys).to contain_exactly(
         *%i[unknown push web trigger schedule api external pipeline chat
-          external_pull_request_event])
+            external_pull_request_event])
     end
   end
 
@@ -976,7 +976,7 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     it 'filters on expected sources' do
       expect(::Enums::Ci::Pipeline.ci_and_security_orchestration_sources.keys).to contain_exactly(
         *%i[unknown push web trigger schedule api external pipeline chat merge_request_event
-          external_pull_request_event security_orchestration_policy])
+            external_pull_request_event security_orchestration_policy])
     end
   end
 
@@ -4456,16 +4456,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
         expect(pipeline.all_merge_requests).to eq([merge_request])
       end
 
-      it 'returns merge requests when sha is in merge_request_commits_metadata' do
-        commit_metadata = create(:merge_request_commits_metadata, project: project, sha: pipeline.sha)
-        create(:merge_request_diff_commit,
-          merge_request_diff: merge_request.merge_request_diff,
-          merge_request_commits_metadata: commit_metadata,
-          sha: nil)
-
-        expect(pipeline.all_merge_requests).to eq([merge_request])
-      end
-
       it "doesn't return merge requests having the same source branch without the pipeline sha" do
         create(:merge_request_diff_commit, merge_request_diff: merge_request.merge_request_diff, sha: 'unrelated')
 
@@ -4476,18 +4466,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
         create(:merge_request, source_project: pipeline_project, target_project: project, source_branch: 'feature', target_branch: 'master')
 
         expect(pipeline.all_merge_requests).to be_empty
-      end
-
-      context 'when feature flag merge_request_diff_commits_dedup is disabled' do
-        before do
-          stub_feature_flags(merge_request_diff_commits_dedup: false)
-        end
-
-        it 'returns all merge requests having the same source branch and the pipeline sha' do
-          create(:merge_request_diff_commit, merge_request_diff: merge_request.merge_request_diff, sha: pipeline.sha)
-
-          expect(pipeline.all_merge_requests).to eq([merge_request])
-        end
       end
 
       context 'when there is a merge request pipeline' do

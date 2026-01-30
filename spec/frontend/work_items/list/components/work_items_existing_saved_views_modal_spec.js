@@ -20,10 +20,7 @@ describe('WorkItemsExistingSavedViewsModal', () => {
       name: 'My Private View',
       description: 'Only I can see this',
       isPrivate: true,
-      subscribed: true,
-      userPermissions: {
-        updateSavedView: true,
-      },
+      isSubscribed: true,
     },
     {
       __typename: 'SavedView',
@@ -31,10 +28,7 @@ describe('WorkItemsExistingSavedViewsModal', () => {
       name: 'Team View',
       description: 'Shared with the team',
       isPrivate: false,
-      subscribed: false,
-      userPermissions: {
-        updateSavedView: true,
-      },
+      isSubscribed: false,
     },
   ];
 

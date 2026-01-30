@@ -21,9 +21,9 @@ Prerequisites:
 
 - You must have at least the Reporter role.
 
-## Retrieve project-level DORA metrics
+## Get project-level DORA metrics
 
-Retrieves DORA metrics for a specified project.
+Get project-level DORA metrics.
 
 ```plaintext
 GET /projects/:id/dora/metrics
@@ -59,9 +59,9 @@ Example response:
 ]
 ```
 
-## Retrieve group-level DORA metrics
+## Get group-level DORA metrics
 
-Retrieves DORA metrics for a specified group.
+Get group-level DORA metrics.
 
 ```plaintext
 GET /groups/:id/dora/metrics

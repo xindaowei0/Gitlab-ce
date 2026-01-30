@@ -187,11 +187,14 @@ the component's configuration.
 To use GitLab.com components on a GitLab Self-Managed instance, you must
 [mirror the component project](#use-a-gitlabcom-component-on-gitlab-self-managed).
 
-> [!warning]
-> If a component requires the use of tokens, passwords, or other sensitive data to function,
-> be sure to audit the component's source code to verify that the data is only used to
-> perform actions that you expect and authorize. You should also use tokens and secrets
-> with the minimum permissions, access, or scope required to complete the action.
+{{< alert type="warning" >}}
+
+If a component requires the use of tokens, passwords, or other sensitive data to function,
+be sure to audit the component's source code to verify that the data is only used to
+perform actions that you expect and authorize. You should also use tokens and secrets
+with the minimum permissions, access, or scope required to complete the action.
+
+{{< /alert >}}
 
 ### Component versions
 
@@ -651,7 +654,7 @@ For a click-through demo, see [the CI/CD Catalog beta Product Tour](https://gitl
 
 To access the CI/CD Catalog and view the published components that are available to you:
 
-1. In the top bar, select **Search or go to**.
+1. On the top bar, select **Search or go to**.
 1. Select **Explore**.
 1. Select **CI/CD Catalog**.
 

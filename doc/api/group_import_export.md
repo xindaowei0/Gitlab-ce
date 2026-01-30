@@ -36,9 +36,9 @@ the subgroups inherit the same level of visibility as the parent.
 
 To preserve the member list and their respective permissions on imported groups, review the users in these groups. Make sure these users exist before importing the desired groups.
 
-## Create a group export
+## Schedule new export
 
-Creates a group export for a specified group.
+Start a new group export.
 
 ```plaintext
 POST /groups/:id/export
@@ -60,9 +60,9 @@ curl --request POST \
 }
 ```
 
-## Retrieve a group export download
+## Export download
 
-Retrieves the exported archive for a specified group.
+Download the finished export.
 
 ```plaintext
 GET /groups/:id/export/download
@@ -93,9 +93,7 @@ returns either:
 - The exported archive (when available)
 - A 404 message
 
-## Create a group import
-
-Creates a group import by uploading a file.
+## Import a file
 
 The maximum import file size can be set by the Administrator on GitLab Self-Managed (default is `0` (unlimited)).
 As an administrator, you can modify the maximum import file size either:

@@ -133,11 +133,14 @@ The comment displays on the merge request's **Overview** tab.
 
 The comment is not displayed on your project's **Code** > **Commits** page.
 
-> [!note]
-> When your comment contains a reference to a commit included in the merge request,
-> it's converted to a link in the context of the merge request.
-> For example, `28719b171a056960dfdc0012b625d0b47b123196` becomes `28719b17` that links to
-> `https://gitlab.example.com/example-group/example-project/-/merge_requests/12345/diffs?commit_id=28719b171a056960dfdc0012b625d0b47b123196`.
+{{< alert type="note" >}}
+
+When your comment contains a reference to a commit included in the merge request,
+it's converted to a link in the context of the merge request.
+For example, `28719b171a056960dfdc0012b625d0b47b123196` becomes `28719b17` that links to
+`https://gitlab.example.com/example-group/example-project/-/merge_requests/12345/diffs?commit_id=28719b171a056960dfdc0012b625d0b47b123196`.
+
+{{< /alert >}}
 
 ## Reply to a comment by sending email
 
@@ -380,7 +383,7 @@ such as:
 
 {{< collapsible title="Model information" >}}
 
-- [Default LLM](../gitlab_duo/model_selection.md#default-models)
+- LLM for GitLab.com, GitLab Self-Managed, GitLab Dedicated: Anthropic [Claude 4.5 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4-5)
 - LLM for Amazon Q: Amazon Q Developer
 - Available on [GitLab Duo with self-hosted models](../../administration/gitlab_duo_self_hosted/_index.md)
 
