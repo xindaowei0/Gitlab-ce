@@ -12880,9 +12880,6 @@ msgstr ""
 msgid "Branches|Please type the following to confirm: %{codeStart}delete%{codeEnd}."
 msgstr ""
 
-msgid "Branches|See all branch-related settings together with branch rules"
-msgstr ""
-
 msgid "Branches|Show active branches"
 msgstr ""
 
@@ -12935,9 +12932,6 @@ msgid "Branches|Yes, delete protected branch"
 msgstr ""
 
 msgid "Branches|You are about to %{strongStart}delete all branches%{strongEnd} that were merged into %{codeStart}%{defaultBranch}%{codeEnd}."
-msgstr ""
-
-msgid "Branches|You can now find an overview of settings for protected branches, merge request approvals, status checks, and security approvals conveniently in one spot."
 msgstr ""
 
 msgid "Branches|You're about to permanently delete the branch %{branchName}."
@@ -54747,9 +54741,6 @@ msgstr ""
 msgid "Promotions|Improve repositories with GitLab Enterprise Edition."
 msgstr ""
 
-msgid "Promotions|Improve search with Advanced Search and GitLab Enterprise Edition."
-msgstr ""
-
 msgid "Promotions|Keep track of events in your project"
 msgstr ""
 
@@ -54783,9 +54774,6 @@ msgstr ""
 msgid "Promotions|Start GitLab Ultimate trial"
 msgstr ""
 
-msgid "Promotions|The Advanced Search in GitLab is a powerful search service that saves you time. Instead of creating duplicate code and wasting time, you can now search for code within other teams that can help your own project."
-msgstr ""
-
 msgid "Promotions|This feature is locked."
 msgstr ""
 
@@ -54793,9 +54781,6 @@ msgid "Promotions|Try it for free"
 msgstr ""
 
 msgid "Promotions|Upgrade plan"
-msgstr ""
-
-msgid "Promotions|Upgrade your plan to activate Advanced Search."
 msgstr ""
 
 msgid "Promotions|Upgrade your plan to activate Group Webhooks."
@@ -70025,9 +70010,6 @@ msgstr ""
 msgid "This is an automated message. Please don't reply to this message."
 msgstr ""
 
-msgid "This is an experimental feature developed by GitLab Incubation Engineering."
-msgstr ""
-
 msgid "This is really just a warning"
 msgstr ""
 
@@ -75213,6 +75195,9 @@ msgstr ""
 msgid "Virtual registry"
 msgstr ""
 
+msgid "Virtual registry|Upstream not found."
+msgstr ""
+
 msgid "VirtualRegistries|API endpoints rate limit"
 msgstr ""
 
@@ -75408,6 +75393,9 @@ msgstr ""
 msgid "VirtualRegistry|Connection successful."
 msgstr ""
 
+msgid "VirtualRegistry|Container"
+msgstr ""
+
 msgid "VirtualRegistry|Container virtual registries"
 msgstr ""
 
@@ -75427,6 +75415,9 @@ msgid "VirtualRegistry|Create registry"
 msgstr ""
 
 msgid "VirtualRegistry|Create upstream"
+msgstr ""
+
+msgid "VirtualRegistry|Delete Container upstream cache entry?"
 msgstr ""
 
 msgid "VirtualRegistry|Delete Maven registry"
@@ -76697,9 +76688,6 @@ msgid "We have detected that your message might be composed against %{linkStart}
 msgstr ""
 
 msgid "We heard back from your device. You have been authenticated."
-msgstr ""
-
-msgid "We invite you to %{featureLinkStart}request a feature%{featureLinkEnd}, %{bugLinkStart}report a bug%{bugLinkEnd} or %{feedbackLinkStart}share feedback%{feedbackLinkEnd}"
 msgstr ""
 
 msgid "We recommend a work email address."
