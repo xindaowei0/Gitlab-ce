@@ -98,10 +98,11 @@ RSpec.configure do |config|
 
     metadata[:level] = quality_level.level_for(location)
     metadata[:api] = true if location.include?('/spec/requests/api/')
+    metadata[:background_migration] = true if metadata[:level] == :background_migration
 
     # Do not overwrite migration if it's already set
     unless metadata.key?(:migration)
-      metadata[:migration] = true if metadata[:level] == :migration || metadata[:level] == :background_migration
+      metadata[:migration] = true if metadata[:level] == :migration
     end
 
     # Admin controller specs get auto admin mode enabled since they are
@@ -162,7 +163,9 @@ RSpec.configure do |config|
   config.include InspectRequests, :js
   config.include LiveDebugger, :js
   config.include MigrationsHelpers, :migration
+  config.include MigrationsHelpers, :background_migration
   config.include MigrationsHelpers, :background_operation
+  config.include Database::BatchedBackgroundMigrationHelpers, :background_migration
   config.include RedisHelpers
   config.include Rails.application.routes.url_helpers, type: :routing
   config.include Rails.application.routes.url_helpers, type: :component

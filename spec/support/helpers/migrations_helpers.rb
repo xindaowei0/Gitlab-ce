@@ -187,22 +187,11 @@ ERROR
     end
   end
 
-  def finalized_by_version
-    finalized_by = ::Gitlab::Utils::BatchedBackgroundMigrationsDictionary
-      .entry(described_class.to_s.demodulize)&.finalized_by
-
-    finalized_by.to_i if finalized_by.present?
-  end
-
   def migration_schema_version
     metadata_schema = self.class.metadata[:schema]
 
     if metadata_schema == :latest
       migrations.last.version
-    elsif self.class.metadata[:level] == :background_migration
-      raise FINALIZE_FIRST_ERROR if ENV['CI'].nil? && !metadata_schema.nil?
-
-      metadata_schema || finalized_by_version || migrations.last.version
     else
       metadata_schema || previous_migration.version
     end
