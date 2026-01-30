@@ -145,10 +145,7 @@ const mockSavedViewsData = [
     name: 'My Private View',
     description: 'Only I can see this',
     isPrivate: true,
-    subscribed: true,
-    userPermissions: {
-      updateSavedView: true,
-    },
+    isSubscribed: true,
   },
 ];
 

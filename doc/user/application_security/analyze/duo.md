@@ -5,6 +5,8 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Explain vulnerabilities with AI
 ---
 
+## Vulnerability Explanation
+
 {{< details >}}
 
 - Tier: Ultimate
@@ -15,7 +17,7 @@ title: Explain vulnerabilities with AI
 
 {{< collapsible title="Model information" >}}
 
-- [Default LLM](../../gitlab_duo/model_selection.md#default-models)
+- LLM: Anthropic [Claude 4.5 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4-5)
 - LLM for Amazon Q: Amazon Q Developer
 - Available on [GitLab Duo with self-hosted models](../../../administration/gitlab_duo_self_hosted/_index.md)
 
@@ -65,7 +67,7 @@ On GitLab.com this feature is available. By default, it is powered by the Anthro
 model. GitLab cannot guarantee that the large language model produces results that are correct. Use the
 explanation with caution.
 
-## Data shared with third-party AI APIs for Vulnerability Explanation
+### Data shared with third-party AI APIs for Vulnerability Explanation
 
 The following data is shared with third-party AI APIs:
 

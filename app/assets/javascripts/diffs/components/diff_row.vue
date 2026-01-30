@@ -4,6 +4,8 @@
 NOTE: This file uses v-html over v-safe-html for performance reasons, see:
 https://gitlab.com/gitlab-org/gitlab/-/merge_requests/57842
 * */
+import { memoize } from 'lodash';
+import { compatFunctionalMixin } from '~/lib/utils/vue3compat/compat_functional_mixin';
 import {
   PARALLEL_DIFF_VIEW_TYPE,
   CONFLICT_MARKER_THEIR,
@@ -20,12 +22,13 @@ import DiffGutterAvatars from './diff_gutter_avatars.vue';
 import * as utils from './diff_row_utils';
 
 export default {
-  name: 'DiffRow',
-  components: {
-    DiffGutterAvatars,
-    InlineFindingsGutterIconDropdown: () =>
-      import('ee_component/diffs/components/inline_findings_gutter_icon_dropdown.vue'),
-  },
+  DiffGutterAvatars,
+  InlineFindingsGutterIconDropdown: () =>
+    import('ee_component/diffs/components/inline_findings_gutter_icon_dropdown.vue'),
+
+  // Temporary mixin for migration from Vue.js 2 to @vue/compat
+  mixins: [compatFunctionalMixin],
+
   props: {
     fileHash: {
       type: String,
@@ -81,93 +84,139 @@ export default {
       required: true,
     },
   },
-  emits: [
-    'show-comment-form',
-    'set-highlighted-row',
-    'toggle-line-discussions',
-    'toggle-code-quality-findings',
-    'enterdragging',
-    'startdragging',
-    'stopdragging',
-  ],
-  computed: {
-    classNameMap() {
+  classNameMap: memoize(
+    (props) => {
       return {
-        [PARALLEL_DIFF_VIEW_TYPE]: !this.inline,
-        commented: this.isCommented,
+        [PARALLEL_DIFF_VIEW_TYPE]: !props.inline,
+        commented: props.isCommented,
       };
     },
-    parallelViewLeftLineType() {
+    (props) => [!props.inline, props.isCommented].join(':'),
+  ),
+  parallelViewLeftLineType: memoize(
+    (props) => {
       return utils.parallelViewLeftLineType({
-        line: this.line,
-        highlighted: this.isHighlighted,
-        commented: this.isCommented,
-        selectionStart: this.isFirstHighlightedLine,
-        selectionEnd: this.isLastHighlightedLine,
+        line: props.line,
+        highlighted: props.isHighlighted,
+        commented: props.isCommented,
+        selectionStart: props.isFirstHighlightedLine,
+        selectionEnd: props.isLastHighlightedLine,
       });
     },
-    coverageStateLeft() {
-      if (!this.inline || !this.line.left) return {};
-      return this.fileLineCoverage(this.filePath, this.line.left.new_line);
+    (props) =>
+      [
+        props.line.left?.type,
+        props.line.right?.type,
+        props.isHighlighted,
+        props.isCommented,
+        props.isFirstHighlightedLine,
+        props.isLastHighlightedLine,
+      ].join(':'),
+  ),
+  coverageStateLeft: memoize(
+    (props) => {
+      if (!props.inline || !props.line.left) return {};
+      return props.fileLineCoverage(props.filePath, props.line.left.new_line);
     },
-    coverageStateRight() {
-      if (!this.line.right) return {};
-      return this.fileLineCoverage(this.filePath, this.line.right.new_line);
+    (props) =>
+      [props.inline, props.filePath, props.line.left?.new_line, props.coverageLoaded].join(':'),
+  ),
+  coverageStateRight: memoize(
+    (props) => {
+      if (!props.line.right) return {};
+      return props.fileLineCoverage(props.filePath, props.line.right.new_line);
     },
-    showCodequalityLeft() {
-      return this.inline && this.line.left?.codequality?.length > 0;
+    (props) => [props.line.right?.new_line, props.filePath, props.coverageLoaded].join(':'),
+  ),
+  showCodequalityLeft: memoize(
+    (props) => {
+      return props.inline && props.line.left?.codequality?.length > 0;
     },
-    showCodequalityRight() {
-      return !this.inline && this.line.right?.codequality?.length > 0;
+    (props) => [props.inline, props.line.left?.codequality?.length].join(':'),
+  ),
+  showCodequalityRight: memoize(
+    (props) => {
+      return !props.inline && props.line.right?.codequality?.length > 0;
     },
-    showSecurityLeft() {
-      return this.inline && this.line.left?.sast?.length > 0;
+    (props) => [props.inline, props.line.right?.codequality?.length].join(':'),
+  ),
+  showSecurityLeft: memoize(
+    (props) => {
+      return props.inline && props.line.left?.sast?.length > 0;
     },
-    showSecurityRight() {
-      return !this.inline && this.line.right?.sast?.length > 0;
+    (props) => [props.inline, props.line.left?.sast?.length].join(':'),
+  ),
+  showSecurityRight: memoize(
+    (props) => {
+      return !props.inline && props.line.right?.sast?.length > 0;
     },
-    classNameMapCellLeft() {
+    (props) => [props.inline, props.line.right?.sast?.length].join(':'),
+  ),
+  classNameMapCellLeft: memoize(
+    (props) => {
       return utils.classNameMapCell({
-        line: this.line?.left,
-        highlighted: this.isHighlighted,
-        commented: this.isCommented,
-        selectionStart: this.isFirstHighlightedLine,
-        selectionEnd: this.isLastHighlightedLine,
+        line: props.line?.left,
+        highlighted: props.isHighlighted,
+        commented: props.isCommented,
+        selectionStart: props.isFirstHighlightedLine,
+        selectionEnd: props.isLastHighlightedLine,
       });
     },
-    classNameMapCellRight() {
+    (props) =>
+      [
+        props.line?.left?.type,
+        props.isHighlighted,
+        props.isCommented,
+        props.isFirstHighlightedLine,
+        props.isLastHighlightedLine,
+      ].join(':'),
+  ),
+  classNameMapCellRight: memoize(
+    (props) => {
       return utils.classNameMapCell({
-        line: this.line?.right,
-        highlighted: this.isHighlighted,
-        commented: this.isCommented,
-        selectionStart: this.isFirstHighlightedLine,
-        selectionEnd: this.isLastHighlightedLine,
+        line: props.line?.right,
+        highlighted: props.isHighlighted,
+        commented: props.isCommented,
+        selectionStart: props.isFirstHighlightedLine,
+        selectionEnd: props.isLastHighlightedLine,
       });
     },
-    interopLeftAttributes() {
-      if (this.inline) {
-        return getInteropInlineAttributes(this.line.left);
-      }
-
-      return getInteropOldSideAttributes(this.line.left);
-    },
-    interopRightAttributes() {
-      return getInteropNewSideAttributes(this.line.right);
-    },
-  },
-  methods: {
-    shouldRenderCommentButton(side) {
+    (props) =>
+      [
+        props.line?.right?.type,
+        props.isHighlighted,
+        props.isCommented,
+        props.isFirstHighlightedLine,
+        props.isLastHighlightedLine,
+      ].join(':'),
+  ),
+  shouldRenderCommentButton: memoize(
+    (props, side) => {
       return (
-        this.userCanReply && !this.line[`isContextLine${side}`] && !this.line[`isMetaLine${side}`]
+        props.userCanReply &&
+        !props.line[`isContextLine${side}`] &&
+        !props.line[`isMetaLine${side}`]
       );
     },
-    lineContent(line) {
-      if (line.isConflictMarker) {
-        return line.type === CONFLICT_MARKER_THEIR ? 'HEAD//our changes' : 'origin//their changes';
-      }
+    (props, side) =>
+      [props.line[`isContextLine${side}`], props.line[`isMetaLine${side}`]].join(':'),
+  ),
+  interopLeftAttributes(props) {
+    if (props.inline) {
+      return getInteropInlineAttributes(props.line.left);
+    }
 
-      return line.rich_text;
-    },
+    return getInteropOldSideAttributes(props.line.left);
+  },
+  interopRightAttributes(props) {
+    return getInteropNewSideAttributes(props.line.right);
+  },
+  lineContent: (line) => {
+    if (line.isConflictMarker) {
+      return line.type === CONFLICT_MARKER_THEIR ? 'HEAD//our changes' : 'origin//their changes';
+    }
+
+    return line.rich_text;
   },
   CONFLICT_MARKER,
   CONFLICT_MARKER_THEIR,
@@ -176,263 +225,308 @@ export default {
 };
 </script>
 
-<template>
+<!-- eslint-disable-next-line vue/no-deprecated-functional-template -->
+<template functional>
   <div
-    :class="[classNameMap, { expansion: line.left && line.left.type === 'expanded' }]"
+    :class="[
+      $options.classNameMap(props),
+      { expansion: props.line.left && props.line.left.type === 'expanded' },
+    ]"
     class="diff-grid-row diff-tr line_holder"
   >
     <div
-      :id="line.left && line.left.line_code"
+      :id="props.line.left && props.line.left.line_code"
       data-testid="left-side"
       class="diff-grid-left left-side"
-      v-bind="interopLeftAttributes"
+      v-bind="$options.interopLeftAttributes(props)"
       @dragover.prevent
-      @dragenter="$emit('enterdragging', { ...line.left, index: index })"
-      @dragend="$emit('stopdragging', $event)"
+      @dragenter="listeners.enterdragging({ ...props.line.left, index: props.index })"
+      @dragend="listeners.stopdragging"
     >
-      <template v-if="line.left && line.left.type !== $options.CONFLICT_MARKER">
+      <template v-if="props.line.left && props.line.left.type !== $options.CONFLICT_MARKER">
         <div
-          :class="classNameMapCellLeft"
+          :class="$options.classNameMapCellLeft(props)"
           data-testid="left-line-number"
           class="diff-td diff-line-num"
         >
           <span
             v-if="
-              !line.left.isConflictMarker &&
-              shouldRenderCommentButton('Left') &&
-              !line.hasDiscussionsLeft
+              !props.line.left.isConflictMarker &&
+              $options.shouldRenderCommentButton(props, 'Left') &&
+              !props.line.hasDiscussionsLeft
             "
             class="add-diff-note tooltip-wrapper has-tooltip"
-            :title="line.left.addCommentTooltip"
+            :title="props.line.left.addCommentTooltip"
           >
             <div
               data-testid="left-comment-button"
               role="button"
               tabindex="0"
-              :draggable="!line.left.commentsDisabled"
+              :draggable="!props.line.left.commentsDisabled"
               type="button"
               class="add-diff-note unified-diff-components-diff-note-button note-button js-add-diff-note-button"
-              :disabled="line.left.commentsDisabled"
-              :aria-disabled="line.left.commentsDisabled"
+              :disabled="props.line.left.commentsDisabled"
+              :aria-disabled="props.line.left.commentsDisabled"
               @click="
-                !line.left.commentsDisabled && $emit('show-comment-form', line.left.line_code)
+                !props.line.left.commentsDisabled &&
+                  listeners.showCommentForm(props.line.left.line_code)
               "
               @keydown.enter="
-                !line.left.commentsDisabled && $emit('show-comment-form', line.left.line_code)
+                !props.line.left.commentsDisabled &&
+                  listeners.showCommentForm(props.line.left.line_code)
               "
               @keydown.space="
-                !line.left.commentsDisabled && $emit('show-comment-form', line.left.line_code)
+                !props.line.left.commentsDisabled &&
+                  listeners.showCommentForm(props.line.left.line_code)
               "
               @dragstart="
-                !line.left.commentsDisabled &&
-                  $emit('startdragging', {
+                !props.line.left.commentsDisabled &&
+                  listeners.startdragging({
                     event: $event,
-                    line: { ...line.left, index: index },
+                    line: { ...props.line.left, index: props.index },
                   })
               "
             ></div>
           </span>
           <a
-            v-if="line.left.old_line && line.left.type !== $options.CONFLICT_THEIR"
-            :data-linenumber="line.left.old_line"
-            :href="line.lineHrefOld"
-            :aria-label="line.left.old_line"
-            @click="$emit('set-highlighted-row', { lineCode: line.lineCode, event: $event })"
+            v-if="props.line.left.old_line && props.line.left.type !== $options.CONFLICT_THEIR"
+            :data-linenumber="props.line.left.old_line"
+            :href="props.line.lineHrefOld"
+            :aria-label="props.line.left.old_line"
+            @click="listeners.setHighlightedRow({ lineCode: props.line.lineCode, event: $event })"
           >
           </a>
-          <diff-gutter-avatars
-            v-if="line.hasDiscussionsLeft"
-            :discussions="line.left.discussions"
-            :discussions-expanded="line.left.discussionsExpanded"
+          <component
+            :is="$options.DiffGutterAvatars"
+            v-if="props.line.hasDiscussionsLeft"
+            :discussions="props.line.left.discussions"
+            :discussions-expanded="props.line.left.discussionsExpanded"
             data-testid="left-discussions"
-            @toggle-line-discussions="
-              $emit('toggle-line-discussions', {
-                lineCode: line.left.line_code,
-                expanded: !line.left.discussionsExpanded,
+            @toggleLineDiscussions="
+              listeners.toggleLineDiscussions({
+                lineCode: props.line.left.line_code,
+                expanded: !props.line.left.discussionsExpanded,
               })
             "
           />
         </div>
-        <div v-if="inline" :class="classNameMapCellLeft" class="diff-td diff-line-num">
+        <div
+          v-if="props.inline"
+          :class="$options.classNameMapCellLeft(props)"
+          class="diff-td diff-line-num"
+        >
           <a
-            v-if="line.left.new_line && line.left.type !== $options.CONFLICT_OUR"
-            :data-linenumber="line.left.new_line"
-            :href="line.lineHrefOld"
-            :aria-label="line.left.new_line"
-            @click="$emit('set-highlighted-row', { lineCode: line.lineCode, event: $event })"
+            v-if="props.line.left.new_line && props.line.left.type !== $options.CONFLICT_OUR"
+            :data-linenumber="props.line.left.new_line"
+            :href="props.line.lineHrefOld"
+            :aria-label="props.line.left.new_line"
+            @click="listeners.setHighlightedRow({ lineCode: props.line.lineCode, event: $event })"
           >
           </a>
         </div>
         <div
-          :title="coverageStateLeft.text"
-          :data-tooltip-custom-class="coverageStateLeft.class"
-          :class="[parallelViewLeftLineType, coverageStateLeft.class]"
+          :title="$options.coverageStateLeft(props).text"
+          :data-tooltip-custom-class="$options.coverageStateLeft(props).class"
+          :class="[
+            $options.parallelViewLeftLineType(props),
+            $options.coverageStateLeft(props).class,
+          ]"
           class="diff-td line-coverage left-side has-tooltip"
         ></div>
-        <div class="diff-td line-inline-findings left-side" :class="parallelViewLeftLineType">
-          <inline-findings-gutter-icon-dropdown
-            v-if="showCodequalityLeft || showSecurityLeft"
-            :code-quality="line.left.codequality"
-            :sast="line.left.sast"
-            :file-path="filePath"
+        <div
+          class="diff-td line-inline-findings left-side"
+          :class="$options.parallelViewLeftLineType(props)"
+        >
+          <component
+            :is="$options.InlineFindingsGutterIconDropdown"
+            v-if="$options.showCodequalityLeft(props) || $options.showSecurityLeft(props)"
+            :code-quality="props.line.left.codequality"
+            :sast="props.line.left.sast"
+            :file-path="props.filePath"
             @showInlineFindings="
-              $emit(
-                'toggle-code-quality-findings',
-                line.left.codequality[0] ? line.left.codequality[0].line : line.left.sast[0].line,
+              listeners.toggleCodeQualityFindings(
+                props.line.left.codequality[0]
+                  ? props.line.left.codequality[0].line
+                  : props.line.left.sast[0].line,
               )
             "
           />
         </div>
         <div
-          :key="line.left.line_code"
+          :key="props.line.left.line_code"
           :class="[
-            parallelViewLeftLineType,
-            { parallel: !inline, 'gl-font-bold': line.left.isConflictMarker },
+            $options.parallelViewLeftLineType(props),
+            { parallel: !props.inline, 'gl-font-bold': props.line.left.isConflictMarker },
           ]"
           class="diff-td line_content with-coverage left-side"
           data-testid="left-content"
-          v-html="lineContent(line.left) /* v-html for performance, see top of file */"
+          v-html="
+            $options.lineContent(props.line.left) /* v-html for performance, see top of file */
+          "
         ></div>
       </template>
-      <template v-else-if="!inline || (line.left && line.left.type === $options.CONFLICT_MARKER)">
+      <template
+        v-else-if="
+          !props.inline || (props.line.left && props.line.left.type === $options.CONFLICT_MARKER)
+        "
+      >
         <div
           data-testid="left-empty-cell"
           class="diff-td diff-line-num old_line empty-cell"
-          :class="classNameMapCellLeft"
+          :class="$options.classNameMapCellLeft(props)"
         >
           &nbsp;
         </div>
-        <div class="diff-td line-coverage left-side empty-cell" :class="classNameMapCellLeft"></div>
+        <div
+          class="diff-td line-coverage left-side empty-cell"
+          :class="$options.classNameMapCellLeft(props)"
+        ></div>
         <div
           class="diff-td line-inline-findings left-side empty-cell"
-          :class="classNameMapCellLeft"
+          :class="$options.classNameMapCellLeft(props)"
         ></div>
         <div
           class="diff-td line_content with-coverage left-side empty-cell"
-          :class="[{ parallel: !inline }, ...classNameMapCellLeft]"
+          :class="[{ parallel: !props.inline }, ...$options.classNameMapCellLeft(props)]"
         ></div>
       </template>
     </div>
     <div
-      v-if="!inline"
-      :id="line.right && line.right.line_code"
+      v-if="!props.inline"
+      :id="props.line.right && props.line.right.line_code"
       data-testid="right-side"
       class="diff-grid-right right-side"
-      v-bind="interopRightAttributes"
+      v-bind="$options.interopRightAttributes(props)"
       @dragover.prevent
-      @dragenter="$emit('enterdragging', { ...line.right, index: index })"
-      @dragend="$emit('stopdragging', $event)"
+      @dragenter="listeners.enterdragging({ ...props.line.right, index: props.index })"
+      @dragend="listeners.stopdragging"
     >
-      <template v-if="line.right">
-        <div :class="classNameMapCellRight" class="diff-td diff-line-num new_line">
-          <template v-if="line.right.type !== $options.CONFLICT_MARKER_THEIR">
+      <template v-if="props.line.right">
+        <div :class="$options.classNameMapCellRight(props)" class="diff-td diff-line-num new_line">
+          <template v-if="props.line.right.type !== $options.CONFLICT_MARKER_THEIR">
             <span
-              v-if="shouldRenderCommentButton('Right') && !line.hasDiscussionsRight"
+              v-if="
+                $options.shouldRenderCommentButton(props, 'Right') &&
+                !props.line.hasDiscussionsRight
+              "
               class="add-diff-note tooltip-wrapper has-tooltip"
-              :title="line.right.addCommentTooltip"
+              :title="props.line.right.addCommentTooltip"
             >
               <div
                 data-testid="right-comment-button"
                 role="button"
                 tabindex="0"
-                :draggable="!line.right.commentsDisabled"
+                :draggable="!props.line.right.commentsDisabled"
                 type="button"
                 class="add-diff-note unified-diff-components-diff-note-button note-button js-add-diff-note-button"
-                :disabled="line.right.commentsDisabled"
-                :aria-disabled="line.right.commentsDisabled"
+                :disabled="props.line.right.commentsDisabled"
+                :aria-disabled="props.line.right.commentsDisabled"
                 @click="
-                  !line.right.commentsDisabled && $emit('show-comment-form', line.right.line_code)
+                  !props.line.right.commentsDisabled &&
+                    listeners.showCommentForm(props.line.right.line_code)
                 "
                 @keydown.enter="
-                  !line.right.commentsDisabled && $emit('show-comment-form', line.right.line_code)
+                  !props.line.right.commentsDisabled &&
+                    listeners.showCommentForm(props.line.right.line_code)
                 "
                 @keydown.space="
-                  !line.right.commentsDisabled && $emit('show-comment-form', line.right.line_code)
+                  !props.line.right.commentsDisabled &&
+                    listeners.showCommentForm(props.line.right.line_code)
                 "
                 @dragstart="
-                  !line.right.commentsDisabled &&
-                    $emit('startdragging', {
+                  !props.line.right.commentsDisabled &&
+                    listeners.startdragging({
                       event: $event,
-                      line: { ...line.right, index: index },
+                      line: { ...props.line.right, index: props.index },
                     })
                 "
               ></div>
             </span>
           </template>
           <a
-            v-if="line.right.new_line"
-            :data-linenumber="line.right.new_line"
-            :href="line.lineHrefNew"
-            :aria-label="line.right.new_line"
-            @click="$emit('set-highlighted-row', { lineCode: line.lineCode, event: $event })"
+            v-if="props.line.right.new_line"
+            :data-linenumber="props.line.right.new_line"
+            :href="props.line.lineHrefNew"
+            :aria-label="props.line.right.new_line"
+            @click="listeners.setHighlightedRow({ lineCode: props.line.lineCode, event: $event })"
           >
           </a>
-          <diff-gutter-avatars
-            v-if="line.hasDiscussionsRight"
-            :discussions="line.right.discussions"
-            :discussions-expanded="line.right.discussionsExpanded"
+          <component
+            :is="$options.DiffGutterAvatars"
+            v-if="props.line.hasDiscussionsRight"
+            :discussions="props.line.right.discussions"
+            :discussions-expanded="props.line.right.discussionsExpanded"
             data-testid="right-discussions"
-            @toggle-line-discussions="
-              $emit('toggle-line-discussions', {
-                lineCode: line.right.line_code,
-                expanded: !line.right.discussionsExpanded,
+            @toggleLineDiscussions="
+              listeners.toggleLineDiscussions({
+                lineCode: props.line.right.line_code,
+                expanded: !props.line.right.discussionsExpanded,
               })
             "
           />
         </div>
         <div
-          :title="coverageStateRight.text"
-          :data-tooltip-custom-class="coverageStateRight.class"
-          :class="[line.right.type, coverageStateRight.class, ...classNameMapCellRight]"
+          :title="$options.coverageStateRight(props).text"
+          :data-tooltip-custom-class="$options.coverageStateRight(props).class"
+          :class="[
+            props.line.right.type,
+            $options.coverageStateRight(props).class,
+            ...$options.classNameMapCellRight(props),
+          ]"
           class="diff-td line-coverage right-side has-tooltip"
         ></div>
-        <div class="diff-td line-inline-findings right-side" :class="classNameMapCellRight">
-          <inline-findings-gutter-icon-dropdown
-            v-if="showCodequalityRight || showSecurityRight"
-            :code-quality="line.right.codequality"
-            :sast="line.right.sast"
-            :file-path="filePath"
+        <div
+          class="diff-td line-inline-findings right-side"
+          :class="$options.classNameMapCellRight(props)"
+        >
+          <component
+            :is="$options.InlineFindingsGutterIconDropdown"
+            v-if="$options.showCodequalityRight(props) || $options.showSecurityRight(props)"
+            :code-quality="props.line.right.codequality"
+            :sast="props.line.right.sast"
+            :file-path="props.filePath"
             data-testid="inlineFindingsIcon"
             @showInlineFindings="
-              $emit(
-                'toggle-code-quality-findings',
-                line.right.codequality[0]
-                  ? line.right.codequality[0].line
-                  : line.right.sast[0].line,
+              listeners.toggleCodeQualityFindings(
+                props.line.right.codequality[0]
+                  ? props.line.right.codequality[0].line
+                  : props.line.right.sast[0].line,
               )
             "
           />
         </div>
         <div
-          :key="line.right.rich_text"
+          :key="props.line.right.rich_text"
           :class="[
-            line.right.type,
+            props.line.right.type,
             {
-              'gl-font-bold': line.right.type === $options.CONFLICT_MARKER_THEIR,
+              'gl-font-bold': props.line.right.type === $options.CONFLICT_MARKER_THEIR,
             },
-            ...classNameMapCellRight,
+            ...$options.classNameMapCellRight(props),
           ]"
           class="diff-td line_content with-coverage right-side parallel"
-          v-html="lineContent(line.right) /* v-html for performance, see top of file */"
+          v-html="
+            $options.lineContent(props.line.right) /* v-html for performance, see top of file */
+          "
         ></div>
       </template>
       <template v-else>
         <div
           data-testid="right-empty-cell"
           class="diff-td diff-line-num old_line empty-cell"
-          :class="classNameMapCellRight"
+          :class="$options.classNameMapCellRight(props)"
         ></div>
         <div
           class="diff-td line-coverage right-side empty-cell"
-          :class="classNameMapCellRight"
+          :class="$options.classNameMapCellRight(props)"
         ></div>
         <div
           class="diff-td line-inline-findings right-side empty-cell"
-          :class="classNameMapCellRight"
+          :class="$options.classNameMapCellRight(props)"
         ></div>
         <div
           class="diff-td line_content with-coverage right-side empty-cell parallel"
-          :class="classNameMapCellRight"
+          :class="$options.classNameMapCellRight(props)"
         ></div>
       </template>
     </div>

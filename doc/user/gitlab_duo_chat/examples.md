@@ -15,7 +15,7 @@ title: Ask GitLab Duo Chat
 
 {{< collapsible title="Model information" >}}
 
-- [Default LLM](../gitlab_duo/model_selection.md#default-models)
+Unless stated otherwise, the default LLM for GitLab Duo Chat (Classic) is Anthropic [Claude Sonnet 4.5](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4-5).
 
 {{< /collapsible >}}
 
@@ -144,7 +144,7 @@ You can ask about a specific GitLab epic. For example:
 
 {{< details >}}
 
-- Add-on: GitLab Duo Core, Pro, or Enterprise
+- Add-on: GitLab Duo Enterprise
 
 {{< /details >}}
 
