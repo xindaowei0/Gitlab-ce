@@ -51,8 +51,11 @@ based on the kind of configuration you're making.
 
 #### `interpolate`
 
-> [!warning]
-> To reduce the risk of leaking secrets, use this feature with caution.
+{{< alert type="warning" >}}
+
+To reduce the risk of leaking secrets, use this feature with caution.
+
+{{< /alert >}}
 
 The example below shows a configuration that uses the `$GITURL` environment variable to access a
 private repository. The variable contains a username and token
@@ -151,9 +154,12 @@ The `[secrets.ruleset.override]` section allows you to override attributes of a 
 | `name`        | The name of the rule.                                                                               |
 | `severity`    | The severity of the rule. Valid options are: `Critical`, `High`, `Medium`, `Low`, `Unknown`, `Info` |
 
-> [!note]
-> Although `message` is still populated by the analyzers, it has been [deprecated](https://gitlab.com/gitlab-org/security-products/analyzers/report/-/blob/1d86d5f2e61dc38c775fb0490ee27a45eee4b8b3/vulnerability.go#L22)
-> and replaced by `name` and `description`.
+{{< alert type="note" >}}
+
+Although `message` is still populated by the analyzers, it has been [deprecated](https://gitlab.com/gitlab-org/security-products/analyzers/report/-/blob/1d86d5f2e61dc38c775fb0490ee27a45eee4b8b3/vulnerability.go#L22)
+and replaced by `name` and `description`.
+
+{{< /alert >}}
 
 Configuration example:
 

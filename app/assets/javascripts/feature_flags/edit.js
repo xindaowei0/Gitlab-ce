@@ -20,9 +20,8 @@ export default () => {
   } = el.dataset;
 
   return new Vue({
-    el,
-    name: 'EditFeatureFlagRoot',
     store: createStore({ endpoint, projectId, path: featureFlagsPath }),
+    el,
     provide: {
       environmentsScopeDocsPath,
       strategyTypeDocsPagePath,

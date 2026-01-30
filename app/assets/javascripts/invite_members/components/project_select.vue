@@ -69,9 +69,8 @@ export default {
     fetchProjects() {
       return getProjects(this.searchTerm, this.$options.defaultFetchOptions);
     },
-    selectProject(projectId) {
-      const project = this.projects.find((prj) => prj.id === projectId) || {};
-      this.$emit('input', project);
+    selectProject() {
+      this.$emit('input', this.selectedProject);
     },
   },
   i18n: {

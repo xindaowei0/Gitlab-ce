@@ -19,9 +19,12 @@ title: DAST browser-based analyzer
 
 {{< /history >}}
 
-> [!warning]
-> The DAST version 4 browser-based analyzer is replaced by DAST version 5 in GitLab 17.0.
-> For instructions on how to migrate to DAST version 5, see the [migration guide](../browser_based_4_to_5_migration_guide.md).
+{{< alert type="warning" >}}
+
+The DAST version 4 browser-based analyzer is replaced by DAST version 5 in GitLab 17.0.
+For instructions on how to migrate to DAST version 5, see the [migration guide](../browser_based_4_to_5_migration_guide.md).
+
+{{< /alert >}}
 
 Browser-based DAST helps you identify security weaknesses (CWEs) in your web applications. After you
 deploy your web application, it becomes exposed to new types of attacks, many of which cannot be
@@ -29,16 +32,19 @@ detected prior to deployment. For example, misconfigurations of your application
 assumptions about security controls may not be visible from the source code, but they can be
 detected with browser-based DAST.
 
-Dynamic application security testing (DAST) examines applications for vulnerabilities like these in
+Dynamic Application Security Testing (DAST) examines applications for vulnerabilities like these in
 deployed environments.
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
-For an overview, see [DAST - advanced security testing](https://www.youtube.com/watch?v=nbeDUoLZJTo).
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
+For an overview, see [Dynamic Application Security Testing (DAST) - Advanced Security Testing](https://www.youtube.com/watch?v=nbeDUoLZJTo).
 
-> [!warning]
-> Do not run DAST scans against a production server. Not only can it perform any function that a
-> user can, such as clicking buttons or submitting forms, but it may also trigger bugs, leading to
-> modification or loss of production data. Only run DAST scans against a test server.
+{{< alert type="warning" >}}
+
+Do not run DAST scans against a production server. Not only can it perform any function that a
+user can, such as clicking buttons or submitting forms, but it may also trigger bugs, leading to
+modification or loss of production data. Only run DAST scans against a test server.
+
+{{< /alert >}}
 
 The DAST browser-based analyzer was built by GitLab to scan modern-day web applications for
 vulnerabilities. Scans run in a browser to optimize testing applications heavily dependent on
@@ -96,8 +102,11 @@ You can also download the security scan results:
 
 For more details, see [Pipeline security report](../../detect/security_scanning_results.md).
 
-> [!note]
-> Findings are generated on feature branches. When they are merged into the default branch, they become vulnerabilities. This distinction is important when evaluating your security posture.
+{{< alert type="note" >}}
+
+Findings are generated on feature branches. When they are merged into the default branch, they become vulnerabilities. This distinction is important when evaluating your security posture.
+
+{{< /alert >}}
 
 ## Optimization
 

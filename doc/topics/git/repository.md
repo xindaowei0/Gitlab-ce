@@ -37,8 +37,11 @@ Prerequisites:
 - You must install [`git filter-repo`](https://github.com/newren/git-filter-repo/blob/main/INSTALL.md).
 - Optional. Install [`git-sizer`](https://github.com/github/git-sizer#getting-started).
 
-> [!warning]
-> Purging files is a destructive operation. Before proceeding, ensure you have a backup of the repository.
+{{< alert type="warning" >}}
+
+Purging files is a destructive operation. Before proceeding, ensure you have a backup of the repository.
+
+{{< /alert >}}
 
 To purge files from a GitLab repository:
 
@@ -126,9 +129,12 @@ To purge files from a GitLab repository:
    For more information about references, see
    Git references used by Gitaly.
 
-   > [!note]
-   > This step fails for [protected branches](../../user/project/repository/branches/protected.md) and
-   > [protected tags](../../user/project/protected_tags.md). To proceed, temporarily remove protections.
+   {{< alert type="note" >}}
+
+   This step fails for [protected branches](../../user/project/repository/branches/protected.md) and
+   [protected tags](../../user/project/protected_tags.md). To proceed, temporarily remove protections.
+
+   {{< /alert >}}
 
 1. Wait at least 30 minutes before the next step.
 1. Run the [clean up repository](../../user/project/repository/repository_size.md#clean-up-repository) process.

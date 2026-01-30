@@ -20,7 +20,7 @@ request results in `404` status code.
 
 ## List all group issue boards in a group
 
-Lists all group issue boards for a specified group.
+Lists issue boards in the given group.
 
 ```plaintext
 GET /groups/:id/boards
@@ -139,9 +139,9 @@ Example response:
 ]
 ```
 
-## Retrieve a group issue board
+## Single group issue board
 
-Retrieves a specified group issue board.
+Gets a single group issue board.
 
 ```plaintext
 GET /groups/:id/boards/:board_id
@@ -266,7 +266,7 @@ Example response:
 
 {{< /details >}}
 
-Creates a group issue board for a specified group.
+Creates a group issue board.
 
 ```plaintext
 POST /groups/:id/boards
@@ -305,7 +305,7 @@ Example response:
 
 ## Update a group issue board
 
-Updates a specified group issue board.
+Updates a group issue board.
 
 ```plaintext
 PUT /groups/:id/boards/:board_id
@@ -382,7 +382,7 @@ Example response:
 
 {{< /details >}}
 
-Deletes a specified group issue board.
+Deletes a group issue board.
 
 ```plaintext
 DELETE /groups/:id/boards/:board_id
@@ -399,7 +399,8 @@ curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://git
 
 ## List group issue board lists
 
-Lists all group issue board lists for a specified board. Does not include `open` and `closed` lists.
+Get a list of the board's lists.
+Does not include `open` and `closed` lists
 
 ```plaintext
 GET /groups/:id/boards/:board_id/lists
@@ -448,9 +449,9 @@ Example response:
 ]
 ```
 
-## Retrieve a group issue board list
+## Single group issue board list
 
-Retrieves a specified group issue board list.
+Get a single board list.
 
 ```plaintext
 GET /groups/:id/boards/:board_id/lists/:list_id
@@ -480,9 +481,9 @@ Example response:
 }
 ```
 
-## Create a group issue board list
+## New group issue board list
 
-Creates a group issue board list for a specified board.
+Creates an issue board list.
 
 ```plaintext
 POST /groups/:id/boards/:board_id/lists
@@ -524,9 +525,9 @@ Example response:
 }
 ```
 
-## Update a group issue board list
+## Edit group issue board list
 
-Updates a specified group issue board list. This call is used to change list position.
+Updates an existing issue board list. This call is used to change list position.
 
 ```plaintext
 PUT /groups/:id/boards/:board_id/lists/:list_id
@@ -559,7 +560,7 @@ Example response:
 
 ## Delete a group issue board list
 
-Deletes a specified group issue board list. Only for administrators and group owners.
+Only for administrators and group owners. Deletes the board list in question.
 
 ```plaintext
 DELETE /groups/:id/boards/:board_id/lists/:list_id

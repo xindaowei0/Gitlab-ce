@@ -51,7 +51,7 @@ Parent and child pipelines have a maximum depth of two levels of child pipelines
 A parent pipeline can trigger many child pipelines, and these child pipelines can trigger
 their own child pipelines. You cannot trigger another level of child pipelines.
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For an overview, see [Nested Dynamic Pipelines](https://youtu.be/C5j3ju9je2M).
 
 ## Multi-project pipelines
@@ -190,7 +190,7 @@ targeting content that changed or to build a matrix of targets and architectures
 
 The artifact containing the generated YAML file must be within [instance limits](../../administration/instance_limits.md#maximum-size-of-the-ci-artifacts-archive).
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For an overview, see [Create child pipelines using dynamically generated configurations](https://youtu.be/nMdfus2JWHM).
 
 For an example project that generates a dynamic child pipeline, see
@@ -474,38 +474,27 @@ displays to the right of the mini graph.
 {{< history >}}
 
 - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/18311) in GitLab 18.6.
-- Security reports from child pipelines [introduced](https://gitlab.com/groups/gitlab-org/-/work_items/18377) in GitLab 18.9 [with a feature flag](../../administration/feature_flags/_index.md) named `show_child_security_reports_in_mr_widget`. Enabled by default.
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag. For more information, see the history.
-
-You can view and download reports from child pipelines in merge request widgets.
-This provides a unified view of test results and quality checks across your pipeline hierarchy
-without manually navigating through multiple pipelines to identify failures and vulnerabilities.
+You can view reports from child pipelines in merge request widgets. This provides a
+unified view of test results and quality checks across your pipeline hierarchy
+without manually navigating through multiple pipelines to identify failures.
 
 The following report types from child pipelines are supported:
 
-- Unit test reports (JUnit)
+- Unit test reports (Junit)
 - Code quality reports
 - Terraform reports
 - Metric reports
-- Security reports (SAST, secret detection, dependency scanning, container scanning, DAST, API fuzzing)
 
-Security reports work with child pipelines from the same project,
-dynamically generated child pipelines, and pipelines created by pipeline execution policies.
-Reports from [scan execution policies](../../user/application_security/policies/scan_execution_policies.md) are not supported.
+Test results from child pipelines also appear in the parent pipeline's **Tests** tab.
 
-Test results and [security findings](../../user/application_security/detect/security_scanning_results.md)
-from child pipelines also appear in the parent pipeline's **Tests** and **Security** tabs.
+To ensure complete report information in merge request widgets,
+child pipelines that generate [artifacts reports](../yaml/artifacts_reports.md) should use
+[`strategy: depend`](../yaml/_index.md#triggerstrategy) or [`strategy: mirror`](../yaml/_index.md#triggerstrategy).
 
-Child pipeline security findings can trigger [merge request approval policies](../../user/application_security/policies/merge_request_approval_policies.md).
-If a child pipeline detects vulnerabilities, you might need additional approvals before you can merge.
-
-To ensure reports from child pipelines appear in merge request widgets,
-use [`strategy: depend`](../yaml/_index.md#triggerstrategy) or [`strategy: mirror`](../yaml/_index.md#triggerstrategy)
-for child pipelines that generate artifacts reports. For example:
+For example:
 
 ```yaml
 test-backend:
@@ -518,9 +507,6 @@ test-frontend:
     include: frontend-tests.yml
     strategy: depend
 ```
-
-Without these strategies, the parent pipeline completes before child pipelines finish,
-and their reports don't appear in the merge request.
 
 ## Fetch artifacts from an upstream pipeline
 
@@ -622,11 +608,14 @@ upstream pipeline:
 
 {{< /tabs >}}
 
-> [!warning]
-> Make sure the upstream job finishes before the downstream job starts, otherwise you cannot fetch the artifacts.
-> Use [`needs`](../yaml/_index.md#needs) to make the downstream job wait for the upstream job.
-> 
-> For more information, see [issue 356016](https://gitlab.com/gitlab-org/gitlab/-/issues/356016).
+{{< alert type="warning" >}}
+
+Make sure the upstream job finishes before the downstream job starts, otherwise you cannot fetch the artifacts.
+Use [`needs`](../yaml/_index.md#needs) to make the downstream job wait for the upstream job.
+
+For more information, see [issue 356016](https://gitlab.com/gitlab-org/gitlab/-/issues/356016).
+
+{{< /alert >}}
 
 ### Fetch artifacts from an upstream merge request pipeline
 
@@ -744,8 +733,11 @@ a few different methods, based on where the variable is created or defined.
 
 ### Pass YAML-defined CI/CD variables
 
-> [!note]
-> Inputs are recommended for pipeline configuration instead of variables as they offer improved security and flexibility.
+{{< alert type="note" >}}
+
+Inputs are recommended for pipeline configuration instead of variables as they offer improved security and flexibility.
+
+{{< /alert >}}
 
 You can use the `variables` keyword to pass CI/CD variables to a downstream pipeline.
 These variables are pipeline variables for [variable precedence](../variables/_index.md#cicd-variable-precedence).

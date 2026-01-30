@@ -33,192 +33,85 @@ to verify domain ownership, which requires:
 For instances configured with private networking (such as AWS PrivateLink), public DNS resolution
 ensures certificate management works properly, even when all other access is restricted to private networks.
 
-GitLab Dedicated supports custom domains through two configuration methods:
+### Configure DNS records
 
-- Standard configuration: Uses CNAME records and Let's Encrypt certificates.
-  You configure your own DNS records and request domain activation through support.
-- Cloudflare security configuration: Uses NS records and Let's Encrypt certificates.
-  GitLab provides DNS configuration details and you implement them in coordination with support.
-
-Contact your Customer Success Manager to determine which configuration method applies to your instance.
-
-### Standard configuration
-
-With this configuration, your domain connects directly to your GitLab instance using a CNAME record.
-GitLab automatically manages SSL certificates using Let's Encrypt,
-which verifies domain ownership through public DNS lookups and renews certificates automatically every 90 days.
-
-> [!note]
-> Your custom domain must be accessible from the public internet for SSL certificate management,
-> even if you access your instance through private networks.
-
-For instances configured with private networking (such as AWS PrivateLink),
-public DNS access ensures certificate management works properly,
-even when all other access is restricted to private networks.
-
-#### Configure DNS records
+To use a custom domain, first update your domain's DNS records.
 
 Prerequisites:
 
 - Access to your domain host's DNS settings.
 
-To configure DNS records:
+To set up DNS records for a custom domain with GitLab Dedicated:
 
 1. Sign in to your domain host's website.
 1. Go to the DNS settings.
-1. Add a `CNAME` record that points your custom domain to your GitLab Dedicated instance. For example:
+1. Add a `CNAME` record that points your custom domain to your GitLab Dedicated tenant. For example:
 
    ```plaintext
    gitlab.my-company.com.  CNAME  my-tenant.gitlab-dedicated.com
    ```
 
 1. Optional. If your domain has an existing `CAA` record, update it to include
-   Let's Encrypt as a valid certificate authority. For example:
+   [Let's Encrypt](https://letsencrypt.org/docs/caa/) as a valid certificate authority.
+   If your domain does not have any `CAA` records, you can skip this step. For example:
 
    ```plaintext
-   gitlab.my-company.com.  IN  CAA 0 issue "pki.goog"
-   gitlab.my-company.com.  IN  CAA 0 issue "letsencrypt.org"
+   example.com.  IN  CAA 0 issue "pki.goog"
+   example.com.  IN  CAA 0 issue "letsencrypt.org"
    ```
 
-   The `CAA` record defines which certificate authorities can issue certificates for your domain.
+   In this example, the `CAA` record defines Google Trust Services (`pki.goog`) and
+   Let's Encrypt (`letsencrypt.org`) as certificate authorities that are allowed to issue certificates for your domain.
 
-1. Save your changes and wait for DNS changes to take effect.
+1. Save your changes and wait for the DNS changes to propagate.
 
-Keep your DNS records in place as long as you use the custom domain.
+Keep these DNS records in place as long as you use a custom domain with your GitLab Dedicated instance.
 
-#### Enable a custom domain
+{{< alert type="note" >}}
 
-Prerequisites:
+Your custom domain must be publicly resolvable through DNS for SSL certificate management,
+even if you access your instance through private networks.
 
-- You have configured the DNS records.
+{{< /alert >}}
 
-To enable your custom domain:
+### Request a custom domain
 
-1. Submit a [support ticket](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=4414917877650).
-1. In your support ticket, specify:
-   - Your custom domain name. For example, `gitlab.company.com`.
-   - If you need custom domains for the container registry and GitLab agent server for Kubernetes, include the domain names you want to use.
-     For example, `registry.company.com` and `kas.company.com`.
+After you configure DNS records, submit a
+[support ticket](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=4414917877650)
+to enable your custom domain.
 
-### Cloudflare security configuration
+In your support ticket, specify:
 
-With this configuration, your domain must be delegated to GitLab using NS records,
-which allows traffic to be routed through Cloudflare Web Application Firewall (WAF).
-Cloudflare manages all DNS settings for your domain and provides enhanced security features.
+- Your custom domain name.
+- Whether you need a custom domain for the bundled [container registry](../../packages/container_registry.md)
+  and [GitLab agent server for Kubernetes](../../clusters/kas.md).
+  For example, `registry.company.com` and `kas.company.com`.
 
-> [!note]
-> This approach requires coordination with your Customer Success Manager.
-> The configuration is applied during your instance's maintenance period.
+## Custom certificate authority
 
-#### Request a custom domain
+If your GitLab Dedicated instance connects to external services with certificates from a private
+or internal certificate authority (CA), you must add that CA to your instance. By default, GitLab
+trusts only publicly recognized certificate authorities and rejects connections to services with
+certificates from untrusted sources.
 
-To request a custom domain:
+For example, you might need to add a certificate authority to connect to:
 
-1. Submit a [support ticket](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=4414917877650).
-1. In your support ticket, specify:
-   - Your custom domain name. For example, `gitlab.company.com`.
-   - If you need custom domains for the container registry and GitLab agent server for Kubernetes, include the domain names you want to use.
-     For example, `registry.company.com` and `kas.company.com`.
-   - Your compliance requirements. For example, FedRAMP.
+- Internal webhook endpoints
+- Private container registries
 
-GitLab configures your domain in Cloudflare and provides:
-
-- Two Cloudflare nameservers, like `name1.ns.cloudflare.com` and `name2.ns.cloudflare.com`.
-- DNSSEC parameters (FedRAMP customers only), including:
-  - Key tag: Numeric identifier (provided by GitLab)
-  - Algorithm: Typically 13 (ECDSA P-256 with SHA-256) or 8 (RSA/SHA-256)
-  - Digest type: Typically 2 (SHA-256)
-  - Digest: Cryptographic hash of the public key (provided by GitLab)
-
-#### Configure DNS records
-
-Configure NS records in your DNS provider to delegate your subdomain to Cloudflare.
-
-Prerequisites:
-
-- Access to your domain host's DNS settings.
-- GitLab has provided nameservers and DNSSEC parameters (if applicable).
-
-To configure DNS records:
-
-1. Sign in to your domain host's website.
-1. Go to the DNS settings.
-1. Create NS records using the nameservers provided by GitLab. For example:
-
-   ```plaintext
-   gitlab.company.com.     NS    name1.ns.cloudflare.com.
-   gitlab.company.com.     NS    name2.ns.cloudflare.com.
-   ```
-
-1. Remove any conflicting A, AAAA, or CNAME records for the same subdomain.
-1. FedRAMP customers only. Add a DS record using the values provided by GitLab:
-
-   ```plaintext
-   gitlab.company.com.     DS    [Key Tag] [Algorithm] [Digest Type] [Digest]
-   ```
-
-   For example:
-
-   ```plaintext
-   gitlab.company.com.     DS    12345 13 2 A1B2C3D4E5F6...
-   ```
-
-1. Save your changes. DNS changes can take up to 48 hours to take effect.
-1. Verify your configuration:
-
-   ```shell
-   # Verify nameserver delegation
-   dig +short NS gitlab.company.com
-
-   # Verify DNS resolution
-   dig gitlab.company.com
-
-   # Verify DNSSEC (if configured)
-   dig +dnssec gitlab.company.com
-   ```
-
-1. Notify GitLab through your support ticket that DNS configuration is complete.
-
-GitLab then:
-
-- Verifies DNS delegation.
-- Configures SSL/TLS certificates.
-- Confirms when your custom domain is active.
-
-## Custom certificate authorities for external services
-
-GitLab Dedicated validates certificates when connecting to external services over HTTPS.
-By default, GitLab Dedicated trusts only publicly recognized certificate authorities and rejects
-connections to services with certificates from untrusted certificate authorities.
-
-If your external services use certificates from a private or internal certificate
-authority, you must add that certificate authority to your GitLab Dedicated instance.
-
-You might need custom certificate authorities to:
-
-- Connect to internal webhook endpoints
-- Pull images from private container registries
-- Integrate with on-premises services behind corporate public key infrastructure
-
-### Add a custom certificate
-
-Certificate chain blocks (multiple certificates in a single text block) are not supported.
-If you have multiple certificates in your chain, add each certificate separately.
-
-To add a custom certificate:
+### Add a custom certificate with Switchboard
 
 1. Sign in to [Switchboard](https://console.gitlab-dedicated.com/).
 1. At the top of the page, select **Configuration**.
 1. Expand **Custom certificates**.
 1. Select **+ Add Certificate**.
-1. Paste a single certificate into the text box. Include the `-----BEGIN CERTIFICATE-----` and `-----END CERTIFICATE-----` lines.
+1. Paste the certificate into the text box.
 1. Select **Save**.
-1. Repeat steps 4-6 for each additional certificate in your chain.
 1. Scroll up to the top of the page and select whether to apply the changes immediately or during the next maintenance window.
 
-If you cannot use Switchboard to add a custom certificate,
-open a [support ticket](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=4414917877650)
-and attach each custom certificate as a separate file.
+### Add a custom certificate with a Support Request
+
+If you are unable to use Switchboard to add a custom certificate, you can open a [support ticket](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=4414917877650) and attach your custom public certificate files to request this change.
 
 ## AWS Private Link connectivity
 
@@ -413,8 +306,11 @@ Prerequisites:
 - Add the ARN of the role that GitLab Dedicated uses to connect to your endpoint service to the Allowed Principals list on the Endpoint Service. You can find this ARN in Switchboard under Outbound private link IAM principal. For more information, see [Manage permissions](https://docs.aws.amazon.com/vpc/latest/privatelink/configure-endpoint-service.html#add-remove-permissions).
 - Recommended. Set **Acceptance required** to **No** to enable GitLab Dedicated to connect in a single operation. If set to **Yes**, you must manually accept the connection after it's initiated.
 
-  > [!note]
-  > If you set **Acceptance required** to **Yes**, Switchboard cannot accurately determine when the link is accepted. After you manually accept the link, the status shows as **Pending** instead of **Active** until next scheduled maintenance. After maintenance, the link status refreshes and shows as connected.
+  {{< alert type="note" >}}
+
+  If you set **Acceptance required** to **Yes**, Switchboard cannot accurately determine when the link is accepted. After you manually accept the link, the status shows as **Pending** instead of **Active** until next scheduled maintenance. After maintenance, the link status refreshes and shows as connected.
+
+  {{< /alert >}}
 
 - Once the endpoint service is created, note the Service Name and if you have enabled Private DNS or not.
 
@@ -472,32 +368,41 @@ If you have trouble establishing a connection after the Outbound Private Link ha
 
 ## Private hosted zones
 
-A private hosted zone (PHZ) creates custom DNS records (such as A, CNAME, or other record types) that resolve in your GitLab Dedicated instance's network.
+A private hosted zone (PHZ) creates custom DNS aliases (CNAMEs) that resolve in your GitLab Dedicated instance's network.
 
 Use a PHZ when you want to:
 
-- Create multiple DNS records (such as A or CNAME records) that use a single endpoint, such as when running a reverse proxy to connect to multiple services.
+- Create multiple DNS names or aliases that use a single endpoint, such as when running a reverse proxy to connect to multiple services.
 - Use a private domain that cannot be validated by public DNS.
 
 PHZs are commonly used with reverse PrivateLink to create readable domain names instead of using AWS-generated endpoint names. For example, you can use `alpha.beta.tenant.gitlab-dedicated.com` instead of `vpce-0987654321fedcba0-k99y1abc.vpce-svc-0a123bcd4e5f678gh.eu-west-1.vpce.amazonaws.com`.
 
-In some cases, you can also use PHZs to create DNS records that resolve to publicly accessible DNS names. For example, you can create an internal DNS name that resolves to a public endpoint when you need internal systems to access a service through its private name.
+In some cases, you can also use PHZs to create aliases that resolve to publicly accessible DNS names. For example, you can create an internal DNS name that resolves to a public endpoint when you need internal systems to access a service through its private name.
 
-> [!note]
-> Changes to private hosted zones can disrupt services that use these records for up to five minutes.
+{{< alert type="note" >}}
+
+Changes to private hosted zones can disrupt services that use these records for up to five minutes.
+
+{{< /alert >}}
 
 ### PHZ domain structure
 
-PHZ records can point to different types of targets. The most common and recommended approach is to point to DNS names for AWS VPC endpoints.
+When using your GitLab Dedicated instance's domain as part of an alias, you must include two subdomains before the main domain, where:
 
-When using your GitLab Dedicated instance's domain as part of an alias with a VPC endpoint, you must include at least one subdomain before the main domain. For example:
+- The first subdomain becomes the name of the PHZ.
+- The second subdomain becomes the record entry for the alias.
 
-- Valid PHZ entry: `subdomain1.<your-tenant-id>.gitlab-dedicated.com`.
-- Invalid PHZ entry: `<your-tenant-id>.gitlab-dedicated.com`.
+For example:
 
-For custom domains, you must provide a PHZ name and a PHZ entry in the format `phz-entry.phz-name.com`.
+- Valid PHZ entry: `subdomain2.subdomain1.<your-tenant-id>.gitlab-dedicated.com`.
+- Invalid PHZ entry: `subdomain1.<your-tenant-id>.gitlab-dedicated.com`.
 
-If your PHZ record points to a DNS name that is not a VPC endpoint, you must include at least two subdomains before the main domain. For example: `subdomain1.subdomain2.tenant.gitlab-dedicated.com`.
+When not using your GitLab Dedicated instance domain, you must still provide:
+
+- A Private Hosted Zone (PHZ) name
+- A PHZ entry in the format `phz-entry.phz-name.com`
+
+To prevent shadowing of public DNS domains when the domain is created inside the Dedicated tenant, use at least two additional subdomain levels below any public domain for your PHZ entries. For example, if your tenant is hosted at `tenant.gitlab-dedicated.com`, your PHZ entry should be at least `subdomain1.subdomain2.tenant.gitlab-dedicated.com`, or if you own `customer.com` then at least `subdomain1.subdomain2.customer.com`, where `subdomain2` is not a public domain.
 
 ### Add a private hosted zone with Switchboard
 

@@ -71,57 +71,43 @@ describe('IssueBoardFilter', () => {
       },
     );
 
-    describe('task type filter', () => {
-      it('does not have `Task` in work item type filter token when `workItemTasksOnBoards` is disabled', () => {
-        createComponent({
-          isSignedIn: true,
-          workItemTasksOnBoardsEnabled: false,
-        });
-
-        const issuesToken = findBoardsFilteredSearch()
-          .props('tokens')
-          .find(({ type }) => type === 'type');
-
-        expect(issuesToken.options).toEqual([
-          expect.objectContaining({ title: 'Issue' }),
-          expect.objectContaining({ title: 'Incident' }),
-          expect.objectContaining({ title: 'Ticket' }),
-        ]);
+    it('does not have `Task` in work item type filter token when `workItemTasksOnBoards` is disabled', () => {
+      createComponent({
+        isSignedIn: true,
+        workItemTasksOnBoardsEnabled: false,
       });
 
-      it('has `Task` in work item type filter token when `workItemTasksOnBoards` is enabled', () => {
-        createComponent({
-          isSignedIn: true,
-          workItemTasksOnBoardsEnabled: true,
-        });
+      const issuesToken = findBoardsFilteredSearch()
+        .props('tokens')
+        .find(({ type }) => type === 'type');
 
-        const issuesToken = findBoardsFilteredSearch()
-          .props('tokens')
-          .find(({ type }) => type === 'type');
-
-        expect(issuesToken.options).toEqual([
-          expect.objectContaining({ title: 'Issue' }),
+      expect(issuesToken.options).toHaveLength(2);
+      expect(issuesToken.options).toEqual(
+        expect.arrayContaining([
           expect.objectContaining({ title: 'Incident' }),
-          expect.objectContaining({ title: 'Task' }),
-          expect.objectContaining({ title: 'Ticket' }),
-        ]);
-      });
+          expect.objectContaining({ title: 'Issue' }),
+        ]),
+      );
     });
 
-    describe('ticket type filter', () => {
-      it('has `Ticket` in work item type filter token', () => {
-        createComponent({ isSignedIn: true });
-
-        const issuesToken = findBoardsFilteredSearch()
-          .props('tokens')
-          .find(({ type }) => type === 'type');
-
-        expect(issuesToken.options).toEqual([
-          expect.objectContaining({ title: 'Issue' }),
-          expect.objectContaining({ title: 'Incident' }),
-          expect.objectContaining({ title: 'Ticket' }),
-        ]);
+    it('has `Task` in work item type filter token when `workItemTasksOnBoards` is enabled', () => {
+      createComponent({
+        isSignedIn: true,
+        workItemTasksOnBoardsEnabled: true,
       });
+
+      const issuesToken = findBoardsFilteredSearch()
+        .props('tokens')
+        .find(({ type }) => type === 'type');
+
+      expect(issuesToken.options).toHaveLength(3);
+      expect(issuesToken.options).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ title: 'Incident' }),
+          expect.objectContaining({ title: 'Issue' }),
+          expect.objectContaining({ title: 'Task' }),
+        ]),
+      );
     });
   });
 });

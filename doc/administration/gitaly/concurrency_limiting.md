@@ -12,12 +12,15 @@ To avoid overwhelming the servers running Gitaly, you can limit concurrency of:
 
 These limits can be fixed, or set as adaptive.
 
-> [!warning]
-> Enabling limits on your environment should be done with caution and only
-> in select circumstances, such as to protect against unexpected traffic.
-> When reached, limits do result in disconnects that negatively impact users.
-> For consistent and stable performance, you should first explore other options such as
-> adjusting node specifications, and [reviewing large repositories](../../user/project/repository/monorepos/_index.md) or workloads.
+{{< alert type="warning" >}}
+
+Enabling limits on your environment should be done with caution and only
+in select circumstances, such as to protect against unexpected traffic.
+When reached, limits do result in disconnects that negatively impact users.
+For consistent and stable performance, you should first explore other options such as
+adjusting node specifications, and [reviewing large repositories](../../user/project/repository/monorepos/_index.md) or workloads.
+
+{{< /alert >}}
 
 ## Limit RPC concurrency
 
@@ -72,8 +75,11 @@ repository. In the previous example:
 - If a request waits in the queue for more than 1 second, it is rejected with an error.
 - If the queue grows beyond 10, subsequent requests are rejected with an error.
 
-> [!note]
-> When these limits are reached, users are disconnected.
+{{< alert type="note" >}}
+
+When these limits are reached, users are disconnected.
+
+{{< /alert >}}
 
 You can observe the behavior of this queue using the Gitaly logs and Prometheus. For more
 information, see the [relevant documentation](monitoring.md#monitor-gitaly-concurrency-limiting).
@@ -86,7 +92,7 @@ information, see the [relevant documentation](monitoring.md#monitor-gitaly-concu
 
 {{< /history >}}
 
-{{< alert type="note" >}}
+{{< alert type="note">}}
 The availability of this feature is controlled by a feature flag.
 For more information, see the history.
 
@@ -210,10 +216,13 @@ observe problems with clients that have slow internet connections.
 You can limit these processes from overwhelming your Gitaly server by setting pack-objects concurrency limits in the Gitaly configuration file. This setting limits the
 number of in-flight pack-object processes per remote IP address.
 
-> [!warning]
-> Only enable these limits on your environment with caution and only in select circumstances, such as to protect against unexpected traffic. When reached, these limits
-> disconnect users. For consistent and stable performance, you should first explore other options such as adjusting node specifications, and
-> [reviewing large repositories](../../user/project/repository/monorepos/_index.md) or workloads.
+{{< alert type="warning" >}}
+
+Only enable these limits on your environment with caution and only in select circumstances, such as to protect against unexpected traffic. When reached, these limits
+disconnect users. For consistent and stable performance, you should first explore other options such as adjusting node specifications, and
+[reviewing large repositories](../../user/project/repository/monorepos/_index.md) or workloads.
+
+{{< /alert >}}
 
 Example configuration:
 

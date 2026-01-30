@@ -135,8 +135,11 @@ The OpenID Connect provider provides you with a client's details and secret for 
        }
    ```
 
-   > [!note]
-   > For more information on each configuration option, refer to the [OmniAuth OpenID Connect usage documentation](https://github.com/omniauth/omniauth_openid_connect#usage) and [OpenID Connect Core 1.0 specification](https://openid.net/specs/openid-connect-core-1_0.html).
+   {{< alert type="note" >}}
+
+   For more information on each configuration option, refer to the [OmniAuth OpenID Connect usage documentation](https://github.com/omniauth/omniauth_openid_connect#usage) and [OpenID Connect Core 1.0 specification](https://openid.net/specs/openid-connect-core-1_0.html).
+
+   {{< /alert >}}
 
 1. For the provider configuration, change the values for the provider to match your
    OpenID Connect client setup. Use the following as a guide:
@@ -255,8 +258,11 @@ When you register a Microsoft Azure application, you must grant API permissions 
 retrieve required details. You must provide at least the `openid`, `profile`, and `email` permissions.
 For more information, see the [Microsoft documentation for configuring app permissions for a web API](https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-configure-app-access-web-apis#add-permissions-to-access-microsoft-graph).
 
-> [!note]
-> All accounts provisioned by Azure must have an email address defined. If an email address is not defined, Azure assigns a randomly generated address. If you've configured [domain sign-up restrictions](../settings/sign_up_restrictions.md#allow-or-deny-sign-ups-using-specific-email-domains), this random address might prevent the account from being created.
+{{< alert type="note" >}}
+
+All accounts provisioned by Azure must have an email address defined. If an email address is not defined, Azure assigns a randomly generated address. If you've configured [domain sign-up restrictions](../settings/sign_up_restrictions.md#allow-or-deny-sign-ups-using-specific-email-domains), this random address might prevent the account from being created.
+
+{{< /alert >}}
 
 Example configuration block for Linux package installations:
 
@@ -498,8 +504,11 @@ As you migrate from `azure_oauth2` to `omniauth_openid_connect` as part of upgra
   - Update `extern_uid` manually. To do this, use the [API or Rails console](../../integration/omniauth.md#change-apps-or-configuration) to update the `extern_uid` for each user.
     This method may be required if the instance has already been upgraded to 17.0 or later, and users have attempted to sign in.
 
-> [!note]
-> `azure_oauth2` might have used Entra ID's `upn` claim as the email address, if the `email` claim was missing or blank when provisioning GitLab accounts.
+{{< alert type="note" >}}
+
+`azure_oauth2` might have used Entra ID's `upn` claim as the email address, if the `email` claim was missing or blank when provisioning GitLab accounts.
+
+{{< /alert >}}
 
 ### Configure Microsoft Azure Active Directory B2C
 
@@ -693,9 +702,12 @@ gitlab_rails['omniauth_providers'] = [
 
 #### Configure Keycloak with a symmetric key algorithm
 
-> [!warning]
-> The following instructions are included for completeness, but only use symmetric key
-> encryption if absolutely necessary.
+{{< alert type="warning" >}}
+
+The following instructions are included for completeness, but only use symmetric key
+encryption if absolutely necessary.
+
+{{< /alert >}}
 
 To use symmetric key encryption:
 
@@ -994,11 +1006,8 @@ You can configure OIDC group membership to:
   [auditor](../auditor_users.md) roles based on group membership.
 
 GitLab checks these groups on each sign in and updates user attributes as necessary.
-This feature does not allow you to automatically add users to GitLab
+This feature **does not** allow you to automatically add users to GitLab
 [groups](../../user/group/_index.md).
-
-The value defined for a specific group must reflect the value returned by the identity provider.
-For example, Microsoft Entra OIDC returns a GroupID so the `required_groups` configuration would look like `required_groups: ["55db8574-c392-4e8b-892d-1e086394be9c"]`.
 
 ### Required groups
 
@@ -1410,10 +1419,13 @@ To configure a custom duration for your ID tokens:
 
 {{< /details >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
-> This feature is available for testing, but not ready for production use.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
+
+{{< /alert >}}
 
 In some cases, default authentication methods don't protect critical resources or high-risk actions.
 Step-up authentication adds an extra layer for privileged actions or sensitive operations.
@@ -1499,10 +1511,13 @@ To enable step-up authentication for Admin Mode:
 
 1. Save the configuration file and restart GitLab for the changes to take effect.
 
-> [!note]
-> Although OIDC is standardized, different Identity Providers (IdPs) might have unique requirements.
-> The `params` setting allows a flexible hash to define necessary parameters for step-up authentication.
-> These values can vary based on the requirements for each IdP.
+{{< alert type="note" >}}
+
+Although OIDC is standardized, different Identity Providers (IdPs) might have unique requirements.
+The `params` setting allows a flexible hash to define necessary parameters for step-up authentication.
+These values can vary based on the requirements for each IdP.
+
+{{< /alert >}}
 
 ### Require step-up authentication with Keycloak
 
@@ -1706,7 +1721,7 @@ Prerequisites:
 
 To force step-up authentication for a group:
 
-1. In the top bar, select **Search or go to** and find your group.
+1. On the top bar, select **Search or go to** and find your group.
 1. Select **Settings** > **General**.
 1. Expand the **Permissions and group features** section.
 1. Under Step-up authentication, select an available authentication provider.
@@ -1744,12 +1759,15 @@ When users fail step-up authentication, they see a helpful error message with li
 documentation for the providers that failed. The links are displayed only for providers where the
 step-up authentication actually failed, making the guidance more relevant and actionable.
 
-> [!note]
-> Best practices for documentation links:
-> 
-> - Use HTTPS URLs for security.
-> - Link to internal documentation that explains the specific authentication requirements for your organization.
-> - Include information about how to enable `MFA` or other required authentication methods.
+{{< alert type="note" >}}
+
+Best practices for documentation links:
+
+- Use HTTPS URLs for security.
+- Link to internal documentation that explains the specific authentication requirements for your organization.
+- Include information about how to enable `MFA` or other required authentication methods.
+
+{{< /alert >}}
 
 ## Troubleshooting
 

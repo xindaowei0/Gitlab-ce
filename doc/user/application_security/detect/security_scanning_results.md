@@ -37,16 +37,28 @@ Vulnerability
 : - Vulnerability records persist until they are [archived](../vulnerability_archival/_index.md),
     even if the vulnerability is no longer detected in the default branch.
 
+The presentation of security scanning results differs depending on the
+[pipeline type](../../../ci/pipelines/pipeline_types.md) - branch pipeline or merge request
+pipeline.
+
 Vulnerabilities identified in the default branch are listed in the [vulnerability report](../vulnerability_report/_index.md).
+
+| Vulnerability information                          | Branch pipeline         | Merge request pipeline |
+|----------------------------------------------------|-------------------------|------------------------|
+| Security reports                                   | {{< yes >}}             | {{< yes >}}            |
+| Pipeline security report<br />(Ultimate only)      | {{< yes >}}             | {{< yes >}}            |
+| Merge request security widget<br />(Ultimate only) | {{< no >}}              | {{< yes >}}            |
+| Vulnerability report                               | {{< yes >}}<sup>1</sup> | {{< no >}}             |
+
+**Footnotes**:
+
+1. Vulnerability report is only available for the default branch.
 
 ## Security report artifacts
 
 Security scanners run in branch pipelines and, if enabled, merge request pipelines. Each security
 scanner outputs a security report artifact containing details of all findings or vulnerabilities detected by
 the specific security scanner. You can download these for analysis outside GitLab.
-
-Security reports from [child pipelines](../../../ci/pipelines/downstream_pipelines.md#view-child-pipeline-reports-in-merge-requests)
-are included in pipeline security reports and merge request widgets.
 
 In a development (non-default) branch, findings include any vulnerabilities present in the target
 branch when the development branch was created.
@@ -161,8 +173,8 @@ description.
 {{< /details >}}
 
 The merge request displays a security widget that provides a summary of the difference the changes
-would make to the findings. It takes some time after the CI/CD pipeline has run to process the security
-reports, so there might be a delay until the security widget is shown.
+would make to findings. It takes some time after the CI/CD pipeline has run to process the security
+reports, so there may be a delay until the security widget is shown.
 
 For example, consider two pipelines with these scan results:
 
@@ -209,8 +221,11 @@ No solution is yet available for this issue. For details, see
 
 ### Report parsing and scan ingestion errors
 
-> [!note]
-> These steps are to be used by GitLab Support to reproduce such errors.
+{{< alert type="note" >}}
+
+These steps are to be used by GitLab Support to reproduce such errors.
+
+{{< /alert >}}
 
 Some security scans may result in errors in the **Security** tab of the pipeline related to report parsing or scan ingestion. If it is not possible to get a copy of the project from the user, you can reproduce the error using the report generated from the scan.
 

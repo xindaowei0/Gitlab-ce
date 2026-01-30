@@ -182,9 +182,9 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
         _old_build = create(:ci_build, :retried, pipeline: pipeline)
         _expired_build = create(:ci_build, :expired, pipeline: pipeline)
         _failed_jobs = [create(:ci_build, :failed, pipeline: pipeline),
-          create(:ci_bridge, :failed, pipeline: pipeline)]
+                        create(:ci_bridge, :failed, pipeline: pipeline)]
         successful_jobs = [create(:ci_build, :success, pipeline: pipeline),
-          create(:ci_bridge, :success, pipeline: pipeline)]
+                           create(:ci_bridge, :success, pipeline: pipeline)]
 
         expect(pipeline.latest_successful_jobs).to contain_exactly(successful_jobs.first, successful_jobs.second)
       end
@@ -933,7 +933,7 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     it 'filters on expected sources' do
       expect(::Enums::Ci::Pipeline.ci_sources.keys).to contain_exactly(
         *%i[unknown push web trigger schedule api external pipeline chat
-          merge_request_event external_pull_request_event])
+            merge_request_event external_pull_request_event])
     end
   end
 
@@ -954,7 +954,7 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     it 'filters on expected sources' do
       expect(::Enums::Ci::Pipeline.ci_branch_sources.keys).to contain_exactly(
         *%i[unknown push web trigger schedule api external pipeline chat
-          external_pull_request_event])
+            external_pull_request_event])
     end
   end
 
@@ -976,7 +976,7 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     it 'filters on expected sources' do
       expect(::Enums::Ci::Pipeline.ci_and_security_orchestration_sources.keys).to contain_exactly(
         *%i[unknown push web trigger schedule api external pipeline chat merge_request_event
-          external_pull_request_event security_orchestration_policy])
+            external_pull_request_event security_orchestration_policy])
     end
   end
 
@@ -1074,6 +1074,27 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     it 'includes all jobs in alive pipelines created in the last 24 hours' do
       expect(described_class.jobs_count_in_alive_pipelines)
         .to eq(::Ci::HasStatus::ALIVE_STATUSES.count * 2)
+    end
+  end
+
+  describe '.legacy_builds_count_in_alive_pipelines' do
+    before do
+      ::Ci::HasStatus::ALIVE_STATUSES.each do |status|
+        alive_pipeline = create(:ci_pipeline, status: status, project: project)
+        create(:ci_build, pipeline: alive_pipeline)
+        create(:ci_bridge, pipeline: alive_pipeline)
+      end
+
+      completed_pipeline = create(:ci_pipeline, :success, project: project)
+      create(:ci_build, pipeline: completed_pipeline)
+
+      old_pipeline = create(:ci_pipeline, :running, project: project, created_at: 2.days.ago)
+      create(:ci_build, pipeline: old_pipeline)
+    end
+
+    it 'includes all builds in alive pipelines created in the last 24 hours' do
+      expect(described_class.legacy_builds_count_in_alive_pipelines)
+        .to eq(::Ci::HasStatus::ALIVE_STATUSES.count)
     end
   end
 
@@ -3014,28 +3035,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     end
   end
 
-  describe '#ref_status_name' do
-    context 'when ci_ref exists' do
-      let(:pipeline) { create(:ci_pipeline) }
-
-      before do
-        pipeline.ci_ref.succeed
-      end
-
-      it 'returns ci_ref status name' do
-        expect(pipeline.ref_status_name).to eq('success')
-      end
-    end
-
-    context 'when ci_ref does not exist' do
-      let(:pipeline) { create(:ci_pipeline, ci_ref_presence: false) }
-
-      it 'returns nil' do
-        expect(pipeline.ref_status_name).to be_nil
-      end
-    end
-  end
-
   context 'with non-empty project' do
     let(:pipeline) do
       create(
@@ -4677,17 +4676,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
 
   describe '#environments_in_self_and_project_descendants' do
     subject { pipeline.environments_in_self_and_project_descendants }
-
-    before_all do
-      Ci::ApplicationRecord.connection.execute(<<~SQL)
-        CREATE TABLE IF NOT EXISTS "gitlab_partitions_dynamic"."ci_builds_metadata_100"
-          PARTITION OF "p_ci_builds_metadata" FOR VALUES IN (100);
-        CREATE TABLE IF NOT EXISTS "gitlab_partitions_dynamic"."ci_builds_metadata_101"
-          PARTITION OF "p_ci_builds_metadata" FOR VALUES IN (101);
-        CREATE TABLE IF NOT EXISTS "gitlab_partitions_dynamic"."ci_builds_metadata_102"
-          PARTITION OF "p_ci_builds_metadata" FOR VALUES IN (102);
-      SQL
-    end
 
     shared_examples_for 'fetches environments in self and project descendant pipelines' do |factory_type|
       context 'when pipeline is not child nor parent' do
@@ -6899,6 +6887,25 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
       let(:lfk_column) { :user_id }
       let_it_be(:model) { create(:ci_pipeline, user: create(:user)) }
       let_it_be(:parent) { model.user }
+    end
+  end
+
+  describe 'tags count' do
+    let_it_be_with_refind(:pipeline) do
+      create(:ci_empty_pipeline, project: project)
+    end
+
+    it { expect(pipeline.tags_count).to eq(0) }
+    it { expect(pipeline.distinct_tags_count).to eq(0) }
+
+    context 'with builds' do
+      before do
+        create(:ci_build, pipeline: pipeline, tag_list: %w[a b])
+        create(:ci_build, pipeline: pipeline, tag_list: %w[b c])
+      end
+
+      it { expect(pipeline.tags_count).to eq(4) }
+      it { expect(pipeline.distinct_tags_count).to eq(3) }
     end
   end
 

@@ -19,10 +19,10 @@ shell.
 
 To access environment variables, use the syntax for your [runner executor's shell](https://docs.gitlab.com/runner/executors/).
 
-## With Bash and `sh`
+## With Bash, `sh` and similar
 
 To access environment variables in Bash, `sh`, and similar shells, prefix the
-CI/CD variable with `$`:
+CI/CD variable with (`$`):
 
 ```yaml
 job_name:
@@ -41,6 +41,15 @@ job_name:
     - echo $env:CI_JOB_ID
     - echo $CI_JOB_ID
     - echo $env:PATH
+```
+
+In [some cases](https://gitlab.com/gitlab-org/gitlab-runner/-/issues/4115#note_157692820)
+environment variables must be surrounded by quotes to expand properly:
+
+```yaml
+job_name:
+  script:
+    - D:\\qislsf\\apache-ant-1.10.5\\bin\\ant.bat "-DsosposDailyUsr=$env:SOSPOS_DAILY_USR" portal_test
 ```
 
 ## With Windows Batch
@@ -79,69 +88,42 @@ variables:
 
 The re-assigned variable cannot have the same name as the original variable. Otherwise it does not get expanded.
 
-## Prevent parsing errors
-
-Quote script commands and variable values to prevent YAML and shell parsing errors:
-
-- Quote entire commands when they contain colons (`:`) to prevent YAML from interpreting them as key-value pairs:
-
-  ```yaml
-  job_name:
-    script:
-      - 'echo "Status: Complete"'  # Single quotes prevent YAML colon parsing
-  ```
-
-- Quote variables when their values might contain spaces or special characters:
-
-  ```yaml
-  job_name:
-    script:
-      - echo "$FILE_PATH"          # Quote if FILE_PATH might have spaces
-  ```
-
-- Avoid quoting when you want variables to expand into separate shell arguments:
-
-  ```yaml
-  job_name:
-    variables:
-      COMPILE_FLAGS: "-Wall -Werror -O2"
-    script:
-      - gcc $COMPILE_FLAGS main.c  # Expands to: gcc -Wall -Werror -O2 main.c
-  ```
-
 ## Pass an environment variable to another job
 
-You can define environment variables in a job script and pass them to other jobs
-in later stages using [`dotenv` artifact reports](../yaml/artifacts_reports.md#artifactsreportsdotenv).
-
-Environment variables from `dotenv` artifacts have the following limitations:
-
-- The variables [take precedence](_index.md#cicd-variable-precedence)
-  over certain types of variable definitions such as job defined variables.
-- The variables can only be used in job scripts, not to configure pipelines.
+You can create a new environment variable in a job, and pass it to another job
+in a later stage. These variables cannot be used as CI/CD variables to configure a pipeline
+(for example with the [`rules` keyword](../yaml/_index.md#rules)), but they can be used in job scripts.
 
 To pass a job-created environment variable to other jobs:
 
-1. In the job script, save the variable as a `.env` file with the format `VARIABLE_NAME=value`. For example:
+1. In the job script, save the variable as a `.env` file.
+   - The format of the file must be one variable definition per line.
+   - Each line must be formatted as: `VARIABLE_NAME=ANY VALUE HERE`.
+   - Values can be wrapped in quotes, but cannot contain newline characters.
+1. Save the `.env` file as an [`artifacts:reports:dotenv`](../yaml/artifacts_reports.md#artifactsreportsdotenv)
+   artifact.
+1. Jobs in later stages can then use the variable in scripts, unless
+   [jobs are configured to not receive `dotenv` variables](#control-which-jobs-receive-dotenv-variables).
 
-   ```yaml
-      build-job:
-        stage: build
-        script:
-          - echo "BUILD_VARIABLE=value_from_build_job" >> build.env
-        artifacts:
-          reports:
-            dotenv: build.env
-   ```
+For example:
 
-1. In later stage jobs, use the variable in scripts. For example:
+```yaml
+build-job:
+  stage: build
+  script:
+    - echo "BUILD_VARIABLE=value_from_build_job" >> build.env
+  artifacts:
+    reports:
+      dotenv: build.env
 
-   ```yaml
-   test-job:
-     stage: test
-     script:
-       - echo "$BUILD_VARIABLE"  # Output is: 'value_from_build_job'
-   ```
+test-job:
+  stage: test
+  script:
+    - echo "$BUILD_VARIABLE"  # Output is: 'value_from_build_job'
+```
+
+Variables from `dotenv` reports [take precedence](_index.md#cicd-variable-precedence) over
+certain types of new variable definitions such as job defined variables.
 
 You can also [pass `dotenv` variables to downstream pipelines](../pipelines/downstream_pipelines.md#pass-dotenv-variables-created-in-a-job).
 

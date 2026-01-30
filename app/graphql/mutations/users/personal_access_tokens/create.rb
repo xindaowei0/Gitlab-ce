@@ -7,7 +7,7 @@ module Mutations
         graphql_name 'PersonalAccessTokenCreate'
         description 'Creates a personal access token for the current user.'
 
-        field :token, GraphQL::Types::String,
+        field :token, Types::Authz::PersonalAccessTokens::PersonalAccessTokenType,
           null: true,
           description: 'Created personal access token.'
 
@@ -34,22 +34,32 @@ module Mutations
             raise_resource_not_available_error! '`granular_personal_access_tokens` feature flag is disabled.'
           end
 
-          granular_scopes = build_granular_scopes(args.delete(:granular_scopes))
-          response = ::Authn::PersonalAccessTokens::CreateGranularService.new(
-            current_user: current_user,
-            organization: Current.organization,
-            params: args,
-            granular_scopes: granular_scopes
+          build_granular_scopes(args.delete(:granular_scopes))
+
+          params = personal_access_token_params(args)
+          response = ::PersonalAccessTokens::CreateService.new(
+            current_user: current_user, target_user: current_user, params: params,
+            organization_id: Current.organization.id
           ).execute
 
           return { errors: Array(response.message) } if response.error?
 
-          token = response[:personal_access_token]
+          token = response.payload[:personal_access_token]
 
-          { token: token.token, errors: [] }
+          response = ::Authz::GranularScopeService.new(token).add_granular_scopes(
+            granular_scopes
+          )
+
+          return { errors: Array(response.message) } if response.error?
+
+          { token: token, errors: [] }
         end
 
         private
+
+        def personal_access_token_params(args)
+          args.merge(granular: true, scopes: [::Gitlab::Auth::GRANULAR_SCOPE])
+        end
 
         def build_granular_scopes(inputs)
           attrs = inputs.flat_map { |input| prepare_granular_scope_attrs(input) }
@@ -60,37 +70,20 @@ module Mutations
         def prepare_granular_scope_attrs(input)
           base_attrs = input.to_h.except(:resource_ids)
 
-          case input.access.to_sym
-          when ::Authz::GranularScope::Access::SELECTED_MEMBERSHIPS
-            ids_by_type = GitlabSchema.parse_gids(input.resource_ids).group_by { |gid| gid.model_class.name }
+          case input.access
+          when 'selected_memberships'
+            input.resource_ids.map do |gid|
+              resource = ::Gitlab::Graphql::Lazy.force(GitlabSchema.object_from_id(gid))
 
-            projects = batch_load(ids_by_type.fetch('Project', []), [:project_namespace])
-            project_scopes = build_resource_scopes(projects, base_attrs)
+              raise_resource_not_available_error! unless resource.is_a?(::Group) || resource.is_a?(::Project)
 
-            groups = batch_load(ids_by_type.fetch('Group', []))
-            group_scopes = build_resource_scopes(groups, base_attrs)
-
-            group_scopes + project_scopes
-          when ::Authz::GranularScope::Access::PERSONAL_PROJECTS
+              base_attrs.merge(namespace: boundary!(resource).namespace)
+            end
+          when 'personal_projects'
             base_attrs.merge(namespace: boundary!(current_user).namespace)
           else
             # namespace_id is nil for all_memberships, user, and instance access
             base_attrs
-          end
-        end
-
-        def batch_load(gids, preloads = [])
-          gids.map do |gid|
-            ::Gitlab::Graphql::Loaders::BatchModelLoader.new(gid.model_class, gid.model_id, preloads).find
-          end
-        end
-
-        def build_resource_scopes(resources, scope_attrs)
-          resources.filter_map do |resource|
-            loaded = resource.sync
-            next unless loaded
-
-            scope_attrs.merge(namespace: boundary!(loaded).namespace)
           end
         end
 

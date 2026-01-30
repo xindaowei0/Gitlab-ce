@@ -5,7 +5,6 @@
 *.rej
 .dir-locals.el
 .DS_Store
-/OpenCode.md
 .bundle
 .chef
 .directory
@@ -74,7 +73,6 @@ node_modules
 /tags
 /vendor/bundle/*
 /vendor/package_metadata_db/
-/vendor/package_metadata/
 /builds*
 /.gitlab_workhorse_secret
 /.gitlab_pages_secret
@@ -133,7 +131,3 @@ config/helpers/tailwind/css_in_js.js
 
 # Rubocop cop documentation generation
 .yardoc
-
-# yalc for temporary testing
-.yalc
-yalc.lock

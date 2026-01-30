@@ -12,7 +12,6 @@ module API
     allow_mcp_access_create
 
     helpers Helpers::IssuesHelpers
-    helpers Helpers::Authz::PostfilteringHelpers
     helpers SpammableActions::CaptchaCheck::RestApiActionsSupport
 
     before { authenticate_non_get! }
@@ -116,16 +115,12 @@ module API
       end
     end
 
-    desc "Get currently authenticated user's issues statistics" do
-      success code: 200
-      tags ['issue_statistics']
-    end
+    desc "Get currently authenticated user's issues statistics"
     params do
       use :issues_stats_params
       optional :scope, type: String, values: %w[created_by_me assigned_to_me all], default: 'created_by_me',
         desc: 'Return issues for the given scope: `created_by_me`, `assigned_to_me` or `all`'
     end
-    route_setting :authorization, permissions: :read_issue_statistic, boundary_type: :user
     get '/issues_statistics' do
       authenticate! unless params[:scope] == 'all'
       validate_search_rate_limit! if declared_params[:search].present?
@@ -136,7 +131,6 @@ module API
     resource :issues do
       desc "Get currently authenticated user's issues" do
         success Entities::Issue
-        tags ['issues']
       end
       params do
         use :issues_params
@@ -145,17 +139,11 @@ module API
         optional :non_archived, type: Boolean, default: true,
           desc: 'Return issues from non archived projects'
       end
-      route_setting :authorization, permissions: :read_issue, boundary_type: :user
       get do
         authenticate! unless params[:scope] == 'all'
         validate_search_rate_limit! if declared_params[:search].present?
         issues = paginate(find_issues)
-
-        issues = filter_with_logging(
-          collection: issues,
-          filter_proc: -> { Ability.issues_readable_by_user(issues, current_user) },
-          resource_type: 'api/issues'
-        )
+        issues = Ability.issues_readable_by_user(issues, current_user)
 
         options = {
           with: Entities::Issue,
@@ -169,12 +157,10 @@ module API
 
       desc "Get specified issue (admin only)" do
         success Entities::Issue
-        tags ['issues']
       end
       params do
         requires :id, type: String, desc: 'The ID of the Issue'
       end
-      route_setting :authorization, permissions: :read_issue, boundary_type: :instance
       get ":id" do
         authenticated_as_admin!
         issue = Issue.find(params['id'])
@@ -188,14 +174,12 @@ module API
     end
     resource :groups, requirements: API::NAMESPACE_OR_PROJECT_REQUIREMENTS do
       desc 'Get a list of group issues' do
-        tags ['groups']
         success Entities::Issue
       end
       params do
         use :issues_params
         optional :non_archived, type: Boolean, desc: 'Return issues from non archived projects', default: true
       end
-      route_setting :authorization, permissions: :read_issue, boundary_type: :group
       get ":id/issues" do
         validate_search_rate_limit! if declared_params[:search].present?
         issues = paginate(find_issues(group_id: user_group.id, include_subgroups: true))
@@ -211,14 +195,10 @@ module API
         present issues, options
       end
 
-      desc 'Get statistics for the list of group issues' do
-        success code: 200
-        tags ['groups']
-      end
+      desc 'Get statistics for the list of group issues'
       params do
         use :issues_stats_params
       end
-      route_setting :authorization, permissions: :read_issue_statistic, boundary_type: :group
       get ":id/issues_statistics" do
         validate_search_rate_limit! if declared_params[:search].present?
 
@@ -234,7 +214,6 @@ module API
 
       desc 'Get a list of project issues' do
         success Entities::Issue
-        tags ['projects']
       end
       params do
         use :issues_params
@@ -242,8 +221,6 @@ module API
       end
       route_setting :authentication, job_token_allowed: true
       route_setting :authorization,
-        permissions: :read_issue,
-        boundary_type: :project,
         job_token_policies: :read_work_items,
         allow_public_access_for_enabled_project_features: :issues
       get ":id/issues" do
@@ -267,14 +244,10 @@ module API
         present paginate_with_strategies(issues), options
       end
 
-      desc 'Get statistics for the list of project issues' do
-        tags ['projects']
-        success code: 200
-      end
+      desc 'Get statistics for the list of project issues'
       params do
         use :issues_stats_params
       end
-      route_setting :authorization, permissions: :read_issue_statistic, boundary_type: :project
       get ":id/issues_statistics" do
         validate_search_rate_limit! if declared_params[:search].present?
 
@@ -283,14 +256,15 @@ module API
 
       desc 'Get a single project issue' do
         success Entities::Issue
-        tags ['projects']
       end
       params do
         requires :issue_iid, type: Integer, desc: 'The internal ID of a project issue'
       end
       route_setting :mcp, tool_name: :get_issue, params: [:id, :issue_iid]
       route_setting :authentication, job_token_allowed: true
-      route_setting :authorization, permissions: :read_issue, boundary_type: :project, job_token_policies: :read_work_items, allow_public_access_for_enabled_project_features: :issues
+      route_setting :authorization,
+        job_token_policies: :read_work_items,
+        allow_public_access_for_enabled_project_features: :issues
       get ":id/issues/:issue_iid", as: :api_v4_project_issue do
         issue = find_project_issue(params[:issue_iid])
         present issue, with: Entities::Issue, current_user: current_user, project: user_project
@@ -298,7 +272,6 @@ module API
 
       desc 'Create a new project issue' do
         success Entities::Issue
-        tags ['projects']
       end
       params do
         requires :title, type: String, desc: 'The title of an issue'
@@ -350,7 +323,6 @@ module API
 
       desc 'Update an existing issue' do
         success Entities::Issue
-        tags ['projects']
       end
       params do
         requires :issue_iid, type: Integer, desc: 'The internal ID of a project issue'
@@ -363,7 +335,6 @@ module API
 
         at_least_one_of(*Helpers::IssuesHelpers.update_params_at_least_one_of)
       end
-      route_setting :authorization, permissions: :update_issue, boundary_type: :project
       # rubocop: disable CodeReuse/ActiveRecord
       put ':id/issues/:issue_iid' do
         Gitlab::QueryLimiting.disable!('https://gitlab.com/gitlab-org/gitlab/-/issues/20775')
@@ -397,7 +368,6 @@ module API
 
       desc 'Reorder an existing issue' do
         success Entities::Issue
-        tags ['projects']
       end
       params do
         requires :issue_iid, type: Integer, desc: 'The internal ID of a project issue'
@@ -405,7 +375,6 @@ module API
         optional :move_before_id, type: Integer, desc: 'The ID of the issue we want to be before'
         at_least_one_of :move_after_id, :move_before_id
       end
-      route_setting :authorization, permissions: :reorder_issue, boundary_type: :project
       # rubocop: disable CodeReuse/ActiveRecord
       put ':id/issues/:issue_iid/reorder' do
         issue = user_project.issues.find_by(iid: params[:issue_iid])
@@ -423,13 +392,11 @@ module API
 
       desc 'Move an existing issue' do
         success Entities::Issue
-        tags ['projects']
       end
       params do
         requires :issue_iid, type: Integer, desc: 'The internal ID of a project issue'
         requires :to_project_id, type: Integer, desc: 'The ID of the new project'
       end
-      route_setting :authorization, permissions: :move_issue, boundary_type: :project
       # rubocop: disable CodeReuse/ActiveRecord
       post ':id/issues/:issue_iid/move' do
         Gitlab::QueryLimiting.disable!('https://gitlab.com/gitlab-org/gitlab/-/issues/20776', new_threshold: 260)
@@ -456,14 +423,12 @@ module API
 
       desc 'Clone an existing issue' do
         success Entities::Issue
-        tags ['projects']
       end
       params do
         requires :issue_iid, type: Integer, desc: 'The internal ID of a project issue'
         requires :to_project_id, type: Integer, desc: 'The ID of the new project'
         optional :with_notes, type: Boolean, desc: 'Clone issue with notes', default: false
       end
-      route_setting :authorization, permissions: :clone_issue, boundary_type: :project
       # rubocop: disable CodeReuse/ActiveRecord
       post ':id/issues/:issue_iid/clone' do
         Gitlab::QueryLimiting.disable!('https://gitlab.com/gitlab-org/gitlab/-/issues/340252')
@@ -489,14 +454,10 @@ module API
       end
       # rubocop: enable CodeReuse/ActiveRecord
 
-      desc 'Delete a project issue' do
-        success code: 204
-        tags ['projects']
-      end
+      desc 'Delete a project issue'
       params do
         requires :issue_iid, type: Integer, desc: 'The internal ID of a project issue'
       end
-      route_setting :authorization, permissions: :delete_issue, boundary_type: :project
       # rubocop: disable CodeReuse/ActiveRecord
       delete ":id/issues/:issue_iid" do
         issue = user_project.issues.find_by(iid: params[:issue_iid])
@@ -512,12 +473,10 @@ module API
 
       desc 'List merge requests that are related to the issue' do
         success Entities::MergeRequestBasic
-        tags ['issues']
       end
       params do
         requires :issue_iid, type: Integer, desc: 'The internal ID of a project issue'
       end
-      route_setting :authorization, permissions: :read_issue_merge_request, boundary_type: :project
       get ':id/issues/:issue_iid/related_merge_requests' do
         issue = find_project_issue(params[:issue_iid])
 
@@ -535,12 +494,10 @@ module API
 
       desc 'List merge requests closing issue' do
         success Entities::MergeRequestBasic
-        tags ['projects']
       end
       params do
         requires :issue_iid, type: Integer, desc: 'The internal ID of a project issue'
       end
-      route_setting :authorization, permissions: :read_issue_closing_merge_request, boundary_type: :project
       # rubocop: disable CodeReuse/ActiveRecord
       get ':id/issues/:issue_iid/closed_by' do
         issue = find_project_issue(params[:issue_iid])
@@ -554,12 +511,10 @@ module API
 
       desc 'List participants for an issue' do
         success Entities::UserBasic
-        tags ['issue_participants']
       end
       params do
         requires :issue_iid, type: Integer, desc: 'The internal ID of a project issue'
       end
-      route_setting :authorization, permissions: :read_issue_participant, boundary_type: :project
       get ':id/issues/:issue_iid/participants' do
         issue = find_project_issue(params[:issue_iid])
         participants = ::Kaminari.paginate_array(issue.visible_participants(current_user))
@@ -569,12 +524,10 @@ module API
 
       desc 'Get the user agent details for an issue' do
         success Entities::UserAgentDetail
-        tags ['issues']
       end
       params do
         requires :issue_iid, type: Integer, desc: 'The internal ID of a project issue'
       end
-      route_setting :authorization, permissions: :read_issue_user_agent_detail, boundary_type: :project
       get ":id/issues/:issue_iid/user_agent_detail" do
         authenticated_as_admin!
 

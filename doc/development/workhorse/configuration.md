@@ -174,8 +174,8 @@ SentinelMaster = "mymaster"
 Sentinel = [ "rediss://sentinel1:23456", "rediss://sentinel2:23456" ]
 SentinelMaster = "mymaster"
 [Sentinel.tls]
-  certificate = "/path/to/certificate"       # optional
-  key = "/path/to/private/key"               # optional
+  certificate = "/path/to/certificate"
+  key = "/path/to/private/key"
   ca_certificate = "/path/to/ca_certificate" # optional
   min_version = "tls1.2"                     # optional
   max_version = "tls1.3"                     # optional
@@ -313,8 +313,11 @@ adopt_cf_ray_header = true
 
 It will also respect the trusted CIDR configuration.
 
-> [!note]
-> The `-propagateCorrelationID` flag must be used for the `trusted_cidrs_for_propagation` and `adopt_cf_ray_header` options to work.
+{{< alert type="note" >}}
+
+The `-propagateCorrelationID` flag must be used for the `trusted_cidrs_for_propagation` and `adopt_cf_ray_header` options to work.
+
+{{< /alert >}}
 
 ### Trusted proxies
 

@@ -45,7 +45,7 @@ export default {
         };
       },
       update(data) {
-        const { board } = data.namespace;
+        const { board } = data.workspace;
         return {
           ...board,
           labels: board.labels?.nodes,

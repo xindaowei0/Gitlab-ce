@@ -21,9 +21,12 @@ description: Security attributes allows security teams to apply custom metadata 
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by feature flags.
-> For more information, see the history.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by feature flags.
+For more information, see the history.
+
+{{< /alert >}}
 
 Security teams can now apply metadata specific to their own organization and business needs to projects using security attributes.
 
@@ -51,7 +54,7 @@ Prerequisites:
 
 To manage security attributes for a group:
 
-1. On the top bar, select **Search or go to** and find your group.
+1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Secure** > **Security configuration**.
 
 ## Manage security attributes for projects
@@ -62,7 +65,7 @@ Prerequisites:
 
 To manage security attributes for a project:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Secure** > **Security configuration**.
 1. Select the **Security attributes** tab.
 

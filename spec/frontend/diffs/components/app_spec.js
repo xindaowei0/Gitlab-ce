@@ -5,7 +5,7 @@ import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
 import { createTestingPinia } from '@pinia/testing';
 import { PiniaVuePlugin } from 'pinia';
-import { getScrollingElement } from '~/lib/utils/panels';
+import { getScrollingElement } from '~/lib/utils/scroll_utils';
 import getMRCodequalityAndSecurityReports from 'ee_else_ce/diffs/components/graphql/get_mr_codequality_and_security_reports.query.graphql';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import setWindowLocation from 'helpers/set_window_location_helper';
@@ -39,6 +39,7 @@ import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_
 import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
 import { globalAccessorPlugin } from '~/pinia/plugins';
 import { DynamicScroller } from 'vendor/vue-virtual-scroller';
+import * as mergeRequestUtils from '~/diffs/utils/merge_request';
 import {
   ISSUABLE_COMMENT_OR_REPLY,
   keysFor,
@@ -50,8 +51,6 @@ import { useNotes } from '~/notes/store/legacy_notes';
 import { useBatchComments } from '~/batch_comments/store';
 import { useFindingsDrawer } from '~/mr_notes/store/findings_drawer';
 import { querySelectionClosest } from '~/lib/utils/selection';
-import { useCodeReview } from '~/diffs/stores/code_review';
-import * as types from '~/diffs/store/mutation_types';
 import diffsMockData from '../mock_data/merge_request_diffs';
 
 const TEST_ENDPOINT = `${TEST_HOST}/diff/endpoint`;
@@ -103,10 +102,9 @@ describe('diffs/components/app', () => {
   beforeEach(() => {
     pinia = createTestingPinia({ plugins: [globalAccessorPlugin] });
 
-    useCodeReview();
     store = useLegacyDiffs();
     store.isLoading = false;
-    useFileBrowser().isLoadingFileBrowser = false;
+    store.isTreeLoaded = true;
 
     store.setBaseConfig({
       endpoint: TEST_ENDPOINT,
@@ -157,24 +155,18 @@ describe('diffs/components/app', () => {
     });
 
     it('updates diff counter', async () => {
-      const counter = document.createElement('div');
-      counter.classList.add('js-changes-tab-count');
-      document.body.appendChild(counter);
+      const spy = jest.spyOn(mergeRequestUtils, 'updateChangesTabCount');
       createComponent();
       await waitForPromises();
-      expect(counter.textContent).toBe('20');
-      counter.remove();
+      expect(spy).toHaveBeenCalledWith({ count: 20 });
     });
 
     it('sets diff counter to 0 without changes', async () => {
-      const counter = document.createElement('div');
-      counter.classList.add('js-changes-tab-count');
-      document.body.appendChild(counter);
+      const spy = jest.spyOn(mergeRequestUtils, 'updateChangesTabCount');
       store.fetchDiffFilesMeta.mockResolvedValue();
       createComponent();
       await waitForPromises();
-      expect(counter.textContent).toBe('0');
-      counter.remove();
+      expect(spy).toHaveBeenCalledWith({ count: 0 });
     });
   });
 
@@ -241,7 +233,7 @@ describe('diffs/components/app', () => {
     it('does not render empty state when diff files exist', async () => {
       createComponent();
       store.diffFiles = [{ id: 1 }];
-      useFileBrowser().treeEntries = { 1: { type: 'blob', id: 1 } };
+      store.treeEntries = { 1: { type: 'blob', id: 1 } };
 
       await nextTick();
 
@@ -340,18 +332,24 @@ describe('diffs/components/app', () => {
 
       beforeEach(() => {
         store.diffFiles = [
-          { id: 1, file_hash: '111', file_path: '111.js', code_review_id: '111' },
-          { id: 2, file_hash: '222', file_path: '222.js', code_review_id: '222' },
+          { id: 1, file_hash: '111', file_path: '111.js' },
+          { id: 2, file_hash: '222', file_path: '222.js' },
         ];
         createComponent();
       });
 
       it('marks active file as reviewed when triggering review toggle shortcut', () => {
         store.currentDiffFileId = '111';
+        store.fileReviews = { 1: false };
 
         toggleReview();
 
-        expect(useCodeReview().setReviewed).toHaveBeenCalledWith('111', true);
+        expect(store.reviewFile).toHaveBeenCalledWith({
+          file: store.diffFiles[0],
+          reviewed: true,
+        });
+        expect(store.reviewFile).toHaveBeenCalledTimes(1);
+
         expect(store.setFileCollapsedByUser).toHaveBeenCalledWith({
           filePath: '111.js',
           collapsed: true,
@@ -361,11 +359,16 @@ describe('diffs/components/app', () => {
 
       it('marks active file as unreviewed when triggering review toggle shortcut again', () => {
         store.currentDiffFileId = '222';
-        useCodeReview().reviewedIds = { 222: true };
+        jest.spyOn(wrapper.vm, 'fileReviews', 'get').mockReturnValue({ 2: true });
 
         toggleReview();
 
-        expect(useCodeReview().setReviewed).toHaveBeenCalledWith('222', false);
+        expect(store.reviewFile).toHaveBeenCalledWith({
+          file: store.diffFiles[1],
+          reviewed: false,
+        });
+        expect(store.reviewFile).toHaveBeenCalledTimes(1);
+
         expect(store.setFileCollapsedByUser).toHaveBeenCalledWith({
           filePath: '222.js',
           collapsed: false,
@@ -378,7 +381,7 @@ describe('diffs/components/app', () => {
 
         toggleReview();
 
-        expect(useCodeReview().setReviewed).not.toHaveBeenCalled();
+        expect(store.reviewFile).not.toHaveBeenCalled();
         expect(store.setFileCollapsedByUser).not.toHaveBeenCalled();
       });
     });
@@ -389,7 +392,7 @@ describe('diffs/components/app', () => {
     const prevFile = () => Mousetrap.trigger(keysFor(MR_PREVIOUS_FILE_IN_DIFF)[0]);
 
     beforeEach(() => {
-      useFileBrowser().treeEntries = [
+      store.treeEntries = [
         { type: 'blob', fileHash: '111', path: '111.js' },
         { type: 'blob', fileHash: '222', path: '222.js' },
         { type: 'blob', fileHash: '333', path: '333.js' },
@@ -544,7 +547,7 @@ describe('diffs/components/app', () => {
           store.plainDiffPath = 'plain diff path';
           store.emailPatchPath = 'email patch path';
           store.size = 1;
-          useFileBrowser().treeEntries = {
+          store.treeEntries = {
             111: { type: 'blob', fileHash: '111', path: '111.js' },
           };
           createComponent();
@@ -588,7 +591,7 @@ describe('diffs/components/app', () => {
 
     it('should display diff file if there are diff files', () => {
       store.diffFiles = [{ file_hash: '111', file_path: '111.js' }];
-      useFileBrowser().treeEntries = {
+      store.treeEntries = {
         111: { type: 'blob', fileHash: '111', path: '111.js' },
         123: { type: 'blob', fileHash: '123', path: '123.js' },
         312: { type: 'blob', fileHash: '312', path: '312.js' },
@@ -602,27 +605,10 @@ describe('diffs/components/app', () => {
     describe('File browser', () => {
       it('should render file browser when files are present', () => {
         store.realSize = '20';
-        useFileBrowser().treeEntries = { 111: { type: 'blob', fileHash: '111', path: '111.js' } };
+        store.treeEntries = { 111: { type: 'blob', fileHash: '111', path: '111.js' } };
         createComponent();
         expect(wrapper.findComponent(DiffsFileTree).exists()).toBe(true);
         expect(wrapper.findComponent(DiffsFileTree).props('totalFilesCount')).toBe('20');
-      });
-
-      it('should provide linked file path', () => {
-        store.diffFiles = [{ file_hash: '111', file_path: '111.js' }];
-        store.linkedFileHash = '111';
-        useFileBrowser().treeEntries = { 111: { type: 'blob', fileHash: '111', path: '111.js' } };
-        createComponent();
-        expect(wrapper.findComponent(DiffsFileTree).props('linkedFilePath')).toBe('111.js');
-      });
-
-      it('should provide current diff file id', () => {
-        store.currentDiffFileId = '111';
-        useFileBrowser().treeEntries = { 111: { type: 'blob', fileHash: '111', path: '111.js' } };
-        createComponent();
-        expect(wrapper.findComponent(DiffsFileTree).props('currentDiffFileId')).toStrictEqual(
-          '111',
-        );
       });
 
       it('should not render file browser without files', async () => {
@@ -632,20 +618,19 @@ describe('diffs/components/app', () => {
       });
 
       it('should handle clickFile events', () => {
-        const file = { path: '111.js', fileHash: '111' };
-        useFileBrowser().treeEntries = { 111: { type: 'blob', fileHash: '111', path: '111.js' } };
+        const file = { path: '111.js' };
+        store.treeEntries = { 111: { type: 'blob', fileHash: '111', path: '111.js' } };
         createComponent();
         wrapper.findComponent(DiffsFileTree).vm.$emit('clickFile', file);
-        expect(store[types.SET_CURRENT_DIFF_FILE]).toHaveBeenLastCalledWith(file.fileHash);
         expect(store.goToFile).toHaveBeenCalledWith({ path: file.path });
       });
 
       it('should handle toggleFolder events', () => {
         const file = { path: '111.js' };
-        useFileBrowser().treeEntries = { 111: { type: 'blob', fileHash: '111', path: '111.js' } };
+        store.treeEntries = { 111: { type: 'blob', fileHash: '111', path: '111.js' } };
         createComponent();
         wrapper.findComponent(DiffsFileTree).vm.$emit('toggleFolder', file);
-        expect(useFileBrowser().toggleTreeOpen).toHaveBeenCalledWith(file);
+        expect(store.toggleTreeOpen).toHaveBeenCalledWith(file);
       });
     });
   });
@@ -656,14 +641,14 @@ describe('diffs/components/app', () => {
     });
 
     it('hides files browser with only 1 file', async () => {
-      useFileBrowser().treeEntries = { 123: { type: 'blob', fileHash: '123' } };
+      store.treeEntries = { 123: { type: 'blob', fileHash: '123' } };
       createComponent();
       await waitForPromises();
       expect(useFileBrowser().setFileBrowserVisibility).toHaveBeenCalledWith(false);
     });
 
     it('shows file browser with more than 1 file', async () => {
-      useFileBrowser().treeEntries = {
+      store.treeEntries = {
         111: { type: 'blob', fileHash: '111', path: '111.js' },
         123: { type: 'blob', fileHash: '123', path: '123.js' },
       };
@@ -680,7 +665,7 @@ describe('diffs/components/app', () => {
       'sets browser visibility from cookie value: $fileBrowserVisible',
       async ({ fileBrowserVisible }) => {
         setCookie(FILE_BROWSER_VISIBLE, fileBrowserVisible);
-        useFileBrowser().treeEntries = { 123: { sha: '123' } };
+        store.treeEntries['123'] = { sha: '123' };
         createComponent();
         await waitForPromises();
 
@@ -697,7 +682,7 @@ describe('diffs/components/app', () => {
     });
 
     it('renders a single diff', async () => {
-      useFileBrowser().treeEntries = {
+      store.treeEntries = {
         123: { type: 'blob', fileHash: '123' },
         312: { type: 'blob', fileHash: '312' },
       };
@@ -752,7 +737,7 @@ describe('diffs/components/app', () => {
       const paginator = () => fileByFileNav().findComponent(GlPagination);
 
       it('sets previous button as disabled', async () => {
-        useFileBrowser().treeEntries = {
+        store.treeEntries = {
           123: { type: 'blob', fileHash: '123' },
           312: { type: 'blob', fileHash: '312' },
         };
@@ -766,7 +751,7 @@ describe('diffs/components/app', () => {
       });
 
       it('sets next button as disabled', async () => {
-        useFileBrowser().treeEntries = {
+        store.treeEntries = {
           123: { type: 'blob', fileHash: '123' },
           312: { type: 'blob', fileHash: '312' },
         };
@@ -781,7 +766,7 @@ describe('diffs/components/app', () => {
       });
 
       it("doesn't display when there's fewer than 2 files", async () => {
-        useFileBrowser().treeEntries = { 123: { type: 'blob', fileHash: '123' } };
+        store.treeEntries = { 123: { type: 'blob', fileHash: '123' } };
         store.currentDiffFileId = '123';
         store.viewDiffsFileByFile = true;
         createComponent();
@@ -798,7 +783,7 @@ describe('diffs/components/app', () => {
       `(
         'calls navigateToDiffFileIndex with $index when $link is clicked',
         async ({ currentDiffFileId, targetFile }) => {
-          useFileBrowser().treeEntries = {
+          store.treeEntries = {
             123: { type: 'blob', fileHash: '123', filePaths: { old: '1234', new: '123' } },
             312: { type: 'blob', fileHash: '312', filePaths: { old: '3124', new: '312' } },
           };
@@ -818,7 +803,7 @@ describe('diffs/components/app', () => {
       describe('in single-file review mode', () => {
         beforeEach(() => {
           window.location.hash = '123';
-          useFileBrowser().treeEntries = {
+          store.treeEntries = {
             123: {
               type: 'blob',
               fileHash: '123',
@@ -858,7 +843,7 @@ describe('diffs/components/app', () => {
       describe('in "normal" (multi-file) mode', () => {
         beforeEach(() => {
           window.location.hash = '123';
-          useFileBrowser().treeEntries = {
+          store.treeEntries = {
             123: {
               type: 'blob',
               fileHash: '123',
@@ -931,7 +916,7 @@ describe('diffs/components/app', () => {
     const linkedFileUrl = 'http://localhost.test/linked-file';
 
     beforeEach(() => {
-      useFileBrowser().treeEntries = { 1: { type: 'blob', id: 1 } };
+      store.treeEntries = { 1: { type: 'blob', id: 1 } };
       store.fetchLinkedFile.mockResolvedValue();
     });
 

@@ -176,7 +176,6 @@ class User < ApplicationRecord
   has_many :expiring_soon_and_unnotified_keys, -> { expiring_soon_and_not_notified }, class_name: 'Key'
   has_many :deploy_keys, -> { where(type: 'DeployKey') }, dependent: :nullify
   has_many :gpg_keys, dependent: :destroy
-  has_many :gpg_key_subkeys, dependent: :destroy
 
   has_many :emails, dependent: :destroy
   has_many :personal_access_tokens, dependent: :destroy
@@ -322,6 +321,7 @@ class User < ApplicationRecord
   has_many :issue_assignment_events, class_name: 'ResourceEvents::IssueAssignmentEvent', dependent: :nullify
   has_many :merge_request_assignment_events, class_name: 'ResourceEvents::MergeRequestAssignmentEvent', dependent: :nullify
   has_many :authored_events, class_name: 'Event', dependent: :destroy, foreign_key: :author_id
+  has_many :early_access_program_tracking_events, class_name: 'EarlyAccessProgram::TrackingEvent', inverse_of: :user
   has_many :namespace_commit_emails, class_name: 'Users::NamespaceCommitEmail'
   has_many :user_achievements, class_name: 'Achievements::UserAchievement', inverse_of: :user
   has_many :awarded_user_achievements, class_name: 'Achievements::UserAchievement', foreign_key: 'awarded_by_user_id', inverse_of: :awarded_by_user
@@ -515,6 +515,7 @@ class User < ApplicationRecord
     :enabled_following, :enabled_following=,
     :dpop_enabled, :dpop_enabled=,
     :use_work_items_view, :use_work_items_view=,
+    :new_ui_enabled, :new_ui_enabled=,
     :text_editor, :text_editor=,
     :default_text_editor_enabled, :default_text_editor_enabled=,
     :merge_request_dashboard_list_type, :merge_request_dashboard_list_type=,
@@ -879,46 +880,6 @@ class User < ApplicationRecord
       Devise.friendly_token(password_length.max)
     end
 
-    # extracted and modified from original Devise method in
-    # https://github.com/heartcombo/devise/blob/731074bf09c2a0cd498c1b8a2a01434e722f94d5/lib/devise/models/recoverable.rb#L134C1-L150C12
-    # rubocop:disable Gitlab/AvoidCurrentOrganization -- this is only called by Devise from PasswordsController
-    def reset_password_by_token(attributes = {})
-      original_token       = attributes[:reset_password_token]
-      reset_password_token = Devise.token_generator.digest(self, :reset_password_token, original_token)
-
-      recoverable = find_or_initialize_with_errors(
-        [:organization_id, :reset_password_token],
-        { organization_id: ::Current.organization.id, reset_password_token: reset_password_token }
-      )
-
-      if recoverable.persisted?
-        if recoverable.reset_password_period_valid?
-          recoverable.reset_password(attributes[:password], attributes[:password_confirmation])
-        else
-          recoverable.errors.add(:reset_password_token, :expired)
-        end
-      end
-
-      recoverable.reset_password_token = original_token if recoverable.reset_password_token.present?
-      recoverable
-    end
-
-    # override, from Devise in
-    # https://github.com/heartcombo/devise/blob/e9c534d363cc9d552662049b38582eead87bedd6/lib/devise/models/lockable.rb#L189-L197
-    def unlock_access_by_token(unlock_token)
-      original_token = unlock_token
-      unlock_token   = Devise.token_generator.digest(self, :unlock_token, unlock_token)
-
-      lockable = find_or_initialize_with_errors(
-        [:organization_id, :unlock_token],
-        { organization_id: ::Current.organization.id, unlock_token: unlock_token }
-      )
-      lockable.unlock_access! if lockable.persisted?
-      lockable.unlock_token = original_token
-      lockable
-    end
-    # rubocop:enable Gitlab/AvoidCurrentOrganization
-
     # Devise method overridden to allow sign in with email or username
     def find_for_database_authentication(warden_conditions)
       conditions = warden_conditions.dup
@@ -928,35 +889,6 @@ class User < ApplicationRecord
         find_by(conditions)
       end
     end
-
-    # override from Devise
-    # https://github.com/heartcombo/devise/blob/e9c534d363cc9d552662049b38582eead87bedd6/lib/devise/models/confirmable.rb#L329C1-L354C12
-    # modified to use Current.organization in primary query
-    # rubocop:disable Gitlab/AvoidCurrentOrganization -- this method is only called by Devise::ConfirmationsController
-    def confirm_by_token(confirmation_token)
-      if confirmation_token.blank?
-        confirmable = new
-        confirmable.errors.add(:confirmation_token, :blank)
-        return confirmable
-      end
-
-      confirmable = find_first_by_auth_conditions(
-        organization_id: Current.organization.id,
-        confirmation_token: confirmation_token
-      )
-
-      unless confirmable
-        confirmation_digest = Devise.token_generator.digest(self, :confirmation_token, confirmation_token)
-        confirmable = find_or_initialize_with_errors(
-          [:organization_id, :confirmation_token],
-          { organization_id: Current.organization.id, confirmation_token: confirmation_digest }
-        )
-      end
-
-      confirmable.confirm if confirmable.persisted?
-      confirmable
-    end
-    # rubocop:enable Gitlab/AvoidCurrentOrganization
 
     def sort_by_attribute(method)
       order_method = method || 'id_desc'
@@ -1451,20 +1383,6 @@ class User < ApplicationRecord
     passkeys.any?
   end
 
-  def passkey_via_2fa_enabled?
-    Feature.enabled?(:passkeys, self) && self.two_factor_enabled? && self.passkeys_enabled?
-  end
-
-  # This predicate allows either passkeys or second_factor_webauthn_registrations
-  # to be used as a 2FA method without breaking existing 2FA implementations.
-  #
-  # Once passkeys are fully rolled out with adequate recovery options,
-  # #two_factor_webauthn_enabled? will become
-  # second_factor_webauthn_registrations.any? || passkeys_enabled?
-  def can_use_existing_webauthn_authenticator_for_2fa?
-    two_factor_webauthn_enabled? || passkey_via_2fa_enabled?
-  end
-
   def needs_new_otp_secret?
     !two_factor_otp_enabled? && otp_secret_expired?
   end
@@ -1944,14 +1862,6 @@ class User < ApplicationRecord
 
   def has_multiple_organizations?
     organization_users.many?
-  end
-
-  def can_leave_project?(member_or_project)
-    return can?(:destroy_project_member, member_or_project) if member_or_project.is_a?(ProjectMember)
-
-    return can?(:destroy_project_member, member_or_project.member(self)) if member_or_project.is_a?(Project)
-
-    false
   end
 
   def full_website_url
@@ -3214,10 +3124,6 @@ class User < ApplicationRecord
     query = organization_users.where(organization_id: organization_id)
     query = query.try(scope) if scope
     query.exists?
-  end
-
-  def unique_attribute
-    :username
   end
 end
 

@@ -84,11 +84,14 @@ With BYOK, you can encrypt your GitLab Dedicated data at rest using your own AWS
 you retain control over your own AWS KMS encryption keys. You manage access policies through your AWS
 account.
 
-> [!note]
-> BYOK must be enabled during instance onboarding. Once enabled, it cannot be disabled.
-> 
-> If you did not enable BYOK during onboarding, your data is still encrypted at rest with AWS-managed
-> keys, but you cannot use your own keys.
+{{< alert type="note" >}}
+
+BYOK must be enabled during instance onboarding. Once enabled, it cannot be disabled.
+
+If you did not enable BYOK during onboarding, your data is still encrypted at rest with AWS-managed
+keys, but you cannot use your own keys.
+
+{{< /alert >}}
 
 Due to key rotation requirements, GitLab Dedicated only supports keys with AWS-managed key material
 (the [AWS_KMS](https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html#key-origin)
@@ -253,9 +256,12 @@ services.
 | Amazon RDS (PostgreSQL) | Uses SSL/TLS (minimum TLS 1.2) to encrypt database connections. |
 | AWS KMS | Uses TLS to encrypt API requests. |
 
-> [!note]
-> Encryption for data in transit is performed with TLS using keys generated and managed by GitLab
-> Dedicated components, and is not covered by BYOK.
+{{< alert type="note" >}}
+
+Encryption for data in transit is performed with TLS using keys generated and managed by GitLab
+Dedicated components, and is not covered by BYOK.
+
+{{< /alert >}}
 
 ### Custom TLS certificates
 
@@ -263,4 +269,4 @@ You can configure custom TLS certificates to use your organization's certificate
 communications.
 
 For more information on configuring custom certificates, see
-[custom certificates](configure_instance/network_security.md#custom-certificate-authorities-for-external-services).
+[custom certificates](configure_instance/network_security.md#custom-certificate-authority).

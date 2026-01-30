@@ -5,7 +5,6 @@ fragment Project on Project {
   ...ProjectInterface
   editPath
   archived
-  isSelfArchived
   topics
   forksCount
   starCount
@@ -16,6 +15,9 @@ fragment Project on Project {
   createdAt
   updatedAt
   lastActivityAt
+  group {
+    id
+  }
   mergeRequestsAccessLevel {
     stringValue
   }

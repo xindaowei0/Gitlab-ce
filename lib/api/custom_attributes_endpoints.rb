@@ -10,11 +10,6 @@ module API
       attributable_key = attributable_class.underscore
       attributable_name = attributable_class.humanize(capitalize: false)
       attributable_finder = "find_#{attributable_key}"
-      boundary_type = if attributable_key == 'user'
-                        :instance
-                      else
-                        attributable_key.to_sym
-                      end
 
       helpers do
         params :custom_attributes_key do
@@ -35,9 +30,7 @@ module API
 
       desc "Get all custom attributes on a #{attributable_name}" do
         success Entities::CustomAttribute
-        tags ['custom_attributes']
       end
-      route_setting :authorization, permissions: :read_custom_attribute, boundary_type: boundary_type
       get ':id/custom_attributes' do
         resource = find_resource(attributable_finder, params[:id])
         authorize! :read_custom_attribute
@@ -47,12 +40,10 @@ module API
 
       desc "Get a custom attribute on a #{attributable_name}" do
         success Entities::CustomAttribute
-        tags ['custom_attributes']
       end
       params do
         use :custom_attributes_key
       end
-      route_setting :authorization, permissions: :read_custom_attribute, boundary_type: boundary_type
       # rubocop: disable CodeReuse/ActiveRecord
       get ':id/custom_attributes/:key' do
         resource = find_resource(attributable_finder, params[:id])
@@ -64,15 +55,11 @@ module API
       end
       # rubocop: enable CodeReuse/ActiveRecord
 
-      desc "Set a custom attribute on a #{attributable_name}" do
-        success Entities::CustomAttribute
-        tags ['custom_attributes']
-      end
+      desc "Set a custom attribute on a #{attributable_name}"
       params do
         use :custom_attributes_key
         requires :value, type: String, desc: 'The value of the custom attribute'
       end
-      route_setting :authorization, permissions: :update_custom_attribute, boundary_type: boundary_type
       # rubocop: disable CodeReuse/ActiveRecord
       put ':id/custom_attributes/:key' do
         resource = find_resource(attributable_finder, params[:id])
@@ -91,14 +78,10 @@ module API
       end
       # rubocop: enable CodeReuse/ActiveRecord
 
-      desc "Delete a custom attribute on a #{attributable_name}" do
-        success code: 204
-        tags ['custom_attributes']
-      end
+      desc "Delete a custom attribute on a #{attributable_name}"
       params do
         use :custom_attributes_key
       end
-      route_setting :authorization, permissions: :delete_custom_attribute, boundary_type: boundary_type
       # rubocop: disable CodeReuse/ActiveRecord
       delete ':id/custom_attributes/:key' do
         resource = find_resource(attributable_finder, params[:id])

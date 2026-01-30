@@ -31,14 +31,16 @@ module InitializerConnections
   end
 
   def self.debug_database_queries
-    return yield if Gitlab::Utils.to_boolean(ENV['SKIP_DEBUG_INITIALIZE_CONNECTIONS'], default: Rails.env.production?)
+    return yield if Rails.env.production?
 
     callback = ->(_name, _started, _finished, _unique_id, payload) do
-      logger.debug("InitializerConnections Query: #{payload[:sql]}")
+      # rubocop:disable Gitlab/RailsLogger -- development/test only
+      Rails.logger.debug("InitializerConnections Query: #{payload[:sql]}")
 
       Gitlab::BacktraceCleaner.clean_backtrace(caller).each do |line|
-        logger.debug("InitializerConnections Backtrace: #{line}")
+        Rails.logger.debug("InitializerConnections Backtrace: #{line}")
       end
+      # rubocop:enable Gitlab/RailsLogger
     end
 
     ActiveSupport::Notifications.subscribed(callback, "sql.active_record") do
@@ -50,9 +52,5 @@ module InitializerConnections
     message = "Database connection should not be called during initializers. Read more at https://docs.gitlab.com/ee/development/rails_initializers.html#database-connections-in-initializers"
 
     raise message
-  end
-
-  def self.logger
-    @logger ||= ActiveRecord::Base.logger || Rails.logger
   end
 end

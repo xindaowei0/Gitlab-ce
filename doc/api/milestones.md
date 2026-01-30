@@ -16,9 +16,9 @@ Use this API to manage [project milestones](../user/project/milestones/_index.md
 
 For group milestones, use the [group milestones API](group_milestones.md).
 
-## List all project milestones
+## List project milestones
 
-Lists all milestones for a project.
+Returns a list of project milestones.
 
 ```plaintext
 GET /projects/:id/milestones
@@ -47,8 +47,7 @@ Parameters:
 | `updated_after`                   | datetime | no | Return only milestones updated after the given datetime. Expected in ISO 8601 format (`2019-03-15T08:00:00Z`). Introduced in GitLab 15.10 |
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/5/milestones"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/5/milestones"
 ```
 
 Example Response:
@@ -71,9 +70,9 @@ Example Response:
 ]
 ```
 
-## Retrieve a milestone
+## Get single milestone
 
-Retrieves a specified project milestone.
+Gets a single project milestone.
 
 ```plaintext
 GET /projects/:id/milestones/:milestone_id
@@ -86,9 +85,9 @@ Parameters:
 | `id`           | integer or string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
 | `milestone_id` | integer        | yes      | The ID of the project's milestone                                                                               |
 
-## Create a milestone
+## Create new milestone
 
-Creates a project milestone.
+Creates a new project milestone.
 
 ```plaintext
 POST /projects/:id/milestones
@@ -104,9 +103,9 @@ Parameters:
 | `due_date`    | string         | no       | The due date of the milestone (`YYYY-MM-DD`)                                                                    |
 | `start_date`  | string         | no       | The start date of the milestone (`YYYY-MM-DD`)                                                                  |
 
-## Update a milestone
+## Edit milestone
 
-Updates a specified project milestone.
+Updates an existing project milestone.
 
 ```plaintext
 PUT /projects/:id/milestones/:milestone_id
@@ -124,7 +123,7 @@ Parameters:
 | `start_date`   | string         | no       | The start date of the milestone (`YYYY-MM-DD`)                                                                  |
 | `state_event`  | string         | no       | The state event of the milestone (close or activate)                                                            |
 
-## Delete a milestone
+## Delete project milestone
 
 {{< history >}}
 
@@ -132,8 +131,6 @@ Parameters:
 - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) the minimum user role from Reporter to Planner in GitLab 17.7.
 
 {{< /history >}}
-
-Deletes a specified project milestone.
 
 Only for users with at least the Planner role for the project.
 
@@ -148,9 +145,9 @@ Parameters:
 | `id`           | integer or string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
 | `milestone_id` | integer        | yes      | The ID of the project's milestone                                                                               |
 
-## List all issues for a milestone
+## Get all issues assigned to a single milestone
 
-Lists all issues assigned to a specified project milestone.
+Gets all issues assigned to a single project milestone.
 
 ```plaintext
 GET /projects/:id/milestones/:milestone_id/issues
@@ -163,9 +160,9 @@ Parameters:
 | `id`           | integer or string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
 | `milestone_id` | integer        | yes      | The ID of the project's milestone                                                                               |
 
-## List all merge requests for a milestone
+## Get all merge requests assigned to a single milestone
 
-Lists all merge requests assigned to a specified project milestone.
+Gets all merge requests assigned to a single project milestone.
 
 ```plaintext
 GET /projects/:id/milestones/:milestone_id/merge_requests
@@ -178,7 +175,7 @@ Parameters:
 | `id`           | integer or string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
 | `milestone_id` | integer        | yes      | The ID of the project's milestone                                                                               |
 
-## Promote a milestone to group milestone
+## Promote project milestone to a group milestone
 
 {{< history >}}
 
@@ -186,8 +183,6 @@ Parameters:
 - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) the minimum user role from Reporter to Planner in GitLab 17.7.
 
 {{< /history >}}
-
-Promotes a project milestone to a group milestone.
 
 Only for users with at least the Planner role for the group.
 
@@ -202,7 +197,7 @@ Parameters:
 | `id`           | integer or string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
 | `milestone_id` | integer        | yes      | The ID of the project's milestone                                                                               |
 
-## List all burndown chart events for a milestone
+## Get all burndown chart events for a single milestone
 
 {{< details >}}
 
@@ -211,7 +206,7 @@ Parameters:
 
 {{< /details >}}
 
-Lists all burndown chart events for a specified milestone.
+Gets all burndown chart events for a single milestone.
 
 ```plaintext
 GET /projects/:id/milestones/:milestone_id/burndown_events

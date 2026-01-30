@@ -35,22 +35,19 @@ RSpec.describe 'Create personal access token with granular scopes', feature_cate
   let(:mutation_request) { post_graphql_mutation(mutation, current_user:, token:) }
 
   shared_examples 'creates a personal access token and granular scopes with correct attributes' do
-    specify :aggregate_failures do
+    specify do
       expect { mutation_request }.to change { current_user.personal_access_tokens.count }.by(1)
 
       expect(graphql_errors).to be_nil
 
-      created_token = current_user.personal_access_tokens.last
-
-      expect(graphql_data_at(:personalAccessTokenCreate, :token)).to be_present
-
-      created_token_attributes = created_token.attributes
-      expect(created_token_attributes).to include(
+      expect(graphql_data_at(:personalAccessTokenCreate, :token)).to include(
         'name' => input['name'],
         'description' => input['description'],
+        'expiresAt' => input['expiresAt'],
         'granular' => true
       )
-      expect(created_token_attributes['expires_at'].to_s).to eq input['expiresAt']
+
+      created_token = current_user.personal_access_tokens.last
       expect(created_token.granular_scopes.count).to eq(expected_granular_scope_attrs.size)
       expect(created_token.granular_scopes.map(&:attributes)).to include(
         *expected_granular_scope_attrs.map { |attrs| a_hash_including(attrs.stringify_keys) }
@@ -78,14 +75,14 @@ RSpec.describe 'Create personal access token with granular scopes', feature_cate
         { access: 'selected_memberships', namespace_id: ref(:project_namespace_id), permissions: ['read_job'] }]
     # multiple granularScopes input
     [
-      { access: 'INSTANCE', permissions: ['run_job'] },
-      { access: 'USER', permissions: ['run_job'] },
+      { access: 'INSTANCE', permissions: ['retry_job'] },
+      { access: 'USER', permissions: ['play_job'] },
       { access: 'SELECTED_MEMBERSHIPS', permissions: ['read_job'],
         resource_ids: [ref(:group_global_id), ref(:project_global_id)] }
     ] |
       [
-        { access: 'instance', namespace_id: nil, permissions: ['run_job'] },
-        { access: 'user', namespace_id: nil, permissions: ['run_job'] },
+        { access: 'instance', namespace_id: nil, permissions: ['retry_job'] },
+        { access: 'user', namespace_id: nil, permissions: ['play_job'] },
         { access: 'selected_memberships', namespace_id: ref(:group_id), permissions: ['read_job'] },
         { access: 'selected_memberships', namespace_id: ref(:project_namespace_id), permissions: ['read_job'] }
       ]
@@ -102,52 +99,13 @@ RSpec.describe 'Create personal access token with granular scopes', feature_cate
          'resource_ids' => [non_existing_resource_id] }]
     end
 
-    it 'does not create a personal access token' do
+    it 'returns a resource not available error' do
       expect { mutation_request }.not_to change { current_user.personal_access_tokens.count }
-    end
-  end
 
-  # ensures projects and groups are batch loaded when building granular scopes
-  # that get passed to ::Authn::PersonalAccessTokens::CreateGranularService
-  describe 'resources batch loading', :request_store, :use_sql_query_cache do
-    context 'with multiple projects' do
-      let_it_be(:another_project) { create(:project, developers: [current_user]) }
-
-      let(:granular_scope_input) do
-        [{ 'access' => 'SELECTED_MEMBERSHIPS', 'permissions' => ['read_job'],
-           'resource_ids' => [project_global_id, another_project.to_global_id.to_s] }]
-      end
-
-      it 'batch loads the projects' do
-        query_recorder = ActiveRecord::QueryRecorder.new(skip_cached: false) do
-          mutation_request
-        end
-
-        project_queries = query_recorder.occurrences.filter do |q|
-          q.match(Regexp.new('SELECT.*FROM \"projects"'))
-        end
-        expect(project_queries.count).to eq(1)
-      end
-    end
-
-    context 'with multiple groups' do
-      let_it_be(:another_group) { create(:group, developers: [current_user]) }
-
-      let(:granular_scope_input) do
-        [{ 'access' => 'SELECTED_MEMBERSHIPS', 'permissions' => ['read_job'],
-           'resource_ids' => [group_global_id, another_group.to_global_id.to_s] }]
-      end
-
-      it 'batch loads the groups' do
-        query_recorder = ActiveRecord::QueryRecorder.new(skip_cached: false) do
-          mutation_request
-        end
-
-        group_queries = query_recorder.occurrences.filter do |q|
-          q.match(Regexp.new('SELECT.*FROM \"namespaces".*WHERE.*type\" = \'Group'))
-        end
-        expect(group_queries.count).to eq(1)
-      end
+      expect_graphql_errors_to_include(
+        "The resource that you are attempting to access does not exist " \
+          "or you don't have permission to perform this action"
+      )
     end
   end
 

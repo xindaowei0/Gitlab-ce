@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Resolvers::DesignManagement::VersionResolver, feature_category: :design_management do
+RSpec.describe Resolvers::DesignManagement::VersionResolver, feature_category: :shared do
   include GraphqlHelpers
   include DesignManagementTestHelpers
 

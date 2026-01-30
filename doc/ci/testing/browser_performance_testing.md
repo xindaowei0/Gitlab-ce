@@ -16,8 +16,11 @@ If your application offers a web interface and you're using
 [GitLab CI/CD](../_index.md), you can quickly determine the rendering performance
 impact of pending code changes in the browser.
 
-> [!note]
-> You can automate this feature in your applications by using [Auto DevOps](../../topics/autodevops/_index.md).
+{{< alert type="note" >}}
+
+You can automate this feature in your applications by using [Auto DevOps](../../topics/autodevops/_index.md).
+
+{{< /alert >}}
 
 GitLab uses [Sitespeed.io](https://www.sitespeed.io), a free and open source
 tool, for measuring the rendering performance of web sites. The
@@ -48,13 +51,16 @@ between the source and target branches, and shows the information in the merge r
 For an example Browser Performance job, see
 [Configuring Browser Performance Testing](#configuring-browser-performance-testing).
 
-> [!note]
-> If the Browser Performance report has no data to compare, such as when you add the
-> Browser Performance job in your `.gitlab-ci.yml` for the very first time,
-> the Browser Performance report widget doesn't display. It must have run at least
-> once on the target branch (`main`, for example), before it displays in a
-> merge request targeting that branch. Additionally, the widget only displays if the
-> job ran in the latest pipeline for the Merge request.
+{{< alert type="note" >}}
+
+If the Browser Performance report has no data to compare, such as when you add the
+Browser Performance job in your `.gitlab-ci.yml` for the very first time,
+the Browser Performance report widget doesn't display. It must have run at least
+once on the target branch (`main`, for example), before it displays in a
+merge request targeting that branch. Additionally, the widget only displays if the
+job ran in the latest pipeline for the Merge request.
+
+{{< /alert >}}
 
 ![Browser Performance Widget](img/browser_performance_testing_v13_4.png)
 

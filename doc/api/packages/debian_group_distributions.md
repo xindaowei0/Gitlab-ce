@@ -21,8 +21,11 @@ title: Debian group distributions API
 Use this API to manage [Debian group distributions](../../user/packages/debian_repository/_index.md). This API is behind a
 feature flag that is disabled by default. To use this API, you must [enable it](#enable-the-debian-group-api).
 
-> [!warning]
-> This API is under development and is not meant for production use.
+{{< alert type="warning" >}}
+
+This API is under development and is not meant for production use.
+
+{{< /alert >}}
 
 ## Enable the Debian group API
 
@@ -38,7 +41,7 @@ See [Authenticate to the Debian distributions APIs](../../user/packages/debian_r
 
 ## List all Debian distributions in a group
 
-Lists all Debian distributions for a specified group.
+Lists Debian distributions in the given group.
 
 ```plaintext
 GET /groups/:id/-/debian_distributions
@@ -79,9 +82,9 @@ Example response:
 ]
 ```
 
-## Retrieve a Debian group distribution
+## Single Debian group distribution
 
-Retrieves a specified Debian group distribution for a group.
+Gets a single Debian group distribution.
 
 ```plaintext
 GET /groups/:id/-/debian_distributions/:codename
@@ -119,9 +122,9 @@ Example response:
 }
 ```
 
-## Retrieve a Debian group distribution key
+## Single Debian group distribution key
 
-Retrieves a specified Debian group distribution key for a group.
+Gets a single Debian group distribution key.
 
 ```plaintext
 GET /groups/:id/-/debian_distributions/:codename/key.asc
@@ -159,7 +162,7 @@ DAAKCRDyMVUMT0fjjlnQAQDFHUs6TIcxrNTtEZFjUFm1M0PJ1Dng/cDW4xN80fsn
 
 ## Create a Debian group distribution
 
-Creates a Debian group distribution for a specified group.
+Creates a Debian group distribution.
 
 ```plaintext
 POST /groups/:id/-/debian_distributions
@@ -208,7 +211,7 @@ Example response:
 
 ## Update a Debian group distribution
 
-Updates a specified Debian group distribution for a group.
+Updates a Debian group distribution.
 
 ```plaintext
 PUT /groups/:id/-/debian_distributions/:codename
@@ -257,7 +260,7 @@ Example response:
 
 ## Delete a Debian group distribution
 
-Deletes a specified Debian group distribution for a group.
+Deletes a Debian group distribution.
 
 ```plaintext
 DELETE /groups/:id/-/debian_distributions/:codename

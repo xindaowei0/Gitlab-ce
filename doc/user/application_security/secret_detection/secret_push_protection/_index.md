@@ -25,7 +25,7 @@ title: Secret push protection
 
 Secret push protection blocks secrets such as keys and API tokens from being pushed to GitLab.
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For an overview, see the playlist [Get Started with Secret Push Protection](https://www.youtube.com/playlist?list=PL05JrBw4t0KoADm-g2vxfyR0m6QLphTv-).
 
 Use pipeline secret detection with secret push protection to further strengthen your security.
@@ -147,12 +147,6 @@ Secret push protection does not check a file in a commit when:
 
 Secret push protection scans only the diffs of commits pushed over HTTP(S) and SSH.
 If a secret is already present in a file and not part of the changes, it is not detected.
-
-## Push size threshold
-
-Secret push protection is skipped when a push changes more than 3,150 paths. The threshold applies
-only to files that secret push protection scans (after excluding paths defined in [exclusions](../exclusions.md)).
-This threshold prevents push timeouts when you push large changesets.
 
 ## Understanding the results
 

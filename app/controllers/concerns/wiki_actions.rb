@@ -34,6 +34,7 @@ module WikiActions
 
     before_action do
       push_frontend_feature_flag(:wiki_immersive_editor, container)
+      push_frontend_feature_flag(:preserve_markdown, container)
 
       if Feature.enabled?(:glql_work_items, container) || Feature.enabled?(:glql_work_items, current_user)
         push_force_frontend_feature_flag(:glql_work_items, true)
@@ -95,7 +96,7 @@ module WikiActions
         # only include pages not starting with 'templates/'
         wiki
           .list_pages(direction: params[:direction])
-          .reject { |page| page.slug.start_with?('templates/', 'uploads/') }
+          .reject { |page| page.slug.start_with?('templates/') }
       ).page(pagination_params[:page])
     end
   end

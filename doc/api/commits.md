@@ -131,11 +131,10 @@ Example response:
 ]
 ```
 
-## Create a commit
+## Create a commit with multiple files and actions
 
 {{< history >}}
 
-- `allow_empty` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/211520) in GitLab 18.8.
 - Request size and rate limits introduced in GitLab 18.7.
 
 {{< /history >}}
@@ -146,16 +145,18 @@ Create a commit by posting a JSON payload
 POST /projects/:id/repository/commits
 ```
 
-> [!note]
-> This endpoint is subject to [request size and rate limits](../administration/instance_limits.md#commits-and-files-api-limits). Requests larger than a default 300 MB limit are rejected. Requests greater than 20 MB are rate limited to 3 requests every 30 seconds.
+{{< alert type="note" >}}
+
+This endpoint is subject to [request size and rate limits](../administration/instance_limits.md#commits-and-files-api-limits). Requests larger than a default 300 MB limit are rejected. Requests greater than 20 MB are rate limited to 3 requests every 30 seconds.
+
+{{< /alert >}}
 
 | Attribute        | Type           | Required | Description |
 |------------------|----------------|----------|-------------|
+| `actions[]`      | array          | Yes      | An array of action hashes to commit as a batch. See the next table for what attributes it can take. |
 | `branch`         | string         | Yes      | Name of the branch to commit into. To create a new branch, also provide either `start_branch` or `start_sha`, and optionally `start_project`. |
 | `commit_message` | string         | Yes      | Commit message. |
 | `id`             | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
-| `actions[]`      | array          | No       | An array of action hashes to commit as a batch. See the next table for what attributes it can take. |
-| `allow_empty`    | boolean        | No       | When `true`, creates an empty commit. Default is `false`. |
 | `author_email`   | string         | No       | Specify the commit author's email address. |
 | `author_name`    | string         | No       | Specify the commit author's name. |
 | `force`          | boolean        | No       | If `true`, overwrites the target branch with a new commit based on the `start_branch` or `start_sha`. |
@@ -164,8 +165,11 @@ POST /projects/:id/repository/commits
 | `start_sha`      | string         | No       | SHA of the commit to start the new branch from. |
 | `stats`          | boolean        | No       | Include commit stats. Default is `true`. |
 
-> [!note]
-> Large requests with many actions may be subject to size limits. For more information, see [Commits API limits](../administration/instance_limits.md#commits-and-files-api-limits).
+{{< alert type="note" >}}
+
+Large requests with many actions may be subject to size limits. For more information, see [Commits API limits](../administration/instance_limits.md#commits-and-files-api-limits).
+
+{{< /alert >}}
 
 | `actions[]` Attribute | Type    | Required | Description |
 |-----------------------|---------|----------|-------------|
@@ -671,11 +675,14 @@ Parameters:
 | `sha`     | string         | Yes      | The commit hash or name of a repository branch or tag. |
 | `unidiff` | boolean        | No       | If `true`, presents diffs in the [unified diff](https://www.gnu.org/software/diffutils/manual/html_node/Detailed-Unified.html) format. Default is `false`. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/130610) in GitLab 16.5. |
 
-> [!note]
-> This endpoint is subject to [diff limits](../administration/diff_limits.md). When a commit
-> exceeds the configured maximum number of files, pagination stops and no additional files are
-> returned beyond the limit. For GitLab.com specific limits, see
-> [diff display limits](../user/gitlab_com/_index.md#diff-display-limits).
+{{< alert type="note" >}}
+
+This endpoint is subject to [diff limits](../administration/diff_limits.md). When a commit
+exceeds the configured maximum number of files, pagination stops and no additional files are
+returned beyond the limit. For GitLab.com specific limits, see
+[diff display limits](../user/gitlab_com/_index.md#diff-display-limits).
+
+{{< /alert >}}
 
 If successful, returns [`200 OK`](rest/troubleshooting.md#status-codes) and the following response attributes:
 
@@ -1031,9 +1038,12 @@ When you set a commit status:
 
 For more information, see [external commit statuses](../ci/ci_cd_for_external_repos/external_commit_statuses.md).
 
-> [!note]
-> When duplicate pipelines exist for the same commit, it can be ambiguous which pipeline receives the external status.
-> Configure your pipeline to [avoid duplicates](../ci/jobs/job_rules.md#avoid-duplicate-pipelines).
+{{< alert type="note" >}}
+
+When duplicate pipelines exist for the same commit, it can be ambiguous which pipeline receives the external status.
+Configure your pipeline to [avoid duplicates](../ci/jobs/job_rules.md#avoid-duplicate-pipelines).
+
+{{< /alert >}}
 
 If a pipeline already exists and it exceeds the [maximum number of jobs in a single pipeline limit](../administration/instance_limits.md#maximum-number-of-jobs-in-a-pipeline):
 

@@ -13,17 +13,16 @@ module Authz
 
       private
 
-      def resource_identifier(_, file_path)
-        File.basename(File.dirname(file_path)).to_sym
+      def load_all
+        load_files_to_hash(config_path) do |file, content|
+          resource_name = File.basename(File.dirname(file)).to_sym
+          [resource_name, new(content, file)]
+        end
       end
     end
 
     def name
       File.basename(File.dirname(source_file))
-    end
-
-    def resource_name
-      definition[:name] || name.titlecase
     end
 
     def feature_category

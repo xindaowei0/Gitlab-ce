@@ -166,6 +166,9 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     it { is_expected.to delegate_method(:merge_request_dashboard_show_drafts).to(:user_preference) }
     it { is_expected.to delegate_method(:merge_request_dashboard_show_drafts=).to(:user_preference).with_arguments(:args) }
 
+    it { is_expected.to delegate_method(:new_ui_enabled).to(:user_preference) }
+    it { is_expected.to delegate_method(:new_ui_enabled=).to(:user_preference).with_arguments(:args) }
+
     it { is_expected.to delegate_method(:text_editor).to(:user_preference) }
     it { is_expected.to delegate_method(:text_editor=).to(:user_preference).with_arguments(:args) }
 
@@ -288,6 +291,7 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     it { is_expected.to have_many(:audit_events).with_foreign_key(:author_id).inverse_of(:user) }
     it { is_expected.to have_many(:issue_assignment_events).class_name('ResourceEvents::IssueAssignmentEvent') }
     it { is_expected.to have_many(:merge_request_assignment_events).class_name('ResourceEvents::MergeRequestAssignmentEvent') }
+    it { is_expected.to have_many(:early_access_program_tracking_events).class_name('EarlyAccessProgram::TrackingEvent') }
     it { is_expected.to have_many(:protected_tag_create_access_levels).class_name('ProtectedTag::CreateAccessLevel').dependent(:delete_all) }
     it { is_expected.to have_many(:lfs_file_locks).dependent(:delete_all) }
     it { is_expected.to have_many(:ml_candidates).class_name('Ml::Candidate').with_foreign_key(:user_id).inverse_of(:user).dependent(:nullify) }
@@ -1907,56 +1911,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
       end
     end
 
-    describe '.reset_password_by_token' do
-      let_it_be(:user) { create(:user) }
-
-      let(:reset_password_token) { user.send_reset_password_instructions }
-      let(:new_password) { Devise.friendly_token(25) }
-      let(:organization) { user.organization }
-      let(:attributes) do
-        {
-          reset_password_token: reset_password_token,
-          password: new_password,
-          password_confirmation: new_password
-        }
-      end
-
-      subject(:reset_password_by_token) { described_class.reset_password_by_token(attributes) }
-
-      before do
-        stub_current_organization(organization)
-      end
-
-      it 'changes the password using the token' do
-        expect { reset_password_by_token }.to change { user.reload.encrypted_password }
-      end
-
-      context 'when incorrect organization specified' do
-        let(:organization) { create(:organization) }
-
-        it 'returns new model with errors' do
-          expect { reset_password_by_token }.not_to change { user.reload.encrypted_password }
-
-          expect(reset_password_by_token).not_to be_persisted
-          expect(reset_password_by_token.errors).not_to be_empty
-        end
-      end
-
-      context 'when reset period is expired' do
-        before do
-          travel_to 100.days.ago do
-            reset_password_token
-          end
-        end
-
-        it 'returns model with errors' do
-          expect { reset_password_by_token }.not_to change { user.reload.encrypted_password }
-
-          expect(reset_password_by_token.errors[:reset_password_token]).not_to be_empty
-        end
-      end
-    end
-
     describe '.limit_to_todo_authors' do
       let_it_be_with_reload(:user1) { create(:user) }
       let_it_be_with_reload(:user2) { create(:user) }
@@ -3264,58 +3218,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     end
   end
 
-  describe '#passkey_via_2fa_enabled?' do
-    using RSpec::Parameterized::TableSyntax
-
-    where(:two_factor_enabled?, :passkeys_enabled?, :passkeys_ff_enabled?, :expected) do
-      false | false | true  | false
-      true  | false | true  | false
-      true  | false | false | false
-      true  | true  | true  | true
-      true  | true  | false | false
-    end
-
-    with_them do
-      let(:user) do
-        two_factor_enabled? ? create(:user, :two_factor_via_otp) : create(:user)
-      end
-
-      before do
-        create(:webauthn_registration, :passkey, user: user) if passkeys_enabled?
-        stub_feature_flags(passkeys: passkeys_ff_enabled?)
-      end
-
-      it 'returns the expected value' do
-        expect(user.passkey_via_2fa_enabled?).to eq(expected)
-      end
-    end
-  end
-
-  describe '#can_use_existing_webauthn_authenticator_for_2fa?' do
-    using RSpec::Parameterized::TableSyntax
-
-    where(:two_factor_webauthn_enabled?, :passkey_via_2fa_enabled?, :expected) do
-      false | false | false
-      false | true  | true
-      true  | false | true
-      true  | true  | true
-    end
-
-    with_them do
-      let(:user) do
-        two_factor_webauthn_enabled? ? create(:user, :two_factor_via_webauthn) : create(:user)
-      end
-
-      before do
-        allow(user).to receive(:passkey_via_2fa_enabled?).and_return(passkey_via_2fa_enabled?)
-      end
-
-      it 'returns the expected value' do
-        expect(user.can_use_existing_webauthn_authenticator_for_2fa?).to eq(expected)
-      end
-    end
-  end
-
   describe '#recently_sent_password_reset?' do
     it 'is false when reset_password_sent_at is nil' do
       user = build_stubbed(:user, reset_password_sent_at: nil)
@@ -4160,61 +4062,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
         key = create(:personal_key)
 
         expect(key.user.require_ssh_key?).to eq(false)
-      end
-    end
-  end
-
-  describe '.confirm_by_token' do
-    let!(:user) do
-      create(:user, :unconfirmed).tap do |user|
-        user.send_confirmation_instructions
-      end
-    end
-
-    let(:confirmation_token) { user.confirmation_token }
-
-    subject(:confirm_by_token) { described_class.confirm_by_token(confirmation_token) }
-
-    it 'finds user by organization and confirmation token' do
-      expect { confirm_by_token }.to change { user.reload.confirmed? }.from(false).to(true)
-
-      expect(confirm_by_token).to be_a(described_class)
-    end
-
-    context 'with blank confirmation_token' do
-      let(:confirmation_token) { '' }
-
-      it 'returns empty model with errors' do
-        expect { confirm_by_token }.not_to change { user.reload.confirmed? }
-
-        expect(confirm_by_token).to be_a(described_class)
-        expect(confirm_by_token.errors[:confirmation_token]).to include("can't be blank")
-      end
-    end
-
-    context 'with invalid confirmation token' do
-      let(:confirmation_token) { Devise.friendly_token(10) }
-
-      it 'returns empty model with errors' do
-        expect { confirm_by_token }.not_to change { user.reload.confirmed? }
-
-        expect(confirm_by_token).to be_a(described_class)
-        expect(confirm_by_token.errors[:confirmation_token]).to include('is invalid')
-      end
-    end
-
-    context 'with incorrect organization' do
-      let(:another_organization) { create(:organization) }
-
-      before do
-        stub_current_organization(another_organization)
-      end
-
-      it 'returns empty model with errors' do
-        expect { confirm_by_token }.not_to change { user.reload.confirmed? }
-
-        expect(confirm_by_token).to be_a(described_class)
-        expect(confirm_by_token.errors[:confirmation_token]).to include('is invalid')
       end
     end
   end
@@ -6060,7 +5907,7 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
 
       # We sanity check that we don't get:
       #   ActiveRecord::StatementInvalid: PG::SyntaxError: ERROR:  each UNION query must have the same number of columns
-      it 'does not raise errors' do
+      it 'will not raise errors' do
         expect { subject.count }.not_to raise_error
       end
     end
@@ -8455,7 +8302,7 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
         let(:group) { create(:group) }
 
         context 'when group has no ancestors' do
-          it 'is a default Global notification setting' do
+          it 'will be a default Global notification setting' do
             expect(subject.notification_email).to eq(nil)
             expect(subject.level).to eq('global')
           end
@@ -10053,50 +9900,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     end
   end
 
-  describe '#can_leave_project?' do
-    let_it_be(:user) { create :user, :with_namespace }
-    let_it_be(:user_namespace_project) { create(:project, namespace: user.namespace) }
-    let_it_be(:user_member_project) { create(:project, :in_group, developers: [user]) }
-
-    subject(:can_leave_project) { user.can_leave_project?(member_or_project) }
-
-    context 'when passing a Project' do
-      context "when the project is in the user's namespace" do
-        let(:member_or_project) { user_namespace_project }
-
-        it { is_expected.to be_falsey }
-      end
-
-      context 'when the user is a member of the project' do
-        let(:member_or_project) { user_member_project }
-
-        it { is_expected.to be_truthy }
-      end
-    end
-
-    context 'when passing a ProjectMember' do
-      context "when member is for a user namespace project" do
-        let(:member_or_project) { user_namespace_project.member(user) }
-
-        it { is_expected.to be_falsey }
-      end
-
-      context 'when member is for a group namespace project' do
-        let(:member_or_project) { user_member_project.member(user) }
-
-        it { is_expected.to be_truthy }
-      end
-    end
-
-    context 'when passing a type other than Project or ProjectMember' do
-      let_it_be(:group) { create(:group) }
-
-      let(:member_or_project) { group }
-
-      it { is_expected.to be_falsey }
-    end
-  end
-
   context 'normalized email reuse check' do
     let(:error_message) { 'Email is not allowed. Please enter a different email address and try again.' }
     let(:new_user) { build(:user, email: tumbled_email) }
@@ -10300,7 +10103,7 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
     end
 
     describe '#support_pin_expires_at' do
-      it 'returns the expiration time when it exists', quarantine: 'https://gitlab.com/gitlab-org/quality/test-failure-issues/-/issues/16830' do
+      it 'returns the expiration time when it exists', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/546655' do
         allow(retrieve_service).to receive(:execute).and_return(pin_data)
 
         expect(user_with_pin.support_pin_expires_at).to eq(pin_data[:expires_at])
@@ -10413,33 +10216,6 @@ RSpec.describe User, :with_current_organization, feature_category: :user_profile
       end
 
       it { is_expected.to be_allow_user_to_create_group_and_project }
-    end
-  end
-
-  describe '.unlock_access_by_token' do
-    let_it_be(:user) { create(:user) }
-
-    let!(:unlock_token) { user.lock_access! }
-
-    subject(:unlock_access_by_token) { described_class.unlock_access_by_token(unlock_token) }
-
-    it 'finds user by organization and unlock token' do
-      expect { unlock_access_by_token }.to change { user.reload.access_locked? }.from(true).to(false)
-    end
-
-    context 'with incorrect organization' do
-      let(:another_organization) { create(:organization) }
-
-      before do
-        stub_current_organization(another_organization)
-      end
-
-      it 'initializes model with errors' do
-        expect { unlock_access_by_token }.not_to change { user.reload.access_locked? }
-
-        expect(unlock_access_by_token).to be_a(described_class)
-        expect(unlock_access_by_token.errors[:organization_id]).not_to be_empty
-      end
     end
   end
 end

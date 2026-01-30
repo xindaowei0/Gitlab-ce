@@ -14,9 +14,9 @@ title: Avatar API
 
 Use this API to interact with user avatars.
 
-## Retrieve user account avatar
+## Get details on an account avatar
 
-Retrieves the URL of a user account [avatar](../user/profile/_index.md#access-your-user-settings) associated with a specified public email address. This endpoint does not require authentication.
+Gets the URL of an account [avatar](../user/profile/_index.md#access-your-user-settings) associated with a given public email address. This endpoint does not require authentication.
 
 - If successful, returns the URL of the avatar.
 - If no account is associated with the given email address, returns results from external avatar services.
@@ -47,8 +47,3 @@ Example response:
   "avatar_url": "https://www.gravatar.com/avatar/e64c7d89f26bd1972efa854d13d7dd61?s=64&d=identicon"
 }
 ```
-
-## Related topics
-
-- [Upload an avatar for yourself](users.md#upload-an-avatar-for-yourself).
-- [Upload a project avatar](projects.md#upload-a-project-avatar).

@@ -7,7 +7,7 @@ query getSecurityTrackedRefs(
 ) {
   project(fullPath: $fullPath) {
     id
-    securityTrackedRefs(first: $first, last: $last, after: $after, before: $before) {
+    securityTrackedRefs(first: $first, last: $last, after: $after, before: $before) @client {
       count
       nodes {
         id
@@ -16,7 +16,6 @@ query getSecurityTrackedRefs(
         isDefault
         isProtected
         commit {
-          id
           sha
           shortId
           title

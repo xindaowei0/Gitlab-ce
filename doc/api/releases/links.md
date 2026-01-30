@@ -26,12 +26,15 @@ GitLab supports asset links with the following protocols:
 - `https`
 - `ftp`
 
-> [!note]
-> To interact with project releases directly, see the [project release API](_index.md).
+{{< alert type="note" >}}
 
-## List all release links
+To interact with project releases directly, see the [project release API](_index.md).
 
-Lists all assets as links from a release.
+{{< /alert >}}
+
+## List links of a release
+
+Get assets as links from a release.
 
 ```plaintext
 GET /projects/:id/releases/:tag_name/assets/links
@@ -67,9 +70,9 @@ Example response:
 ]
 ```
 
-## Retrieve a release link
+## Get a release link
 
-Retrieves a specified asset as a link from a release.
+Get an asset as a link from a release.
 
 ```plaintext
 GET /projects/:id/releases/:tag_name/assets/links/:link_id
@@ -100,7 +103,7 @@ Example response:
 
 ## Create a release link
 
-Creates an asset link for a specified release.
+Creates an asset as a link from a release.
 
 ```plaintext
 POST /projects/:id/releases/:tag_name/assets/links
@@ -140,7 +143,7 @@ Example response:
 
 ## Update a release link
 
-Updates a specified asset link for a release.
+Updates an asset as a link from a release.
 
 ```plaintext
 PUT /projects/:id/releases/:tag_name/assets/links/:link_id
@@ -156,8 +159,11 @@ PUT /projects/:id/releases/:tag_name/assets/links/:link_id
 | `direct_asset_path`  | string         | no       | Optional path for a [direct asset link](../../user/project/releases/release_fields.md#permanent-links-to-release-assets). |
 | `link_type`          | string         | no       | The type of the link: `other`, `runbook`, `image`, `package`. Defaults to `other`. |
 
-> [!note]
-> You have to specify at least one of `name` or `url`
+{{< alert type="note" >}}
+
+You have to specify at least one of `name` or `url`
+
+{{< /alert >}}
 
 Example request:
 
@@ -180,7 +186,7 @@ Example response:
 
 ## Delete a release link
 
-Deletes a specified asset link from a release.
+Deletes an asset as a link from a release.
 
 ```plaintext
 DELETE /projects/:id/releases/:tag_name/assets/links/:link_id

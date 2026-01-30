@@ -33,9 +33,7 @@ GET /projects/:id/freeze_periods
 Example request:
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/19/freeze_periods"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/19/freeze_periods"
 ```
 
 Example response:
@@ -53,9 +51,9 @@ Example response:
 ]
 ```
 
-## Retrieve a freeze period
+## Get a freeze period
 
-Retrieves a freeze period for a specified `freeze_period_id`.
+Get a freeze period for a specified `freeze_period_id`.
 
 Prerequisites:
 
@@ -73,9 +71,7 @@ GET /projects/:id/freeze_periods/:freeze_period_id
 Example request:
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/19/freeze_periods/1"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/19/freeze_periods/1"
 ```
 
 Example response:
@@ -93,7 +89,7 @@ Example response:
 
 ## Create a freeze period
 
-Creates a freeze period for a specified project.
+Create a freeze period.
 
 Prerequisites:
 
@@ -113,11 +109,9 @@ POST /projects/:id/freeze_periods
 Example request:
 
 ```shell
-curl --request POST \
-  --header 'Content-Type: application/json' \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --data '{ "freeze_start": "0 23 * * 5", "freeze_end": "0 7 * * 1", "cron_timezone": "UTC" }' \
-  --url "https://gitlab.example.com/api/v4/projects/19/freeze_periods"
+curl --header 'Content-Type: application/json' --header "PRIVATE-TOKEN: <your_access_token>" \
+     --data '{ "freeze_start": "0 23 * * 5", "freeze_end": "0 7 * * 1", "cron_timezone": "UTC" }' \
+     --request POST "https://gitlab.example.com/api/v4/projects/19/freeze_periods"
 ```
 
 Example response:
@@ -135,7 +129,7 @@ Example response:
 
 ## Update a freeze period
 
-Updates a freeze period for a specified `freeze_period_id`.
+Update a freeze period for the given `freeze_period_id`.
 
 Prerequisites:
 
@@ -156,11 +150,9 @@ PUT /projects/:id/freeze_periods/:freeze_period_id
 Example request:
 
 ```shell
-curl --request PUT \
-  --header 'Content-Type: application/json' \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --data '{ "freeze_end": "0 8 * * 1" }' \
-  --url "https://gitlab.example.com/api/v4/projects/19/freeze_periods/1"
+curl --header 'Content-Type: application/json' --header "PRIVATE-TOKEN: <your_access_token>" \
+     --data '{ "freeze_end": "0 8 * * 1" }' \
+     --request PUT "https://gitlab.example.com/api/v4/projects/19/freeze_periods/1"
 ```
 
 Example response:
@@ -178,7 +170,7 @@ Example response:
 
 ## Delete a freeze period
 
-Deletes a freeze period for a specified `freeze_period_id`.
+Delete a freeze period for the given `freeze_period_id`.
 
 Prerequisites:
 
@@ -196,7 +188,6 @@ DELETE /projects/:id/freeze_periods/:freeze_period_id
 Example request:
 
 ```shell
-curl --request DELETE \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/19/freeze_periods/1"
+curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/19/freeze_periods/1"
+
 ```

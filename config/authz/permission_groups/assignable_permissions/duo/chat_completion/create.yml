@@ -1,7 +1,0 @@
----
-name: create_chat_completion
-description: Grants the ability to create chat completions
-permissions:
-  - create_chat_completion
-boundaries:
-  - user

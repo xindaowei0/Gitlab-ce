@@ -20,7 +20,7 @@ import IssuableBulkEditSidebar from './issuable_bulk_edit_sidebar.vue';
 import IssuableItem from './issuable_item.vue';
 import IssuableTabs from './issuable_tabs.vue';
 
-const VueDraggable = () => import('~/lib/utils/vue3compat/draggable_compat.vue');
+const VueDraggable = () => import('vuedraggable');
 
 export default {
   vueDraggableAttributes: {
@@ -246,11 +246,6 @@ export default {
       required: false,
       default: false,
     },
-    maxCount: {
-      type: Number,
-      required: false,
-      default: null,
-    },
   },
   data() {
     return {
@@ -354,7 +349,6 @@ export default {
         :tab-counts="tabCounts"
         :current-tab="currentTab"
         :truncate-counts="truncateCounts"
-        :max-count="maxCount"
         @click="$emit('click-tab', $event)"
       >
         <template #nav-actions>
@@ -448,8 +442,6 @@ export default {
       <component
         :is="issuablesWrapper"
         v-if="issuables.length > 0"
-        :value="issuables"
-        item-key="id"
         class="content-list issuable-list issues-list"
         :class="{ 'manual-ordering': isManualOrdering }"
         v-bind="$options.vueDraggableAttributes"

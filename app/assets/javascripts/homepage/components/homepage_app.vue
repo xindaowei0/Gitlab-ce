@@ -19,9 +19,10 @@ import {
 import mergeRequestsWidgetMetadataQuery from '../graphql/queries/merge_requests_widget_metadata.query.graphql';
 import workItemsWidgetMetadataQuery from '../graphql/queries/work_items_widget_metadata.query.graphql';
 import GreetingHeader from './greeting_header.vue';
+import HomepagePreferencesBanner from './homepage_preferences_banner.vue';
 import UserItemsCountWidget from './user_items_count_widget.vue';
 import ActivityWidget from './activity_widget.vue';
-import QuickAccessWidget from './quick_access_widget.vue';
+import RecentlyViewedWidget from './recently_viewed_widget.vue';
 import TodosWidget from './todos_widget.vue';
 import PickUpWidget from './pick_up_widget.vue';
 import FeedbackWidget from './feedback_widget.vue';
@@ -30,9 +31,10 @@ import BaseWidget from './base_widget.vue';
 export default {
   components: {
     GreetingHeader,
+    HomepagePreferencesBanner,
     ActivityWidget,
     TodosWidget,
-    QuickAccessWidget,
+    RecentlyViewedWidget,
     PickUpWidget,
     FeedbackWidget,
     UserItemsCountWidget,
@@ -192,6 +194,7 @@ export default {
 <template>
   <div>
     <greeting-header />
+    <homepage-preferences-banner />
     <div class="gl-grid gl-grid-cols-1 gl-gap-6 @md/panel:gl-grid-cols-3">
       <section class="gl-flex gl-flex-col gl-gap-6 @md/panel:gl-col-span-2">
         <base-widget
@@ -249,7 +252,7 @@ export default {
         <activity-widget :activity-path="activityPath" />
       </section>
       <aside class="gl-flex gl-flex-col gl-gap-6">
-        <quick-access-widget />
+        <recently-viewed-widget />
         <feedback-widget v-if="showFeedbackWidget" />
       </aside>
     </div>

@@ -19,13 +19,11 @@ module RapidDiffs
     end
 
     override(:reload_stream_url)
-    def reload_stream_url(offset: nil, diff_view: nil, skip_old_path: nil, skip_new_path: nil)
+    def reload_stream_url(offset: nil, diff_view: nil)
       diffs_stream_project_merge_request_path(
         resource.project,
         resource,
         offset: offset,
-        skip_old_path: skip_old_path,
-        skip_new_path: skip_new_path,
         view: diff_view
       )
     end

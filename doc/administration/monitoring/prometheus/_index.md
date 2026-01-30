@@ -63,10 +63,13 @@ To disable Prometheus and all of its exporters, and any exporters added in the f
 
 ### Changing the port and address Prometheus listens on
 
-> [!warning]
-> You can change the port Prometheus listens on, but you should not.
-> This change might affect or conflict with other services that run on the GitLab
-> server. Proceed at your own risk.
+{{< alert type="warning" >}}
+
+You can change the port Prometheus listens on, but you should not.
+This change might affect or conflict with other services that run on the GitLab
+server. Proceed at your own risk.
+
+{{< /alert >}}
 
 To access Prometheus from outside the GitLab server,
 change the address/port that Prometheus
@@ -175,8 +178,11 @@ ensure that `prometheus['scrape_configs']` is not set in `/etc/gitlab/gitlab.rb`
 
 ### Using an external Prometheus server
 
-> [!warning]
-> Prometheus and most exporters don't support authentication. We don't recommend exposing them outside the local network.
+{{< alert type="warning" >}}
+
+Prometheus and most exporters don't support authentication. We don't recommend exposing them outside the local network.
+
+{{< /alert >}}
 
 A few configuration changes are required to allow GitLab to be monitored by an external Prometheus server.
 
@@ -317,10 +323,13 @@ To use an external Prometheus server:
            - 1.1.1.1:5001
    ```
 
-   > [!warning]
-   > The `gitlab-rails` job in the snippet assumes that GitLab is reachable through HTTPS. If your
-   > deployment doesn't use HTTPS, the job configuration is adapted to use the `http` scheme and port
-   > 80.
+   {{< alert type="warning" >}}
+
+   The `gitlab-rails` job in the snippet assumes that GitLab is reachable through HTTPS. If your
+   deployment doesn't use HTTPS, the job configuration is adapted to use the `http` scheme and port
+   80.
+
+   {{< /alert >}}
 
 1. Reload the Prometheus server.
 
@@ -375,8 +384,11 @@ For a more fully featured dashboard, Grafana can be used and has
 
 Below are some sample Prometheus queries that can be used.
 
-> [!note]
-> These examples may not work on all setups. Further adjustments might be required.
+{{< alert type="note" >}}
+
+These are only examples and may not work on all setups. Further adjustments may be required.
+
+{{< /alert >}}
 
 - **% CPU utilization**: `1 - avg without (mode,cpu) (rate(node_cpu_seconds_total{mode="idle"}[5m]))`
 - **% Memory available**: `((node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) or ((node_memory_MemFree_bytes + node_memory_Buffers_bytes + node_memory_Cached_bytes) / node_memory_MemTotal_bytes)) * 100`

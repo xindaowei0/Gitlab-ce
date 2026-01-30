@@ -1,7 +1,7 @@
 import { set, isEmpty } from 'lodash';
 import { produce } from 'immer';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
-import { findWidget } from '~/work_items/list/utils';
+import { findWidget } from '~/issues/list/utils';
 import { newDate, toISODateFormat } from '~/lib/utils/datetime_utility';
 import { updateDraft } from '~/lib/utils/autosave';
 import {
@@ -38,8 +38,8 @@ const updateWidget = (draftData, widgetType, newData, nodePath) => {
   /** we have to make sure we do not pass values when custom types are introduced */
   if (newData === undefined) return;
 
-  if (draftData.namespace) {
-    const widget = findWidget(widgetType, draftData.namespace.workItem);
+  if (draftData.workspace) {
+    const widget = findWidget(widgetType, draftData.workspace.workItem);
     set(widget, nodePath, newData);
   }
 };
@@ -50,7 +50,7 @@ const updateDatesWidget = (draftData, dates) => {
   const dueDate = dates.dueDate ? toISODateFormat(newDate(dates.dueDate)) : null;
   const startDate = dates.startDate ? toISODateFormat(newDate(dates.startDate)) : null;
 
-  const widget = findStartAndDueDateWidget(draftData.namespace.workItem);
+  const widget = findStartAndDueDateWidget(draftData.workspace.workItem);
   Object.assign(widget, {
     dueDate,
     startDate,
@@ -63,12 +63,12 @@ const updateDatesWidget = (draftData, dates) => {
 const updateCustomFieldsWidget = (sourceData, draftData, customField) => {
   if (!customField) return;
 
-  const widget = findCustomFieldsWidget(draftData.namespace.workItem);
+  const widget = findCustomFieldsWidget(draftData.workspace.workItem);
 
   if (!widget) return;
 
   const currentValues =
-    sourceData?.namespace?.workItem?.widgets?.find((w) => w.type === WIDGET_TYPE_CUSTOM_FIELDS)
+    sourceData?.workspace?.workItem?.widgets?.find((w) => w.type === WIDGET_TYPE_CUSTOM_FIELDS)
       ?.customFieldValues ?? [];
 
   const updatedCustomFieldValues = currentValues.map((field) => {
@@ -192,9 +192,9 @@ export const updateNewWorkItemCache = (input, cache) => {
 
         // We want to allow users to delete a title for an in-progress work item draft
         // as we check for the title being valid when submitting the form
-        if (title !== undefined) draftData.namespace.workItem.title = title;
+        if (title !== undefined) draftData.workspace.workItem.title = title;
 
-        if (confidential !== undefined) draftData.namespace.workItem.confidential = confidential;
+        if (confidential !== undefined) draftData.workspace.workItem.confidential = confidential;
       }),
     );
 
@@ -207,7 +207,7 @@ export const updateNewWorkItemCache = (input, cache) => {
       relatedItemId,
     });
 
-    const isQueryDataValid = !isEmpty(newData) && newData?.namespace?.workItem;
+    const isQueryDataValid = !isEmpty(newData) && newData?.workspace?.workItem;
 
     if (isQueryDataValid && autosaveKey) {
       updateDraft(autosaveKey, JSON.stringify(newData));
@@ -226,265 +226,3 @@ export const workItemBulkEdit = (input) => {
     updatedIssueCount: input.ids.length,
   };
 };
-
-// TODO: remove mock data at integration
-/* eslint-disable @gitlab/require-i18n-strings */
-export const allSavedViews = [
-  {
-    name: 'AI team 1',
-    description: 'Work focusing on chatbot and other AI features',
-    subscribed: false,
-    private: false,
-    id: 'gid://gitlab/WorkItems::SavedViews::SavedView/11',
-    userPermissions: {
-      updateSavedView: true,
-    },
-  },
-  {
-    name: 'Backlog 2',
-    description: 'Upcoming work and items to be scheduled',
-    subscribed: true,
-    private: false,
-    id: 'gid://gitlab/WorkItems::SavedViews::SavedView/2',
-    userPermissions: {
-      updateSavedView: true,
-    },
-  },
-  {
-    name: 'Current sprint 3',
-    description: 'The things I am focused on for the sprint',
-    subscribed: false,
-    private: true,
-    id: 'gid://gitlab/WorkItems::SavedViews::SavedView/13',
-    userPermissions: {
-      updateSavedView: false,
-    },
-  },
-  {
-    name: 'Daily standup 4',
-    description: 'Our daily standup board to review WIP and check status',
-    subscribed: false,
-    private: false,
-    id: 'gid://gitlab/WorkItems::SavedViews::SavedView/14',
-    userPermissions: {
-      updateSavedView: true,
-    },
-  },
-  {
-    name: 'Doc site redesign 5',
-    description: 'Redesigning the docs site for improved searching',
-    subscribed: false,
-    private: false,
-    id: 'gid://gitlab/WorkItems::SavedViews::SavedView/15',
-    userPermissions: {
-      updateSavedView: true,
-    },
-  },
-  {
-    name: 'Engineering workflow 6',
-    description: 'Various stages of development ongoing items are in',
-    subscribed: false,
-    private: false,
-    id: 'gid://gitlab/WorkItems::SavedViews::SavedView/16',
-    userPermissions: {
-      updateSavedView: true,
-    },
-  },
-  {
-    name: 'FY25 OKRs 7',
-    description: 'Objectives and key results for the year',
-    subscribed: false,
-    private: false,
-    id: 'gid://gitlab/WorkItems::SavedViews::SavedView/17',
-    userPermissions: {
-      updateSavedView: true,
-    },
-  },
-  {
-    name: 'Daily standup 8',
-    description: 'Our daily standup board to review WIP and check status',
-    subscribed: false,
-    private: false,
-    id: 'gid://gitlab/WorkItems::SavedViews::SavedView/18',
-    userPermissions: {
-      updateSavedView: true,
-    },
-  },
-  {
-    name: 'Daily standup 9',
-    description: 'Our daily standup board to review WIP and check status',
-    subscribed: false,
-    private: false,
-    id: 'gid://gitlab/WorkItems::SavedViews::SavedView/19',
-    userPermissions: {
-      updateSavedView: true,
-    },
-  },
-  {
-    name: 'Doc site redesign 10',
-    description: 'Redesigning the docs site for improved searching',
-    subscribed: false,
-    private: false,
-    id: 'gid://gitlab/WorkItems::SavedViews::SavedView/110',
-    userPermissions: {
-      updateSavedView: true,
-    },
-  },
-  {
-    name: 'Engineering workflow 11',
-    description: 'Various stages of development ongoing items are in',
-    subscribed: false,
-    private: false,
-    id: 'gid://gitlab/WorkItems::SavedViews::SavedView/111',
-    userPermissions: {
-      updateSavedView: true,
-    },
-  },
-  {
-    name: 'FY25 OKRs 12',
-    description: 'Objectives and key results for the year',
-    subscribed: false,
-    private: false,
-    id: 'gid://gitlab/WorkItems::SavedViews::SavedView/112',
-    userPermissions: {
-      updateSavedView: true,
-    },
-  },
-  {
-    name: 'Daily standup 13',
-    description: 'Our daily standup board to review WIP and check status',
-    subscribed: false,
-    private: false,
-    id: 'gid://gitlab/WorkItems::SavedViews::SavedView/113',
-    userPermissions: {
-      updateSavedView: true,
-    },
-  },
-];
-
-export const allSubscribedSavedViews = [
-  {
-    id: 'gid://gitlab/WorkItems::SavedViews::SavedView/1',
-    name: 'AI team',
-    description: 'Work focusing on chatbot and other AI features',
-    private: true,
-    subscribed: true,
-    userPermissions: {
-      updateSavedView: true,
-    },
-    __typename: 'WorkItemSavedViewType',
-  },
-  {
-    id: 'gid://gitlab/WorkItems::SavedViews::SavedView/2',
-    name: 'Backlog',
-    description: 'Upcoming work and items to be scheduled',
-    private: false,
-    subscribed: true,
-    userPermissions: {
-      updateSavedView: true,
-    },
-    __typename: 'WorkItemSavedViewType',
-  },
-  {
-    id: 'gid://gitlab/WorkItems::SavedViews::SavedView/3',
-    name: 'Current sprint',
-    description: 'The things I am focused on for the sprint',
-    private: true,
-    subscribed: true,
-    userPermissions: {
-      updateSavedView: true,
-    },
-    __typename: 'WorkItemSavedViewType',
-  },
-  {
-    id: 'gid://gitlab/WorkItems::SavedViews::SavedView/4',
-    name: 'Daily standup',
-    description: 'Our daily standup board to review WIP and check status',
-    private: false,
-    subscribed: true,
-    userPermissions: {
-      updateSavedView: true,
-    },
-    __typename: 'WorkItemSavedViewType',
-  },
-  {
-    id: 'gid://gitlab/WorkItems::SavedViews::SavedView/5',
-    name: 'Doc site redesign',
-    description: 'Redesigning the docs site for improved searching',
-    private: false,
-    subscribed: true,
-    userPermissions: {
-      updateSavedView: true,
-    },
-    __typename: 'WorkItemSavedViewType',
-  },
-  {
-    id: 'gid://gitlab/WorkItems::SavedViews::SavedView/6',
-    name: 'Engineering workflow',
-    description: 'Various stages of development ongoing items are in',
-    private: false,
-    subscribed: true,
-    userPermissions: {
-      updateSavedView: true,
-    },
-    __typename: 'WorkItemSavedViewType',
-  },
-  {
-    id: 'gid://gitlab/WorkItems::SavedViews::SavedView/7',
-    name: 'FY25 OKRs',
-    description: 'Objectives and key results for the year',
-    private: false,
-    subscribed: true,
-    userPermissions: {
-      updateSavedView: true,
-    },
-    __typename: 'WorkItemSavedViewType',
-  },
-  {
-    id: 'gid://gitlab/WorkItems::SavedViews::SavedView/8',
-    name: 'Daily standup',
-    description: 'Our daily standup board to review WIP and check status',
-    private: false,
-    subscribed: true,
-    userPermissions: {
-      updateSavedView: true,
-    },
-    __typename: 'WorkItemSavedViewType',
-  },
-];
-
-const displaySettings = {
-  assignee: true,
-  blocked: true,
-  blocking: true,
-  dates: true,
-  health: true,
-  labels: true,
-  milestone: true,
-  popularity: true,
-  weight: true,
-  comments: true,
-  iteration: true,
-  status: true,
-};
-
-const filters = {
-  state: 'opened',
-  assigneeUsernames: 'root',
-  labelName: 'Broffe',
-};
-
-export const singleSavedView = [
-  {
-    __typename: 'SavedView',
-    name: 'Current sprint 3',
-    description: 'The things I am focused on for the sprint',
-    isSubscribed: false,
-    isPrivate: true,
-    id: 'gid://gitlab/WorkItems::SavedViews::SavedView/3',
-    displaySettings,
-    filters,
-    sort: 'UPDATED_DESC',
-  },
-];
-/* eslint-enable @gitlab/require-i18n-strings */

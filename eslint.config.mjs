@@ -13,20 +13,6 @@ if (!REVEAL_ESLINT_TODO || REVEAL_ESLINT_TODO === 'false' || REVEAL_ESLINT_TODO 
   REVEAL_ESLINT_TODO = false;
 }
 
-const NO_HARDCODED_URLS_OPTIONS = {
-  allowedKeys: ['path', 'redirect'],
-  allowedFunctions: ['helpPagePath'],
-  allowedInterpolationVariables: [
-    'FORUM_URL',
-    'DOCS_URL',
-    'PROMO_URL',
-    'CONTRIBUTE_URL',
-    'DOCS_URL_IN_EE_DIR',
-  ],
-  allowedPatterns: ['\\/api\\/:version'],
-  disallowedObjectProperties: ['relative_url_root'],
-};
-
 const { dirname } = import.meta;
 const compat = new FlatCompat({
   baseDirectory: dirname,
@@ -134,33 +120,33 @@ const baseNoRestrictedSyntax = [
   },
   {
     selector: 'Literal[value=/docs.gitlab.+\\u002Fee/]',
-    message: 'No hard coded url, use `DOCS_URL_IN_EE_DIR` in `~/constants`',
+    message: 'No hard coded url, use `DOCS_URL_IN_EE_DIR` in `jh_else_ce/lib/utils/url_utility`',
   },
   {
     selector: 'TemplateElement[value.cooked=/docs.gitlab.+\\u002Fee/]',
-    message: 'No hard coded url, use `DOCS_URL_IN_EE_DIR` in `~/constants`',
+    message: 'No hard coded url, use `DOCS_URL_IN_EE_DIR` in `jh_else_ce/lib/utils/url_utility`',
   },
   {
     selector: 'Literal[value=/(?=.*docs.gitlab.*)(?!.*\\u002Fee\\b.*)/]',
-    message: 'No hard coded url, use `DOCS_URL` in `~/constants`',
+    message: 'No hard coded url, use `DOCS_URL` in `jh_else_ce/lib/utils/url_utility`',
   },
   {
     selector: 'TemplateElement[value.cooked=/(?=.*docs.gitlab.*)(?!.*\\u002Fee\\b.*)/]',
-    message: 'No hard coded url, use `DOCS_URL` in `~/constants`',
+    message: 'No hard coded url, use `DOCS_URL` in `jh_else_ce/lib/utils/url_utility`',
   },
   {
     selector: 'Literal[value=/(?=.*about.gitlab.*)(?!.*\\u002Fblog\\b.*)/]',
-    message: 'No hard coded url, use `PROMO_URL` in `~/constants`',
+    message: 'No hard coded url, use `PROMO_URL` in `jh_else_ce/lib/utils/url_utility`',
   },
   {
     selector: 'TemplateElement[value.cooked=/(?=.*about.gitlab.*)(?!.*\\u002Fblog\\b.*)/]',
-    message: 'No hard coded url, use `PROMO_URL` in `~/constants`',
+    message: 'No hard coded url, use `PROMO_URL` in `jh_else_ce/lib/utils/url_utility`',
   },
   {
     selector:
       'TemplateLiteral[expressions.0.name=DOCS_URL] > TemplateElement[value.cooked=/\\u002Fjh|\\u002Fee/]',
     message:
-      '`/ee` or `/jh` path found in docs url, use `DOCS_URL_IN_EE_DIR` in `~/constants`',
+      '`/ee` or `/jh` path found in docs url, use `DOCS_URL_IN_EE_DIR` in `jh_else_ce/lib/utils/url_utility`',
   },
   {
     selector: "MemberExpression[object.type='ThisExpression'][property.name=/(\\$delete|\\$set)/]",
@@ -266,14 +252,6 @@ export default [
       '@gitlab/vue-tailwind-no-interpolation': 'error',
       '@gitlab/tailwind-no-max-width-media-queries': 'error',
       '@gitlab/vue-tailwind-no-max-width-media-queries': 'error',
-      '@gitlab/no-hardcoded-urls': ['error', NO_HARDCODED_URLS_OPTIONS],
-      '@gitlab/vue-no-hardcoded-urls': [
-        'error',
-        {
-          allowedVueComponents: ['help-page-link'],
-          ...NO_HARDCODED_URLS_OPTIONS,
-        },
-      ],
 
       'no-param-reassign': [
         'error',
@@ -370,7 +348,7 @@ export default [
           object: 'window',
           property: 'open',
           message:
-            'Use `visitUrl` in `~/constants` to avoid cross-site leaks.',
+            'Use `visitUrl` in `jh_else_ce/lib/utils/url_utility` to avoid cross-site leaks.',
         },
         {
           object: 'window',
@@ -464,7 +442,6 @@ export default [
       'unicorn/no-array-callback-reference': 'off',
       'local-rules/require-valid-help-page-path': 'error',
       'local-rules/vue-require-valid-help-page-link-component': 'error',
-      'local-rules/vue-require-vue-constructor-name': 'error',
     },
   },
   {
@@ -484,7 +461,8 @@ export default [
             '^router-link$',
             '^router-view$',
             '^gl-emoji$',
-            'fe-island-duo-next'
+            'fe-island-duo-next',
+            'fe-island-visual-ci-editor',
           ],
         },
       ],
@@ -529,8 +507,6 @@ export default [
       '@gitlab/vue-tailwind-no-interpolation': 'off',
       '@gitlab/no-max-width-media-queries': 'off',
       '@gitlab/vue-tailwind-no-max-width-media-queries': 'off',
-      '@gitlab/no-hardcoded-urls': 'off',
-      '@gitlab/vue-no-hardcoded-urls': 'off',
       'require-await': 'error',
       'import/no-dynamic-require': 'off',
       'no-import-assign': 'off',
@@ -572,34 +548,34 @@ export default [
         {
           selector: 'Literal[value=/docs.gitlab.+\\u002Fee/]',
           message:
-            'No hard coded url, use `DOCS_URL_IN_EE_DIR` in `~/constants`',
+            'No hard coded url, use `DOCS_URL_IN_EE_DIR` in `jh_else_ce/lib/utils/url_utility`',
         },
         {
           selector: 'TemplateElement[value.cooked=/docs.gitlab.+\\u002Fee/]',
           message:
-            'No hard coded url, use `DOCS_URL_IN_EE_DIR` in `~/constants`',
+            'No hard coded url, use `DOCS_URL_IN_EE_DIR` in `jh_else_ce/lib/utils/url_utility`',
         },
         {
           selector: 'Literal[value=/(?=.*docs.gitlab.*)(?!.*\\u002Fee\\b.*)/]',
-          message: 'No hard coded url, use `DOCS_URL` in `~/constants`',
+          message: 'No hard coded url, use `DOCS_URL` in `jh_else_ce/lib/utils/url_utility`',
         },
         {
           selector: 'TemplateElement[value.cooked=/(?=.*docs.gitlab.*)(?!.*\\u002Fee\\b.*)/]',
-          message: 'No hard coded url, use `DOCS_URL` in `~/constants`',
+          message: 'No hard coded url, use `DOCS_URL` in `jh_else_ce/lib/utils/url_utility`',
         },
         {
           selector: 'Literal[value=/(?=.*about.gitlab.*)(?!.*\\u002Fblog\\b.*)/]',
-          message: 'No hard coded url, use `PROMO_URL` in `~/constants`',
+          message: 'No hard coded url, use `PROMO_URL` in `jh_else_ce/lib/utils/url_utility`',
         },
         {
           selector: 'TemplateElement[value.cooked=/(?=.*about.gitlab.*)(?!.*\\u002Fblog\\b.*)/]',
-          message: 'No hard coded url, use `PROMO_URL` in `~/constants`',
+          message: 'No hard coded url, use `PROMO_URL` in `jh_else_ce/lib/utils/url_utility`',
         },
         {
           selector:
             'TemplateLiteral[expressions.0.name=DOCS_URL] > TemplateElement[value.cooked=/\\u002Fjh|\\u002Fee/]',
           message:
-            '`/ee` or `/jh` path found in docs url, use `DOCS_URL_IN_EE_DIR` in `~/constants`',
+            '`/ee` or `/jh` path found in docs url, use `DOCS_URL_IN_EE_DIR` in `jh_else_ce/lib/utils/url_utility`',
         },
         {
           selector: 'CallExpression[callee.property.name=/(\\$delete|\\$set)/]',
@@ -663,8 +639,6 @@ export default [
 
     rules: {
       '@gitlab/require-i18n-strings': 'off',
-      '@gitlab/no-hardcoded-urls': 'off',
-      '@gitlab/vue-no-hardcoded-urls': 'off',
       'import/extensions': 'off',
       'import/no-extraneous-dependencies': 'off',
       'import/no-commonjs': 'off',
@@ -679,8 +653,6 @@ export default [
     rules: {
       'filenames/match-regex': 'off',
       '@gitlab/require-i18n-strings': 'off',
-      '@gitlab/no-hardcoded-urls': 'off',
-      '@gitlab/vue-no-hardcoded-urls': 'off',
       'import/no-unresolved': [
         'error',
         // The test fixtures are dynamically generated in CI during
@@ -706,7 +678,6 @@ export default [
 
     plugins: {
       '@graphql-eslint': graphqlPlugin,
-      'local-rules': eslintLocalRules,
     },
 
     rules: {
@@ -718,8 +689,6 @@ export default [
       '@graphql-eslint/no-unused-variables': 'error',
       '@graphql-eslint/no-unused-fragments': 'error',
       '@graphql-eslint/no-duplicate-fields': 'error',
-      'local-rules/graphql-require-feature-category': 'error',
-      'local-rules/graphql-require-valid-urgency': 'error',
     },
   },
   {
@@ -744,8 +713,6 @@ export default [
       'import/no-extraneous-dependencies': 'off',
       'no-restricted-syntax': 'off',
       '@gitlab/require-i18n-strings': 'off',
-      '@gitlab/no-hardcoded-urls': 'off',
-      '@gitlab/vue-no-hardcoded-urls': 'off',
     },
   },
 
@@ -762,8 +729,6 @@ export default [
     rules: {
       '@gitlab/require-i18n-strings': 'off',
       '@gitlab/vue-require-i18n-strings': 'off',
-      '@gitlab/no-hardcoded-urls': 'off',
-      '@gitlab/vue-no-hardcoded-urls': 'off',
     },
   },
 
@@ -773,8 +738,6 @@ export default [
 
     rules: {
       '@gitlab/require-i18n-strings': 'off',
-      '@gitlab/no-hardcoded-urls': 'off',
-      '@gitlab/vue-no-hardcoded-urls': 'off',
       'import/no-extraneous-dependencies': 'off',
       'import/no-commonjs': 'off',
       'import/no-nodejs-modules': 'off',
@@ -840,8 +803,6 @@ export default [
 
     rules: {
       '@gitlab/require-i18n-strings': 'off',
-      '@gitlab/no-hardcoded-urls': 'off',
-      '@gitlab/vue-no-hardcoded-urls': 'off',
       'no-restricted-imports': 'off',
     },
   },
@@ -870,8 +831,6 @@ export default [
       'import/extensions': 'off',
       // k6 performance tests don't need internationalization
       '@gitlab/require-i18n-strings': 'off',
-      '@gitlab/no-hardcoded-urls': 'off',
-      '@gitlab/vue-no-hardcoded-urls': 'off',
       // Console logging is expected in k6 tests
       'no-console': 'off',
       // Allow unnamed functions in k6 tests

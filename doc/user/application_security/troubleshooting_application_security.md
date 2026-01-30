@@ -30,10 +30,13 @@ From highest to lowest severity, the logging levels are:
 
 ### Debug-level logging
 
-> [!warning]
-> Debug logging can be a serious security risk. The output may contain the content of
-> environment variables and other secrets available to the job. The output is uploaded
-> to the GitLab server and is visible in job logs.
+{{< alert type="warning" >}}
+
+Debug logging can be a serious security risk. The output may contain the content of
+environment variables and other secrets available to the job. The output is uploaded
+to the GitLab server and is visible in job logs.
+
+{{< /alert >}}
 
 To enable debug-level logging, add the following to your `.gitlab-ci.yml` file:
 
@@ -82,10 +85,13 @@ Select **new pipeline** to run a new pipeline.
 
 ## Getting warning messages `… report.json: no matching files`
 
-> [!warning]
-> Debug logging can be a serious security risk. The output may contain the content of
-> environment variables and other secrets available to the job. The output is uploaded
-> to the GitLab server and visible in job logs.
+{{< alert type="warning" >}}
+
+Debug logging can be a serious security risk. The output may contain the content of
+environment variables and other secrets available to the job. The output is uploaded
+to the GitLab server and visible in job logs.
+
+{{< /alert >}}
 
 This message is often followed by the [error `No files to upload`](../../ci/jobs/job_artifacts_troubleshooting.md#error-message-no-files-to-upload),
 and preceded by other errors or warnings that indicate why the JSON report wasn't generated. Check
@@ -208,7 +214,7 @@ to the `Security/Dependency-Scanning.gitlab-ci.yml` and `Security/SAST.gitlab-ci
 templates mean that if you enable the `sast` or `dependency_scanning` jobs by setting the `rules` attribute,
 they fail with the error `(job) is used for configuration only, and its script should not be executed`.
 
-The `sast` or `dependency_scanning` stanzas can be used to make changes to all SAST or dependency scanning,
+The `sast` or `dependency_scanning` stanzas can be used to make changes to all SAST or Dependency Scanning,
 such as changing `variables` or the `stage`, but they cannot be used to define shared `rules`.
 
 There [is an issue open to improve extendability](https://gitlab.com/gitlab-org/gitlab/-/issues/218444).

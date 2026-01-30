@@ -1,4 +1,5 @@
 <script>
+import { computed } from 'vue';
 import {
   GlButton,
   GlFilteredSearchToken,
@@ -7,15 +8,14 @@ import {
   GlIcon,
   GlSkeletonLoader,
   GlModalDirective,
-  GlAlert,
 } from '@gitlab/ui';
 import produce from 'immer';
-import { isEmpty, isEqual } from 'lodash';
+import { isEmpty, unionBy } from 'lodash';
 import fuzzaldrinPlus from 'fuzzaldrin-plus';
 import { createAlert, VARIANT_INFO } from '~/alert';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
-import IssueCardStatistics from 'ee_else_ce/work_items/list/components/issue_card_statistics.vue';
-import IssueCardTimeInfo from 'ee_else_ce/work_items/list/components/issue_card_time_info.vue';
+import IssueCardStatistics from 'ee_else_ce/issues/list/components/issue_card_statistics.vue';
+import IssueCardTimeInfo from 'ee_else_ce/issues/list/components/issue_card_time_info.vue';
 import {
   convertToApiParams,
   convertToSearchQuery,
@@ -23,11 +23,10 @@ import {
   deriveSortKey,
   getDefaultWorkItemTypes,
   getFilterTokens,
-  getFilterTokensFromObject,
   getInitialPageParams,
   getSortOptions,
   groupMultiSelectFilterTokens,
-} from 'ee_else_ce/work_items/list/utils';
+} from 'ee_else_ce/issues/list/utils';
 import axios from '~/lib/utils/axios_utils';
 import { TYPENAME_NAMESPACE, TYPENAME_USER } from '~/graphql_shared/constants';
 import { convertToGraphQLId, getIdFromGraphQLId } from '~/graphql_shared/utils';
@@ -39,9 +38,8 @@ import {
   WORKSPACE_PROJECT,
 } from '~/issues/constants';
 import { AutocompleteCache } from '~/issues/dashboard/utils';
-import EmptyStateWithAnyTickets from '~/issues/service_desk/components/empty_state_with_any_issues.vue';
-import EmptyStateWithoutAnyTickets from '~/issues/service_desk/components/empty_state_without_any_issues.vue';
-import InfoBanner from '~/issues/service_desk/components/info_banner.vue';
+import EmptyStateWithAnyIssues from '~/issues/list/components/empty_state_with_any_issues.vue';
+import EmptyStateWithoutAnyIssues from '~/issues/list/components/empty_state_without_any_issues.vue';
 import NewResourceDropdown from '~/vue_shared/components/new_resource_dropdown/new_resource_dropdown.vue';
 import {
   CREATED_DESC,
@@ -55,18 +53,16 @@ import {
   urlSortParams,
   UPDATED_DESC,
   RELATIVE_POSITION_ASC,
-} from '~/work_items/list/constants';
-import searchLabelsQuery from '~/work_items/list/graphql/search_labels.query.graphql';
+} from '~/issues/list/constants';
+import searchLabelsQuery from '~/issues/list/queries/search_labels.query.graphql';
 import namespaceWorkItemTypesQuery from '~/work_items/graphql/namespace_work_item_types.query.graphql';
-import getSubsribedSavedViewsQuery from '~/work_items/list/graphql/work_item_saved_views_namespace.query.graphql';
 import updateWorkItemListUserPreference from '~/work_items/graphql/update_work_item_list_user_preferences.mutation.graphql';
-import namespaceSavedViewQuery from '~/work_items/graphql/namespace_saved_view.query.graphql';
 import { fetchPolicies } from '~/lib/graphql';
 import { isPositiveInteger } from '~/lib/utils/number_utils';
 import { scrollUp } from '~/lib/utils/scroll_utils';
 import { getParameterByName, removeParams, updateHistory } from '~/lib/utils/url_utility';
-import { setPageFullWidth, setPageDefaultWidth, isLoggedIn } from '~/lib/utils/common_utils';
-import { __, s__, n__, formatNumber, sprintf } from '~/locale';
+import { setPageFullWidth, setPageDefaultWidth } from '~/lib/utils/common_utils';
+import { __, s__, n__, formatNumber } from '~/locale';
 import {
   OPERATOR_IS,
   OPERATORS_AFTER_BEFORE,
@@ -112,44 +108,38 @@ import {
   TOKEN_TYPE_PARENT,
   TOKEN_TITLE_PARENT,
 } from '~/vue_shared/components/filtered_search_bar/constants';
+import DateToken from '~/vue_shared/components/filtered_search_bar/tokens/date_token.vue';
 import IssuableList from '~/vue_shared/issuable/list/components/issuable_list_root.vue';
 import { DEFAULT_PAGE_SIZE, issuableListTabs } from '~/vue_shared/issuable/list/constants';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import getWorkItemStateCountsQuery from 'ee_else_ce/work_items/list/graphql/get_work_item_state_counts.query.graphql';
-import getWorkItemsQuery from 'ee_else_ce/work_items/list/graphql/get_work_items_full.query.graphql';
-import getWorkItemsSlimQuery from 'ee_else_ce/work_items/list/graphql/get_work_items_slim.query.graphql';
-import getWorkItemsCountOnlyQuery from 'ee_else_ce/work_items/list/graphql/get_work_items_count_only.query.graphql';
-import hasWorkItemsQuery from '~/work_items/list/graphql/has_work_items.query.graphql';
-import { confirmAction } from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal';
+import getWorkItemStateCountsQuery from 'ee_else_ce/work_items/graphql/list/get_work_item_state_counts.query.graphql';
+import getWorkItemsQuery from 'ee_else_ce/work_items/graphql/list/get_work_items_full.query.graphql';
+import getWorkItemsSlimQuery from 'ee_else_ce/work_items/graphql/list/get_work_items_slim.query.graphql';
+import getWorkItemsCountOnlyQuery from 'ee_else_ce/work_items/graphql/list/get_work_items_count_only.query.graphql';
+import searchProjectsQuery from '~/issues/list/queries/search_projects.query.graphql';
+import hasWorkItemsQuery from '~/work_items/graphql/list/has_work_items.query.graphql';
 import { initWorkItemsFeedback } from '~/work_items_feedback';
 import CreateWorkItemModal from '../components/create_work_item_modal.vue';
+import WorkItemHealthStatus from '../components/work_item_health_status.vue';
 import WorkItemDrawer from '../components/work_item_drawer.vue';
-import HealthStatus from '../list/components/health_status.vue';
-import WorkItemListHeading from '../list/components/work_item_list_heading.vue';
-import WorkItemUserPreferences from '../list/components/work_item_user_preferences.vue';
-import WorkItemListActions from '../list/components/work_item_list_actions.vue';
-import WorkItemsNewSavedViewModal from '../list/components/work_items_new_saved_view_modal.vue';
-import WorkItemsSavedViewsSelectors from '../list/components/work_items_saved_views_selectors.vue';
+import WorkItemListHeading from '../components/work_item_list_heading.vue';
+import WorkItemUserPreferences from '../components/shared/work_item_user_preferences.vue';
+import WorkItemListActions from '../components/work_item_list_actions.vue';
+import WorkItemsSavedViewsSelectors from '../components/shared/work_items_saved_views_selectors.vue';
 import {
   CREATION_CONTEXT_LIST_ROUTE,
   DETAIL_VIEW_QUERY_PARAM_NAME,
   NAME_TO_ENUM_MAP,
   STATE_CLOSED,
+  STATE_OPEN,
   WORK_ITEM_TYPE_NAME_EPIC,
   WORK_ITEM_TYPE_NAME_ISSUE,
-  WORK_ITEM_TYPE_NAME_TICKET,
   METADATA_KEYS,
-  WORK_ITEM_CREATE_SOURCES,
-  ROUTES,
 } from '../constants';
 import workItemsReorderMutation from '../graphql/work_items_reorder.mutation.graphql';
-import EmptyStateWithAnyIssues from '../list/components/empty_state_with_any_issues.vue';
-import EmptyStateWithoutAnyIssues from '../list/components/empty_state_without_any_issues.vue';
-import searchProjectsQuery from '../list/graphql/search_projects.query.graphql';
-import { combineWorkItemLists, findHierarchyWidget } from '../utils';
+import { findHierarchyWidget } from '../utils';
 import getUserWorkItemsPreferences from '../graphql/get_user_preferences.query.graphql';
 
-const DateToken = () => import('~/vue_shared/components/filtered_search_bar/tokens/date_token.vue');
 const EmojiToken = () =>
   import('~/vue_shared/components/filtered_search_bar/tokens/emoji_token.vue');
 const GroupToken = () =>
@@ -171,6 +161,11 @@ const WorkItemParentToken = () =>
 const WorkItemTypeToken = () =>
   import('~/vue_shared/components/filtered_search_bar/tokens/work_item_type_token.vue');
 
+const statusMap = {
+  [STATUS_OPEN]: STATE_OPEN,
+  [STATUS_CLOSED]: STATE_CLOSED,
+};
+
 const CONSOLIDATED_LIST_FEEDBACK_PROMPT_EXPIRY = '2026-01-01';
 const FEATURE_NAME = 'work_item_consolidated_list_feedback';
 
@@ -178,23 +173,19 @@ export default {
   CREATION_CONTEXT_LIST_ROUTE,
   issuableListTabs,
   searchProjectsQuery,
-  WORK_ITEM_CREATE_SOURCES,
   importModalId: 'work-item-import-modal',
   components: {
     GlLoadingIcon,
     GlButton,
-    InfoBanner,
     IssuableList,
     IssueCardStatistics,
     IssueCardTimeInfo,
     WorkItemBulkEditSidebar: () =>
-      import('~/work_items/list/components/work_item_bulk_edit_sidebar.vue'),
+      import('~/work_items/components/work_item_bulk_edit/work_item_bulk_edit_sidebar.vue'),
     WorkItemDrawer,
-    HealthStatus,
+    WorkItemHealthStatus,
     EmptyStateWithAnyIssues,
     EmptyStateWithoutAnyIssues,
-    EmptyStateWithAnyTickets,
-    EmptyStateWithoutAnyTickets,
     CreateWorkItemModal,
     LocalBoard,
     WorkItemListHeading,
@@ -204,18 +195,21 @@ export default {
     GlSkeletonLoader,
     NewResourceDropdown,
     WorkItemsSavedViewsSelectors,
-    GlAlert,
-    WorkItemsNewSavedViewModal,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
     GlModal: GlModalDirective,
   },
   mixins: [glFeatureFlagMixin()],
+  provide() {
+    return {
+      showExportButton: computed(() => this.showImportExportButtons && this.workItems.length > 0),
+    };
+  },
   inject: [
     'autocompleteAwardEmojisPath',
-    'canAdminIssue',
-    'canBulkAdminEpic',
+    'canBulkUpdate',
+    'canBulkEditEpics',
     'canCreateProjects',
     'canCreateWorkItem',
     'hasBlockedIssuesFeature',
@@ -229,7 +223,7 @@ export default {
     'hasCustomFieldsFeature',
     'isGroup',
     'isProject',
-    'isServiceDeskSupported',
+    'isSignedIn',
     'showNewWorkItem',
     'workItemType',
     'canReadCrmOrganization',
@@ -272,19 +266,14 @@ export default {
     return {
       error: undefined,
       bulkEditInProgress: false,
-      subscribedSavedViews: [],
       filterTokens: [],
-      initialViewTokens: [],
-      filtersChanged: false,
+      hasAnyIssues: false,
       isInitialLoadComplete: false,
       pageInfo: {},
       pageParams: {},
       pageSize: DEFAULT_PAGE_SIZE,
       showBulkEditSidebar: false,
       sortKey: CREATED_DESC,
-      initialSortKey: null,
-      sortChanged: false,
-      initialPreferences: null,
       state: STATUS_OPEN,
       workItemsFull: [],
       workItemsSlim: [],
@@ -296,12 +285,9 @@ export default {
       namespaceId: null,
       displaySettings: {},
       workItemTypes: [],
-      isLoggedIn: isLoggedIn(),
-      isSortKeyInitialized: !this.isLoggedIn,
-      hasWorkItems: false,
+      isSortKeyInitialized: !this.isSignedIn,
+      hasWorkItems: null,
       workItemsCount: null,
-      isNewViewModalVisible: false,
-      savedView: null,
     };
   },
   apollo: {
@@ -339,7 +325,7 @@ export default {
         this.isSortKeyInitialized = true;
       },
       skip() {
-        return !this.workItemTypeId || !this.isLoggedIn || this.isSavedView;
+        return !this.workItemTypeId || !this.isSignedIn;
       },
       error(error) {
         this.isSortKeyInitialized = true;
@@ -358,7 +344,7 @@ export default {
         return this.queryVariables;
       },
       update(data) {
-        return data?.namespace?.workItems.nodes ?? [];
+        return data?.namespace.workItems.nodes ?? [];
       },
       skip() {
         return isEmpty(this.pageParams) || this.metadataLoading;
@@ -385,7 +371,7 @@ export default {
         return this.queryVariables;
       },
       update(data) {
-        return data?.namespace?.workItems.nodes ?? [];
+        return data?.namespace.workItems.nodes ?? [];
       },
       skip() {
         return isEmpty(this.pageParams) || this.metadataLoading;
@@ -408,7 +394,7 @@ export default {
         return this.queryVariables;
       },
       update(data) {
-        return data?.namespace?.workItems.count || 0;
+        return data?.namespace.workItems.count || 0;
       },
       skip() {
         return isEmpty(this.pageParams) || this.metadataLoading || !this.isPlanningViewsEnabled;
@@ -424,14 +410,10 @@ export default {
         return this.queryVariables;
       },
       update(data) {
-        return data?.[this.namespace]?.workItemStateCounts ?? {};
+        return data?.[this.namespace].workItemStateCounts ?? {};
       },
       skip() {
-        return (
-          (this.isPlanningViewsEnabled && !this.isServiceDeskList) ||
-          isEmpty(this.pageParams) ||
-          this.metadataLoading
-        );
+        return this.isPlanningViewsEnabled || isEmpty(this.pageParams) || this.metadataLoading;
       },
       error(error) {
         Sentry.captureException(error);
@@ -447,14 +429,16 @@ export default {
         };
       },
       update(data) {
-        return data?.namespace?.workItems.nodes.length > 0 || false;
+        return data?.namespace.workItems.nodes.length > 0 || false;
       },
       error(error) {
         this.error = s__('WorkItem|An error occurred while getting work item counts.');
         Sentry.captureException(error);
       },
-      result() {
+      result({ data }) {
+        const count = data?.namespace.workItems.nodes.length || 0;
         if (!this.isInitialLoadComplete) {
+          this.hasAnyIssues = Boolean(count);
           this.isInitialLoadComplete = true;
           this.initialLoadWasFiltered = this.filterTokens.length > 0;
         }
@@ -468,74 +452,25 @@ export default {
         };
       },
       update(data) {
-        return data?.namespace?.workItemTypes?.nodes;
+        return data?.workspace?.workItemTypes?.nodes;
       },
       error(error) {
         Sentry.captureException(error);
-      },
-    },
-    savedView: {
-      query: namespaceSavedViewQuery,
-      variables() {
-        return {
-          fullPath: this.rootPageFullPath,
-          id: convertToGraphQLId('WorkItems::SavedViews::SavedView', this.$route.params.view_id),
-        };
-      },
-      skip() {
-        return !this.isSavedView;
-      },
-      update(data) {
-        return data?.namespace?.savedViews?.nodes[0];
-      },
-      result({ data }) {
-        const savedView = data?.namespace?.savedViews?.nodes[0];
-        const tokens = getFilterTokensFromObject(savedView?.filters, {
-          includeStateToken: true,
-          hasCustomFieldsFeature: this.hasCustomFieldsFeature,
-          convertTypeTokens: true,
-        });
-        this.filterTokens = tokens;
-        this.initialViewTokens = tokens;
-        const sortKey = savedView?.sort;
-        this.sortKey = sortKey;
-      },
-      error(error) {
-        Sentry.captureException(error);
-      },
-    },
-    subscribedSavedViews: {
-      query: getSubsribedSavedViewsQuery,
-      variables() {
-        return {
-          fullPath: this.rootPageFullPath,
-          subscribedOnly: false,
-        };
-      },
-      update(data) {
-        return data?.namespace?.savedViews?.nodes ?? [];
-      },
-      skip() {
-        return !this.workItemsSavedViewsEnabled;
-      },
-      error(e) {
-        Sentry.captureException(e);
       },
     },
   },
   computed: {
-    isSavedView() {
-      return this.$route.name === ROUTES.savedView;
-    },
-    isInfoBannerVisible() {
-      return this.isServiceDeskList && this.isServiceDeskSupported && this.hasWorkItems;
-    },
     workItems() {
-      return combineWorkItemLists(this.workItemsSlim, this.workItemsFull);
+      if (this.workItemsFull.length > 0 && this.workItemsSlim.length > 0 && !this.detailLoading) {
+        return this.combineSlimAndFullLists(this.workItemsSlim, this.workItemsFull);
+      }
+
+      return this.workItemsSlim;
     },
     shouldShowList() {
       return (
         this.hasWorkItems === true ||
+        this.hasAnyIssues ||
         this.error ||
         this.initialLoadWasFiltered ||
         this.workItems.length > 0 ||
@@ -550,12 +485,12 @@ export default {
     },
     allowBulkEditing() {
       if (this.isEpicsList) {
-        return this.canBulkAdminEpic;
+        return this.canBulkEditEpics;
       }
       if (this.isGroup) {
-        return this.canAdminIssue && this.hasGroupBulkEditFeature;
+        return this.canBulkUpdate && this.hasGroupBulkEditFeature;
       }
-      return this.canAdminIssue;
+      return this.canBulkUpdate;
     },
     apiFilterParams() {
       return convertToApiParams(this.filterTokens, {
@@ -576,9 +511,6 @@ export default {
     },
     isEpicsList() {
       return this.workItemType === WORK_ITEM_TYPE_NAME_EPIC;
-    },
-    isServiceDeskList() {
-      return this.workItemType === WORK_ITEM_TYPE_NAME_TICKET;
     },
     hasSearch() {
       return Boolean(this.searchQuery);
@@ -736,7 +668,7 @@ export default {
         });
       }
 
-      if (this.isLoggedIn) {
+      if (this.isSignedIn) {
         tokens.push({
           type: TOKEN_TYPE_CONFIDENTIAL,
           title: TOKEN_TITLE_CONFIDENTIAL,
@@ -900,7 +832,7 @@ export default {
         hasIssuableHealthStatusFeature: this.hasIssuableHealthStatusFeature,
         hasIssueWeightsFeature: this.hasIssueWeightsFeature,
         hasManualSort: !this.isEpicsList,
-        hasStatusFeature: this.hasStatusFeature && !this.isEpicsList && !this.isServiceDeskList,
+        hasStatusFeature: this.hasStatusFeature && !this.isEpicsList,
         hasStartDate: true,
         hasPriority: !this.isEpicsList,
         hasMilestoneDueDate: true,
@@ -957,8 +889,8 @@ export default {
     hiddenMetadataKeys() {
       return this.displaySettings?.namespacePreferences?.hiddenMetadataKeys || [];
     },
-    canExport() {
-      return !this.isGroup && this.isLoggedIn && this.workItems.length > 0;
+    showImportExportButtons() {
+      return !this.isGroup && this.isSignedIn;
     },
     currentTabCount() {
       return this.tabCounts[this.state] ?? 0;
@@ -993,9 +925,7 @@ export default {
     },
     workItemTypeId() {
       const workItemTypeName = this.workItemType || WORK_ITEM_TYPE_NAME_ISSUE;
-      return (
-        this.workItemTypes?.find((workItemType) => workItemType.name === workItemTypeName)?.id || ''
-      );
+      return this.workItemTypes?.find((workItemType) => workItemType.name === workItemTypeName)?.id;
     },
     shouldLoad() {
       return !this.isInitialLoadComplete || (!this.isSortKeyInitialized && !this.error);
@@ -1003,34 +933,11 @@ export default {
     isBulkEditDisabled() {
       return this.showBulkEditSidebar || this.workItems.length === 0;
     },
-    preferencesChanged() {
-      if (!this.initialPreferences) return false;
-
-      const currentPreferences = {
-        hiddenMetadataKeys: this.displaySettings.namespacePreferences?.hiddenMetadataKeys ?? [],
-      };
-
-      return !isEqual(currentPreferences, this.initialPreferences);
-    },
-    allItemsDefaultFilterTokens() {
-      return [
-        {
-          type: TOKEN_TYPE_STATE,
-          value: {
-            data: STATUS_OPEN,
-            operator: OPERATOR_IS,
-          },
-        },
-      ];
-    },
-    viewConfigChanged() {
-      return this.filtersChanged || this.sortChanged || this.preferencesChanged;
-    },
   },
   watch: {
     eeWorkItemUpdateCount() {
       // Only reset isInitialLoadComplete when there's no issues to minimize unmounting IssuableList
-      if (!this.hasWorkItems) {
+      if (!this.hasAnyIssues) {
         this.isInitialLoadComplete = false;
       }
       this.$apollo.queries.workItemStateCounts.refetch();
@@ -1040,7 +947,7 @@ export default {
       this.$apollo.queries.workItemsCount.refetch();
     },
     $route(newValue, oldValue) {
-      if (newValue.fullPath !== oldValue.fullPath && !this.isSavedView) {
+      if (newValue.fullPath !== oldValue.fullPath) {
         this.updateData(getParameterByName(PARAM_SORT));
       }
       if (newValue.query[DETAIL_VIEW_QUERY_PARAM_NAME] && !this.detailLoading) {
@@ -1064,30 +971,10 @@ export default {
         });
       }
     },
-    sortKey(newKey) {
-      if (!this.initialSortKey) {
-        this.initialSortKey = newKey;
-      }
-    },
-    displaySettings: {
-      immediate: true,
-      handler(value) {
-        if (!this.initialPreferences && value) {
-          this.initialPreferences = {
-            hiddenMetadataKeys: value.namespacePreferences?.hiddenMetadataKeys ?? [],
-          };
-        }
-      },
-    },
   },
   created() {
-    if (this.isSavedView) {
-      this.pageParams = getInitialPageParams(this.pageSize);
-    } else {
-      this.updateData(getParameterByName(PARAM_SORT));
-      this.addStateToken();
-      this.filtersChanged = !isEqual(this.filterTokens, this.allItemsDefaultFilterTokens);
-    }
+    this.updateData(getParameterByName(PARAM_SORT));
+    this.addStateToken();
     this.autocompleteCache = new AutocompleteCache();
     window.addEventListener('popstate', this.checkDrawerParams);
     this.releasesCache = [];
@@ -1101,8 +988,28 @@ export default {
     setPageDefaultWidth();
   },
   methods: {
+    combineSlimAndFullLists(slim, full) {
+      const findSlimItem = (id) => slim.find((item) => item.id === id);
+
+      return full.map((fullItem) => {
+        const slimVersion = findSlimItem(fullItem.id);
+        const combinedWidgets = unionBy(fullItem.widgets, slimVersion?.widgets, 'type');
+        return {
+          ...fullItem,
+          widgets: combinedWidgets.reduce((acc, widget) => {
+            const slimWidget = slimVersion?.widgets.find((w) => w.type === widget.type);
+            if (slimWidget && Object.keys(slimWidget).length > Object.keys(widget).length) {
+              acc.push(slimWidget);
+            } else {
+              acc.push(widget);
+            }
+            return acc;
+          }, []),
+        };
+      });
+    },
     handleListDataResults(listData) {
-      this.pageInfo = listData?.namespace?.workItems.pageInfo ?? {};
+      this.pageInfo = listData?.namespace.workItems.pageInfo ?? {};
 
       if (listData?.namespace) {
         document.title = this.calculateDocumentTitle(listData);
@@ -1127,9 +1034,6 @@ export default {
     },
     calculateDocumentTitle(data) {
       const middleCrumb = data.namespace.name;
-      if (this.isServiceDeskList) {
-        return `${__('Service Desk')} · ${middleCrumb} · GitLab`;
-      }
       if (this.isPlanningViewsEnabled) {
         return `${s__('WorkItem|Work items')} · ${middleCrumb} · GitLab`;
       }
@@ -1187,37 +1091,13 @@ export default {
       this.state = state;
       this.pageParams = getInitialPageParams(this.pageSize);
 
-      this.updateRouterQueryParams();
+      this.$router.push({ query: this.urlParams });
     },
     handleFilter(tokens) {
-      const filteredTokens = tokens
-        .filter((token) => {
-          if (token.type === 'filtered-search-term') {
-            return Boolean(token.value?.data);
-          }
-
-          return true;
-        })
-        .map(({ id, ...rest }) => rest);
-
-      // If user is on "All tabs" we compare against default filters, but
-      // if user is on a saved view we compare against initial filters from DB
-      const compareFilters = !this.isSavedView
-        ? this.allItemsDefaultFilterTokens
-        : this.initialViewTokens;
-      this.filtersChanged = !isEqual(filteredTokens, compareFilters);
-
       this.filterTokens = tokens;
       this.hasStateToken = this.checkIfStateTokenExists();
       this.updateState(tokens);
       this.pageParams = getInitialPageParams(this.pageSize);
-
-      this.updateRouterQueryParams();
-    },
-    updateRouterQueryParams() {
-      if (this.isSavedView) {
-        return;
-      }
 
       this.$router.push({ query: this.urlParams }).catch((error) => {
         if (error.name !== 'NavigationDuplicated') {
@@ -1232,14 +1112,14 @@ export default {
       };
       scrollUp();
 
-      this.updateRouterQueryParams();
+      this.$router.push({ query: this.urlParams });
     },
     handlePageSizeChange(pageSize) {
       this.pageSize = pageSize;
       this.pageParams = getInitialPageParams(pageSize);
       scrollUp();
 
-      this.updateRouterQueryParams();
+      this.$router.push({ query: this.urlParams });
     },
     handlePreviousPage() {
       this.pageParams = {
@@ -1248,7 +1128,7 @@ export default {
       };
       scrollUp();
 
-      this.updateRouterQueryParams();
+      this.$router.push({ query: this.urlParams });
     },
     showIssueRepositioningMessage() {
       createAlert({
@@ -1268,15 +1148,14 @@ export default {
         return;
       }
 
-      this.sortChanged = sortKey !== this.initialSortKey;
       this.sortKey = sortKey;
       this.pageParams = getInitialPageParams(this.pageSize);
 
-      if (this.isLoggedIn) {
+      if (this.isSignedIn) {
         this.saveSortPreference(sortKey);
       }
 
-      this.updateRouterQueryParams();
+      this.$router.push({ query: this.urlParams });
     },
     async saveSortPreference(sortKey) {
       try {
@@ -1328,8 +1207,7 @@ export default {
       if (this.state === STATUS_ALL) {
         return;
       }
-
-      if (this.state !== workItem.state) {
+      if (statusMap[this.state] !== workItem.state) {
         this.refetchItems({ refetchCounts: true });
       }
     },
@@ -1425,7 +1303,6 @@ export default {
           },
         });
       }
-      this.initialViewTokens = this.filterTokens;
     },
     checkIfStateTokenExists() {
       return this.filterTokens.some((filterToken) => filterToken.type === TOKEN_TYPE_STATE);
@@ -1555,58 +1432,6 @@ export default {
         },
       });
     },
-    resetToDefaultView() {
-      this.filterTokens = [
-        {
-          type: TOKEN_TYPE_STATE,
-          value: {
-            data: STATUS_OPEN,
-            operator: OPERATOR_IS,
-          },
-        },
-      ];
-      this.state = STATUS_OPEN;
-      this.pageParams = getInitialPageParams(this.pageSize);
-      this.sortKey = CREATED_DESC;
-
-      this.$router.push({ name: ROUTES.index, query: this.urlParams }).catch((error) => {
-        if (error.name !== 'NavigationDuplicated') {
-          throw error;
-        }
-      });
-    },
-    async confirmViewChanges() {
-      const title = sprintf(s__('WorkItem|Save changes to %{viewName}?'), {
-        viewName: this.savedView?.name,
-      });
-
-      const message = `
-        <span class="saved-view-confirm-modal">
-          ${s__('WorkItem|Changes will be applied for anyone else who has access to the view.')}
-        </span>
-      `;
-
-      await confirmAction(null, {
-        title,
-        modalHtmlMessage: message,
-        primaryBtnText: s__('WorkItem|Save changes'),
-      });
-
-      // TODO: add update view mutation at integration
-    },
-    async resetToDefaults() {
-      // Resetting view's filters to initial state
-      this.filterTokens = [...this.initialViewTokens];
-      this.filtersChanged = false;
-
-      // Resetting view's sort to initial state
-      if (this.initialSortKey) {
-        this.sortKey = this.initialSortKey;
-        this.sortChanged = false;
-      }
-
-      // TODO: Add resetting preferences to defaults
-    },
   },
   constants: {
     METADATA_KEYS,
@@ -1617,10 +1442,7 @@ export default {
 <template>
   <gl-loading-icon v-if="shouldLoad" class="gl-mt-5" size="lg" />
 
-  <div
-    v-else-if="shouldShowList"
-    :class="{ 'work-item-list-container': isPlanningViewsEnabled && !isServiceDeskList }"
-  >
+  <div v-else-if="shouldShowList">
     <div v-if="showLocalBoard">
       <local-board :work-item-list-data="workItems" @back="showLocalBoard = false" />
     </div>
@@ -1636,12 +1458,11 @@ export default {
         @workItemDeleted="deleteItem"
         @work-item-updated="handleStatusChange"
       />
-      <info-banner v-if="isInfoBannerVisible" />
       <issuable-list
         :active-issuable="activeItem"
         :current-tab="state"
         :default-page-size="pageSize"
-        :error="isPlanningViewsEnabled ? undefined : error"
+        :error="error"
         :has-next-page="pageInfo.hasNextPage"
         :has-previous-page="pageInfo.hasPreviousPage"
         :initial-filter-value="filterTokens"
@@ -1684,12 +1505,11 @@ export default {
             :full-path="rootPageFullPath"
             :is-epics-list="isEpicsList"
             :is-group="isGroup"
-            :is-service-desk-list="isServiceDeskList"
             :work-item-type-id="workItemTypeId"
             :sort-key="sortKey"
           />
         </template>
-        <template v-if="!isPlanningViewsEnabled && !isServiceDeskList" #nav-actions>
+        <template v-if="!isPlanningViewsEnabled" #nav-actions>
           <div class="gl-flex gl-justify-end gl-gap-3">
             <gl-button
               v-if="enableClientSideBoardsExperiment"
@@ -1714,7 +1534,6 @@ export default {
               :is-group="isGroup"
               :preselected-work-item-type="preselectedWorkItemType"
               :is-epics-list="isEpicsList"
-              :create-source="$options.WORK_ITEM_CREATE_SOURCES.WORK_ITEM_LIST"
               @workItemCreated="handleWorkItemCreated"
             />
             <new-resource-dropdown
@@ -1725,7 +1544,7 @@ export default {
               :group-id="groupId"
             />
             <work-item-list-actions
-              :can-export="canExport"
+              :show-import-export-buttons="showImportExportButtons"
               :show-work-item-by-email-button="showWorkItemByEmail"
               :work-item-count="currentTabCount"
               :query-variables="csvExportQueryVariables"
@@ -1737,160 +1556,91 @@ export default {
           </div>
         </template>
 
-        <template v-if="isPlanningViewsEnabled && !isServiceDeskList" #list-header>
-          <div v-if="error" class="gl-mt-5">
-            <gl-alert variant="danger" :dismissible="hasWorkItems" @dismiss="error = undefined">
-              {{ error }}
-            </gl-alert>
-          </div>
-          <template v-if="!workItemsSavedViewsEnabled">
-            <work-item-list-heading>
-              <div class="gl-flex gl-justify-end gl-gap-3">
-                <gl-button
-                  v-if="enableClientSideBoardsExperiment"
-                  data-testid="show-local-board-button"
-                  @click="showLocalBoard = true"
-                >
-                  {{ __('Launch board') }}
-                </gl-button>
-                <gl-button
-                  v-if="allowBulkEditing"
-                  :disabled="isBulkEditDisabled"
-                  data-testid="bulk-edit-start-button"
-                  @click="showBulkEditSidebar = true"
-                >
-                  {{ __('Bulk edit') }}
-                </gl-button>
-                <create-work-item-modal
-                  v-if="showProjectNewWorkItem"
-                  :always-show-work-item-type-select="!isEpicsList"
-                  :creation-context="$options.CREATION_CONTEXT_LIST_ROUTE"
-                  :full-path="rootPageFullPath"
-                  :is-group="isGroup"
-                  :preselected-work-item-type="preselectedWorkItemType"
-                  :is-epics-list="isEpicsList"
-                  :show-project-selector="!hasEpicsFeature"
-                  @workItemCreated="handleWorkItemCreated"
-                />
-                <new-resource-dropdown
-                  v-if="isGroupIssuesList"
-                  :query="$options.searchProjectsQuery"
-                  :query-variables="newIssueDropdownQueryVariables"
-                  :extract-projects="extractProjects"
-                  :group-id="groupId"
-                />
-                <work-item-list-actions
-                  :can-export="canExport"
-                  :show-work-item-by-email-button="showWorkItemByEmail"
-                  :work-item-count="workItemsCount"
-                  :query-variables="csvExportQueryVariables"
-                  :full-path="rootPageFullPath"
-                  :url-params="urlParams"
-                  :is-epics-list="isEpicsList"
-                  :is-group-issues-list="isGroupIssuesList"
-                />
-              </div>
-            </work-item-list-heading>
-          </template>
+        <template #list-header>
+          <template v-if="isPlanningViewsEnabled">
+            <template v-if="!workItemsSavedViewsEnabled">
+              <work-item-list-heading>
+                <div class="gl-flex gl-justify-end gl-gap-3">
+                  <gl-button
+                    v-if="enableClientSideBoardsExperiment"
+                    data-testid="show-local-board-button"
+                    @click="showLocalBoard = true"
+                  >
+                    {{ __('Launch board') }}
+                  </gl-button>
+                  <gl-button
+                    v-if="allowBulkEditing"
+                    :disabled="isBulkEditDisabled"
+                    data-testid="bulk-edit-start-button"
+                    @click="showBulkEditSidebar = true"
+                  >
+                    {{ __('Bulk edit') }}
+                  </gl-button>
+                  <create-work-item-modal
+                    v-if="showProjectNewWorkItem"
+                    :always-show-work-item-type-select="!isEpicsList"
+                    :creation-context="$options.CREATION_CONTEXT_LIST_ROUTE"
+                    :full-path="rootPageFullPath"
+                    :is-group="isGroup"
+                    :preselected-work-item-type="preselectedWorkItemType"
+                    :is-epics-list="isEpicsList"
+                    :show-project-selector="!hasEpicsFeature"
+                    @workItemCreated="handleWorkItemCreated"
+                  />
+                  <new-resource-dropdown
+                    v-if="isGroupIssuesList"
+                    :query="$options.searchProjectsQuery"
+                    :query-variables="newIssueDropdownQueryVariables"
+                    :extract-projects="extractProjects"
+                    :group-id="groupId"
+                  />
+                  <work-item-list-actions
+                    :show-import-export-buttons="showImportExportButtons"
+                    :show-work-item-by-email-button="showWorkItemByEmail"
+                    :work-item-count="workItemsCount"
+                    :query-variables="csvExportQueryVariables"
+                    :full-path="rootPageFullPath"
+                    :url-params="urlParams"
+                    :is-epics-list="isEpicsList"
+                    :is-group-issues-list="isGroupIssuesList"
+                  />
+                </div>
+              </work-item-list-heading>
+            </template>
 
-          <template v-if="workItemsSavedViewsEnabled">
-            <work-items-saved-views-selectors
-              :full-path="rootPageFullPath"
-              :saved-views="subscribedSavedViews"
-              :sort-key="sortKey"
-              @reset-to-default-view="resetToDefaultView"
-            >
-              <template #header-area>
-                <work-item-list-actions
-                  :can-export="canExport"
-                  :show-work-item-by-email-button="showWorkItemByEmail"
-                  :work-item-count="currentTabCount"
-                  :query-variables="csvExportQueryVariables"
-                  :full-path="rootPageFullPath"
-                  :url-params="urlParams"
-                  :is-epics-list="isEpicsList"
-                  :is-group-issues-list="isGroupIssuesList"
-                />
-                <create-work-item-modal
-                  v-if="showProjectNewWorkItem"
-                  :always-show-work-item-type-select="!isEpicsList"
-                  :creation-context="$options.CREATION_CONTEXT_LIST_ROUTE"
-                  :full-path="rootPageFullPath"
-                  :is-group="isGroup"
-                  :preselected-work-item-type="preselectedWorkItemType"
-                  :is-epics-list="isEpicsList"
-                  :create-source="$options.WORK_ITEM_CREATE_SOURCES.WORK_ITEM_LIST"
-                  @workItemCreated="handleWorkItemCreated"
-                />
-              </template>
-            </work-items-saved-views-selectors>
+            <template v-if="workItemsSavedViewsEnabled">
+              <work-items-saved-views-selectors>
+                <template #header-area>
+                  <work-item-list-actions
+                    :show-import-export-buttons="showImportExportButtons"
+                    :show-work-item-by-email-button="showWorkItemByEmail"
+                    :work-item-count="currentTabCount"
+                    :query-variables="csvExportQueryVariables"
+                    :full-path="rootPageFullPath"
+                    :url-params="urlParams"
+                    :is-epics-list="isEpicsList"
+                    :is-group-issues-list="isGroupIssuesList"
+                  />
+                  <create-work-item-modal
+                    v-if="showProjectNewWorkItem"
+                    :always-show-work-item-type-select="!isEpicsList"
+                    :creation-context="$options.CREATION_CONTEXT_LIST_ROUTE"
+                    :full-path="rootPageFullPath"
+                    :is-group="isGroup"
+                    :preselected-work-item-type="preselectedWorkItemType"
+                    :is-epics-list="isEpicsList"
+                    @workItemCreated="handleWorkItemCreated"
+                  />
+                </template>
+              </work-items-saved-views-selectors>
+            </template>
           </template>
         </template>
 
-        <template v-if="isPlanningViewsEnabled && !isServiceDeskList" #before-list-items>
+        <template v-if="isPlanningViewsEnabled" #before-list-items>
           <!-- state-count -->
-          <div class="gl-border-b gl-flex gl-flex-wrap gl-justify-between gl-gap-y-3 gl-py-3">
-            <div class="gl-flex gl-items-center">
-              <span data-testid="work-item-count" class="gl-mr-3">{{
-                workItemTotalStateCount
-              }}</span>
-              <gl-button
-                v-if="workItemsSavedViewsEnabled && allowBulkEditing"
-                size="small"
-                category="primary"
-                variant="default"
-                :disabled="isBulkEditDisabled"
-                data-testid="bulk-edit-start-button"
-                @click="showBulkEditSidebar = true"
-              >
-                {{ __('Bulk edit') }}
-              </gl-button>
-            </div>
-
-            <template v-if="workItemsSavedViewsEnabled">
-              <template v-if="!isSavedView">
-                <gl-button
-                  v-if="viewConfigChanged"
-                  size="small"
-                  category="primary"
-                  variant="default"
-                  data-testid="save-view-button"
-                  @click="isNewViewModalVisible = true"
-                >
-                  {{ s__('WorkItem|Save view') }}
-                </gl-button>
-                <work-items-new-saved-view-modal
-                  v-model="isNewViewModalVisible"
-                  :full-path="rootPageFullPath"
-                  :title="s__('WorkItem|Save view')"
-                  :sort-key="sortKey"
-                />
-              </template>
-              <template v-else>
-                <div v-if="viewConfigChanged" class="gl-flex">
-                  <gl-button
-                    size="small"
-                    category="tertiary"
-                    class="!gl-text-sm"
-                    variant="link"
-                    data-testid="reset-view-button"
-                    @click="resetToDefaults"
-                  >
-                    {{ s__('WorkItem|Reset to defaults') }}
-                  </gl-button>
-                  <div class="gl-border-r gl-mx-4 gl-h-5 gl-h-full gl-w-1 gl-border-r-subtle"></div>
-                  <gl-button
-                    size="small"
-                    category="primary"
-                    variant="default"
-                    data-testid="update-view-button"
-                    @click="confirmViewChanges"
-                  >
-                    {{ s__('WorkItem|Save changes') }}
-                  </gl-button>
-                </div>
-              </template>
-            </template>
+          <div class="gl-border-b gl-py-3" data-testid="work-item-count">
+            {{ workItemTotalStateCount }}
           </div>
         </template>
 
@@ -1911,19 +1661,10 @@ export default {
           <issue-card-statistics :issue="issuable" />
         </template>
 
-        <template v-if="!error" #empty-state>
+        <template #empty-state>
           <slot name="list-empty-state" :has-search="hasSearch" :is-open-tab="isOpenTab">
-            <template v-if="isServiceDeskList">
-              <empty-state-with-any-tickets
-                v-if="hasWorkItems"
-                :has-search="hasSearch"
-                :is-open-tab="isOpenTab"
-              />
-              <empty-state-without-any-tickets v-else />
-            </template>
-
             <empty-state-with-any-issues
-              v-else-if="hasWorkItems"
+              v-if="hasAnyIssues"
               :has-search="hasSearch"
               :is-open-tab="isOpenTab"
               :is-epic="isEpicsList"
@@ -1937,7 +1678,6 @@ export default {
                   :is-group="isGroup"
                   :preselected-work-item-type="preselectedWorkItemType"
                   :is-epics-list="isEpicsList"
-                  :create-source="$options.WORK_ITEM_CREATE_SOURCES.WORK_ITEM_LIST"
                   @workItemCreated="handleWorkItemCreated"
                 />
                 <new-resource-dropdown
@@ -1963,7 +1703,6 @@ export default {
                   :is-group="isGroup"
                   :preselected-work-item-type="preselectedWorkItemType"
                   :show-project-selector="!hasEpicsFeature"
-                  :create-source="$options.WORK_ITEM_CREATE_SOURCES.WORK_ITEM_LIST"
                   @workItemCreated="handleWorkItemCreated"
                 />
               </template>
@@ -2006,7 +1745,7 @@ export default {
         </template>
 
         <template #health-status="{ issuable = {} }">
-          <health-status
+          <work-item-health-status
             v-if="!hiddenMetadataKeys.includes($options.constants.METADATA_KEYS.HEALTH)"
             :issue="issuable"
           />

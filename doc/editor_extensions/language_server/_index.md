@@ -74,11 +74,14 @@ To enable proxy authentication in the Language Server, follow the steps for your
    including username and password, to authenticate with your HTTP proxy.
 1. Restart Visual Studio Code to ensure connections to GitLab use the latest proxy settings.
 
-> [!note]
-> The VS Code extension does not support the legacy
-> [`http.proxyAuthorization`](https://code.visualstudio.com/docs/setup/network#_legacy-proxy-server-support)
-> setting in VS Code for authenticating the language server with an HTTP proxy. Support is proposed in
-> [issue 1672](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/1672).
+{{< alert type="note" >}}
+
+The VS Code extension does not support the legacy
+[`http.proxyAuthorization`](https://code.visualstudio.com/docs/setup/network#_legacy-proxy-server-support)
+setting in VS Code for authenticating the language server with an HTTP proxy. Support is proposed in
+[issue 1672](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/1672).
+
+{{< /alert >}}
 
 {{< /tab >}}
 
@@ -93,5 +96,8 @@ To enable proxy authentication in the Language Server, follow the steps for your
 
 {{< /tabs >}}
 
-> [!note]
-> Bearer authentication is proposed in [issue 548](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/issues/548).
+{{< alert type="note" >}}
+
+Bearer authentication is proposed in [issue 548](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/issues/548).
+
+{{< /alert >}}

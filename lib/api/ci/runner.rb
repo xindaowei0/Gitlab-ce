@@ -11,7 +11,6 @@ module API
 
       resource :runners do
         desc 'Register a new runner' do
-          tags ['ci_runners']
           detail "Register a new runner for the instance"
           success Entities::Ci::RunnerRegistrationDetails
           failure [[400, 'Bad Request'], [403, 'Forbidden'], [410, 'Gone']]
@@ -76,7 +75,6 @@ module API
         desc 'Delete a registered runner' do
           summary "Delete a runner by authentication token"
           failure [[403, 'Forbidden']]
-          tags ['ci_runners']
         end
         params do
           requires :token, type: String, desc: "The runner's authentication token"
@@ -92,7 +90,6 @@ module API
         desc 'Delete a registered runner manager' do
           summary 'Internal endpoint that deletes a runner manager by authentication token and system ID.'
           http_codes [[204, 'Runner manager was deleted'], [400, 'Bad Request'], [403, 'Forbidden'], [404, 'Not Found']]
-          tags ['ci_runners']
         end
         params do
           requires :token, type: String, desc: "The runner's authentication token"
@@ -117,7 +114,6 @@ module API
           summary "Verify authentication for a registered runner"
           success Entities::Ci::RunnerRegistrationDetails
           http_codes [[200, 'Credentials are valid'], [403, 'Forbidden'], [422, 'Runner is orphaned']]
-          tags ['ci_runners']
         end
         params do
           requires :token, type: String, desc: "The runner's authentication token"
@@ -133,7 +129,6 @@ module API
         desc 'Reset runner authentication token with current token' do
           success Entities::Ci::ResetTokenResult
           failure [[403, 'Forbidden']]
-          tags ['ci_runners']
         end
         params do
           requires :token, type: String, desc: 'The current authentication token of the runner'
@@ -159,7 +154,6 @@ module API
               { code: 403, message: '403 Forbidden' },
               { code: 501, message: '501 Not Implemented' }
             ]
-            tags ['ci_runners']
           end
           get '/discovery', urgency: :low, feature_category: :runner_core do
             unless Gitlab::Kas.enabled? && job_router_enabled?(current_runner_from_header)
@@ -186,7 +180,6 @@ module API
             [409, 'Conflict'],
             [422, 'Runner is orphaned'],
             [429, 'Too Many Requests']]
-          tags ['jobs']
         end
         params do
           requires :token, type: String, desc: "Runner's authentication token"
@@ -270,7 +263,6 @@ module API
             [403, 'Forbidden'],
             [409, 'Conflict'],
             [429, 'Too Many Requests']]
-          tags ['jobs']
         end
         params do
           requires :token, type: String, desc: "Job's authentication token"
@@ -287,7 +279,7 @@ module API
         put '/:id', urgency: :low, feature_category: :continuous_integration do
           check_rate_limit!(:runner_jobs_api, scope: [Gitlab::CryptoHelper.sha256(job_token)], user: nil)
 
-          job = authenticate_job!(heartbeat_runner: true, fail_on_expired_token: true)
+          job = authenticate_job!(heartbeat_runner: true)
 
           Gitlab::Metrics.add_event(:update_build)
 
@@ -309,7 +301,6 @@ module API
             [403, 'Forbidden'],
             [416, 'Range not satisfiable'],
             [429, 'Too Many Requests']]
-          tags ['jobs']
         end
         params do
           requires :id, type: Integer, desc: "Job's ID"
@@ -319,7 +310,7 @@ module API
         patch '/:id/trace', urgency: :low, feature_category: :continuous_integration do
           check_rate_limit!(:runner_jobs_patch_trace_api, scope: [Gitlab::CryptoHelper.sha256(job_token)], user: nil)
 
-          job = authenticate_job!(heartbeat_runner: true, fail_on_expired_token: true)
+          job = authenticate_job!(heartbeat_runner: true)
 
           error!('400 Missing header Content-Range', 400) unless request.headers.key?('Content-Range')
           content_range = request.headers['Content-Range']
@@ -351,7 +342,6 @@ module API
             [405, 'Artifacts support not enabled'],
             [413, 'File too large'],
             [429, 'Too Many Requests']]
-          tags ['jobs']
         end
         params do
           requires :id, type: Integer, desc: "Job's ID"
@@ -393,7 +383,6 @@ module API
             [405, 'Artifacts support not enabled'],
             [413, 'File too large'],
             [429, 'Too Many Requests']]
-          tags ['jobs']
         end
         params do
           requires :id, type: Integer, desc: "Job's ID"
@@ -437,7 +426,6 @@ module API
             [403, 'Forbidden'],
             [404, 'Artifact not found'],
             [429, 'Too Many Requests']]
-          tags ['jobs']
         end
         params do
           requires :id, type: Integer, desc: "Job's ID"

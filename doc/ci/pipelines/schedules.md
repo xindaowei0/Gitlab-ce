@@ -19,8 +19,6 @@ Unlike pipelines triggered by commits or merge requests, scheduled pipelines run
 This makes them suitable for tasks that need to happen regardless of development activity,
 such as keeping deployments current or running periodic maintenance.
 
-Scheduled pipelines stop running when a project or group is marked for deletion.
-
 ## Create a pipeline schedule
 
 {{< history >}}
@@ -42,7 +40,7 @@ Prerequisites:
 
 To create a pipeline schedule:
 
-1. In the top bar, select **Search or go to** and find your project.
+1. On the top bar, select **Search or go to** and find your project.
 1. Select **Build** > **Pipeline schedules**.
 1. Select **New schedule**.
 1. Complete the fields.
@@ -69,12 +67,12 @@ Prerequisites:
 - You must have at least the Developer role for the project.
 - For schedules that target [protected branches](../../user/project/repository/branches/protected.md#protect-a-branch),
   you must have merge permissions for the target branch.
-- For schedules that run on [protected tags](../../user/project/protected_tags.md#configure-protected-tags),
+- For schedules that run on [protected tags](../../user/project/protected_tags.md#configuring-protected-tags),
   you must be allowed to create protected tags.
 
 To edit a pipeline schedule:
 
-1. In the top bar, select **Search or go to** and find your project.
+1. On the top bar, select **Search or go to** and find your project.
 1. Select **Build** > **Pipeline schedules**.
 1. Next to the schedule, select **Edit** ({{< icon name="pencil" >}}).
 1. Make your changes, then select **Save changes**.
@@ -86,7 +84,7 @@ When you run a scheduled pipeline manually, it uses your permissions instead of 
 
 To trigger a pipeline schedule immediately instead of waiting for the next scheduled time:
 
-1. In the top bar, select **Search or go to** and find your project.
+1. On the top bar, select **Search or go to** and find your project.
 1. Select **Build** > **Pipeline schedules**.
 1. Next to the schedule, select **Run** ({{< icon name="play" >}}).
 
@@ -102,7 +100,7 @@ Prerequisites:
 
 To take ownership of a schedule:
 
-1. In the top bar, select **Search or go to** and find your project.
+1. On the top bar, select **Search or go to** and find your project.
 1. Select **Build** > **Pipeline schedules**.
 1. Next to the schedule, select **Take ownership**.
 
@@ -151,15 +149,11 @@ review and distribute your pipeline schedules:
    sudo gitlab-psql --command "
     COPY (SELECT
         ci_pipeline_schedules.cron,
-        ci_pipeline_schedules.cron_timezone,
-        namespaces.path AS group,
         projects.path   AS project,
         users.email
     FROM ci_pipeline_schedules
     JOIN projects ON projects.id = ci_pipeline_schedules.project_id
-    JOIN namespaces ON namespaces.id = projects.namespace_id
     JOIN users    ON users.id    = ci_pipeline_schedules.owner_id
-    WHERE ci_pipeline_schedules.active = 't'
     ) TO '$outfile' CSV HEADER DELIMITER E'\t' ;"
    sort  "$outfile" | uniq -c | sort -n
    ```

@@ -2,7 +2,6 @@
 stage: Tenant Scale
 group: Organizations
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Configure and manage group access and permissions.
 title: Group access and permissions
 ---
 
@@ -117,18 +116,7 @@ To restrict group access by IP address:
 1. Select **Settings** > **General**.
 1. Expand the **Permissions and group features** section.
 1. In the **Restrict access by IP address** text box, enter a list of IPv4 or IPv6
-   address ranges in CIDR notation:
-
-   ```txt
-   192.168.1.0/24
-   10.0.0.0/8
-   2001:db8::/32
-   203.0.113.5/32
-   ```
-
-   You must manually add each IP address entry. Adding multiple entries separated by a comma or space is not supported. Support for bulk entries is proposed in [issue 468998](https://gitlab.com/gitlab-org/gitlab/-/work_items/468998).
-
-   This list:
+   address ranges in CIDR notation. This list:
    - Has no limit on the number of IP address ranges.
    - Applies to both SSH or HTTP authorized IP address ranges. You cannot split
      this list by type of authorization.
@@ -206,10 +194,13 @@ You cannot restrict the most popular public email domains, such as:
 
 When you share a group, both the source and target namespaces must allow the domains of the members' email addresses.
 
-> [!note]
-> Removing a domain from the **Restrict membership by email domain** list does not remove existing users with that domain from the group or its projects.
-> Also, if you share a group or project with another group, the target group can add more email domains to its list that are not in the list of the source group.
-> Hence, this feature does not ensure that the current members always conform to the **Restrict membership by email domain** list.
+{{< alert type="note" >}}
+
+Removing a domain from the **Restrict membership by email domain** list does not remove existing users with that domain from the group or its projects.
+Also, if you share a group or project with another group, the target group can add more email domains to its list that are not in the list of the source group.
+Hence, this feature does not ensure that the current members always conform to the **Restrict membership by email domain** list.
+
+{{< /alert >}}
 
 ## Prevent users from requesting access to a group
 
@@ -222,9 +213,12 @@ your group.
 1. Clear the **Allow users to request access** checkbox.
 1. Select **Save changes**.
 
-> [!note]
-> Disabling the **Allow users to request access** setting prevents new access requests.
-> Existing pending requests are not removed and can still be approved or denied.
+{{< alert type="note" >}}
+
+Disabling the **Allow users to request access** setting prevents new access requests.
+Existing pending requests are not removed and can still be approved or denied.
+
+{{< /alert >}}
 
 ## Prevent project forking outside group
 
@@ -238,9 +232,12 @@ your group.
 By default, projects in a group can be forked.
 However, you can prevent the projects in a group from being forked outside of the current top-level group.
 
-> [!note]
-> Prevent forking outside the top-level group when possible to reduce potential avenues for bad actors.
-> However, if you expect a lot of external collaboration, allowing forks outside the top-level group might be unavoidable.
+{{< alert type="note" >}}
+
+Prevent forking outside the top-level group when possible to reduce potential avenues for bad actors.
+However, if you expect a lot of external collaboration, allowing forks outside the top-level group might be unavoidable.
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -313,7 +310,7 @@ Group syncing allows LDAP groups to be mapped to GitLab groups. This provides mo
 Group links can be created by using either a CN or a filter. To create these group links, go to the group's **Settings** > **LDAP Synchronization** page. After configuring the link, it may take more than an hour for the users to sync with the GitLab group. After you have configured the link:
 
 - In GitLab 16.7 and earlier, group Owners cannot add members to or remove members from the group. The LDAP server is considered the single source of truth for group membership for all users who have signed in with LDAP credentials.
-- In GitLab 16.8 and later, group Owners can use the [member roles API](../../api/member_roles.md) or [group members API](../../api/group_members.md#add-a-group-member) to add a service account user to or remove a service account user from the group, even when LDAP synchronization is enabled for the group. Group Owners cannot add or remove non-service account users.
+- In GitLab 16.8 and later, group Owners can use the [member roles API](../../api/member_roles.md) or [group members API](../../api/group_members.md#add-a-member-to-a-group) to add a service account user to or remove a service account user from the group, even when LDAP synchronization is enabled for the group. Group Owners cannot add or remove non-service account users.
 
 When a user belongs to two LDAP groups configured for the same GitLab group, GitLab assigns them the
 higher of the two associated roles.
@@ -325,8 +322,11 @@ For example:
 
 For more information on the administration of LDAP and group sync, refer to the [main LDAP documentation](../../administration/auth/ldap/ldap_synchronization.md#group-sync).
 
-> [!note]
-> When you add LDAP group syncing, if an LDAP user is a group member and they are not part of the LDAP group, they are removed from the group.
+{{< alert type="note" >}}
+
+When you add LDAP group syncing, if an LDAP user is a group member and they are not part of the LDAP group, they are removed from the group.
+
+{{< /alert >}}
 
 You can use a workaround to [manage project access through LDAP groups](../project/working_with_projects.md#manage-project-access-through-ldap-groups).
 
@@ -381,8 +381,11 @@ To create group links with an LDAP user filter:
 1. Select **Settings** > **Active synchronization**.
 1. Identify the group link you want to remove and select **Remove**.
 
-> [!note]
-> When you remove LDAP group syncing, the existing memberships and role assignment are retained.
+{{< alert type="note" >}}
+
+When you remove LDAP group syncing, the existing memberships and role assignment are retained.
+
+{{< /alert >}}
 
 ### Override user permissions
 

@@ -286,11 +286,14 @@ valid [secrets file](../../administration/backup_restore/troubleshooting_backup_
 
 ### Mask a CI/CD variable
 
-> [!warning]
-> Masking a CI/CD variable is not a guaranteed way to prevent malicious users from
-> accessing variable values. To ensure security of sensitive information,
-> consider using [external secrets](../secrets/_index.md) and [file type variables](#use-file-type-cicd-variables)
-> to prevent commands such as `env` or `printenv` from printing secret variables.
+{{< alert type="warning" >}}
+
+Masking a CI/CD variable is not a guaranteed way to prevent malicious users from
+accessing variable values. To ensure security of sensitive information,
+consider using [external secrets](../secrets/_index.md) and [file type variables](#use-file-type-cicd-variables)
+to prevent commands such as `env` or `printenv` from printing secret variables.
+
+{{< /alert >}}
 
 You can mask a CI/CD variable for a project, group, or instance to prevent
 its value from appearing in job logs. When a job outputs the value of a
@@ -458,10 +461,13 @@ To enable variable expansion for the variable:
 1. Select the **Expand variable reference** checkbox.
 1. Select **Update variable**.
 
-> [!note]
-> Do not [mask](#mask-a-cicd-variable) a variable value if you want to use variable expansion.
-> If both masking and variable expansion are combined, character limitations prevent
-> the use of the `$` to reference other variables.
+{{< alert type="note" >}}
+
+Do not [mask](#mask-a-cicd-variable) a variable value if you want to use variable expansion.
+If both masking and variable expansion are combined, character limitations prevent
+the use of the `$` to reference other variables.
+
+{{< /alert >}}
 
 ## CI/CD variable precedence
 
@@ -517,10 +523,13 @@ have higher precedence than default variables.
 
 Pipeline variables are variables that are specified when running a new pipeline.
 
-> [!note]
-> In [GitLab 17.7](../../update/deprecations.md#increased-default-security-for-use-of-pipeline-variables)
-> and later, [pipeline inputs](../inputs/_index.md#for-a-pipeline) are recommended over passing pipeline variables.
-> For enhanced security, you should [disable pipeline variables](#restrict-pipeline-variables) when using inputs.
+{{< alert type="note" >}}
+
+In [GitLab 17.7](../../update/deprecations.md#increased-default-security-for-use-of-pipeline-variables)
+and later, [pipeline inputs](../inputs/_index.md#for-a-pipeline) are recommended over passing pipeline variables.
+For enhanced security, you should [disable pipeline variables](#restrict-pipeline-variables) when using inputs.
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -539,8 +548,11 @@ You can specify a pipeline variable when you:
 These variables have higher precedence and can override other defined variables,
 including predefined variables.
 
-> [!warning]
-> You should avoid overriding predefined variables in most cases, as it can cause the pipeline to behave unexpectedly.
+{{< alert type="warning" >}}
+
+You should avoid overriding predefined variables in most cases, as it can cause the pipeline to behave unexpectedly.
+
+{{< /alert >}}
 
 ### Restrict pipeline variables
 

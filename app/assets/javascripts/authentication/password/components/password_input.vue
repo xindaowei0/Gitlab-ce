@@ -42,11 +42,6 @@ export default {
       required: false,
       default: 'current-password',
     },
-    autofocus: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     required: {
       type: Boolean,
       required: false,
@@ -60,19 +55,6 @@ export default {
       type: Boolean,
       required: false,
       default: false,
-    },
-    state: {
-      type: Boolean,
-      required: false,
-      default: null,
-    },
-    /**
-     * Can be used for v-model on this component
-     */
-    value: {
-      type: String,
-      required: false,
-      default: null,
     },
   },
   data() {
@@ -103,11 +85,9 @@ export default {
   <div class="gl-field-error-anchor gl-relative">
     <gl-form-input
       :id="id"
-      :value="value"
       class="js-password-complexity-validation js-track-error !gl-pr-8"
       :required="required"
       :autocomplete="autocomplete"
-      :autofocus="autofocus"
       :name="name"
       :minlength="minimumPasswordLength"
       :data-testid="testid"
@@ -115,7 +95,6 @@ export default {
       :title="title"
       :type="type"
       :disabled="disabled"
-      :state="state"
       v-on="$listeners"
     />
     <gl-button

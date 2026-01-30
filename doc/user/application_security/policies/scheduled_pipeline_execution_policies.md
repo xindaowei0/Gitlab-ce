@@ -24,7 +24,6 @@ Pipeline execution policies enforce custom CI/CD jobs in your projects' pipeline
 ## Scheduling your pipeline execution policies
 
 Unlike regular pipeline execution policies that inject or override jobs in existing pipelines, scheduled policies create new pipelines that run independently on the schedule you define.
-Scheduled pipelines are separate from your project's `.gitlab-ci.yml` and do not execute any of the project's CI/CD jobs.
 
 Common use cases include:
 
@@ -43,8 +42,11 @@ experiments:
     enabled: true
 ```
 
-> [!note]
-> This feature is experimental and may change in future releases. You should test it thoroughly in a non-production environment only. You should not use this feature in production environments as it may be unstable.
+{{< alert type="note" >}}
+
+This feature is experimental and may change in future releases. You should test it thoroughly in a non-production environment only. You should not use this feature in production environments as it may be unstable.
+
+{{< /alert >}}
 
 ## Configure schedule pipeline execution policies
 
@@ -149,8 +151,6 @@ To prevent overwhelming your CI/CD infrastructure when applying policies to mult
 - The minimum time window is 10 minutes (600 seconds), and the maximum is approximately 1 month (2,629,746 seconds).
 - For monthly schedules, if you specify dates that don't exist in certain months (like 31 for February), those runs are skipped.
 - A scheduled policy can only have one schedule configuration at a time.
-- When you apply a policy to multiple projects, ensure your time window is large enough to accommodate the number of projects, based on your available runner capacity. For example, a policy applied to 1000 projects with a one hour time window distributes pipeline creation evenly throughout that hour (approximately 16 pipelines per minute). Verify that your runners can handle this pipeline creation rate or choose a larger time window to avoid queuing or delays.
-- For monthly schedules, the interval between consecutive runs may vary due to random distribution during the time window. For example, a monthly schedule might run 20 days after the previous run, then 30 days later. This distribution is the expected behavior because it helps distribute load across your infrastructure.
 
 ## Snooze scheduled pipeline execution policies
 
@@ -248,37 +248,21 @@ In this example, if all of the specified branches exist in the project, the poli
 
 To use scheduled pipeline execution policies:
 
-1. Store all CI/CD configuration in your security policy project. Scheduled pipelines are executed by the Security Policy Bot User, which has limited privileges and cannot access files from other private projects. Including CI/CD configuration files from other projects causes access errors.
+1. Store your CI/CD configuration in your security policy project.
 1. In your security policy project's **Settings** > **General** > **Visibility, project features, permissions** section, enable the **Grant security policy project access to CI/CD configuration** setting.
 1. Ensure your CI/CD configuration includes appropriate workflow rules for scheduled pipelines.
 
-### Security Policy Bot User
+The security policy bot is a system account that GitLab automatically creates to handle the execution of security policies. When you enable the appropriate settings, this bot is granted the necessary permissions to access CI/CD configurations and run scheduled pipelines. The permissions are only necessary if the CI/CD configurations is not in a public project.
 
-Scheduled pipelines are executed by the Security Policy Bot User, a dedicated system account that GitLab automatically creates for each project the security policy applies to.
-To ensure that policy execution remains isolated and secure, the bot user has the following security restrictions:
+Note these limitations:
 
-- The bot user is a member of that specific project only. It cannot be added to groups or other projects.
-- The bot user can access files only in the security policy project and in public projects. It cannot access files from other private projects, even if those projects are in the same group.
-
-Because the bot user is not a member of other projects, it cannot complete any of the following actions:
-
-- Access CI/CD configuration files from other private projects.
-- Start multi-project child pipelines that target private projects.
-- Access artifacts or resources from private projects.
-
-> [!important]
-> Because of these privilege limitations, you must store all pipeline configuration files (including any files referenced with an `include:` statement) directly in your security policy project. Do not reference CI/CD configuration files from other private projects, as this results in access errors during pipeline execution.
-
-## Scheduling limits
-
-This feature is experimental and may change in future releases. Also, be aware of the following limits when creating scheduled pipeline execution policies:
-
-- The maximum number of scheduled pipeline execution policies per security policy project is limited to one policy with one schedule.
-- The maximum frequency for schedules is once per day (daily).
-- If no branches are specified, scheduled pipeline execution policies run only on the default branch.
+- If no branches are specified, scheduled pipeline execution policies only run on the default branch.
 - You can specify up to five unique branch names in the `branches` array.
-- Time windows must be at least 10 minutes (600 seconds) to ensure sufficient distribution of pipelines.
+- Time windows must be at least 10 minutes (600 seconds) to ensure proper distribution of pipelines.
+- The maximum number of scheduled pipeline execution policies per security policy project is limited to 1 policy with 1 schedule.
+- This feature is experimental and may change in future releases.
 - Scheduled pipelines can be delayed if there are insufficient runners available.
+- The maximum frequency for schedules is daily.
 
 ## Troubleshooting
 

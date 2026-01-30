@@ -12,8 +12,11 @@ title: GitLab for Jira Cloud app
 
 {{< /details >}}
 
-> [!note]
-> This page contains user documentation for the GitLab for Jira Cloud app. For administrator documentation, see [GitLab for Jira Cloud app administration](../../administration/settings/jira_cloud_app.md).
+{{< alert type="note" >}}
+
+This page contains user documentation for the GitLab for Jira Cloud app. For administrator documentation, see [GitLab for Jira Cloud app administration](../../administration/settings/jira_cloud_app.md).
+
+{{< /alert >}}
 
 With the [GitLab for Jira Cloud](https://marketplace.atlassian.com/apps/1221011/gitlab-com-for-jira-cloud?tab=overview&hosting=cloud) app, you can connect GitLab and Jira Cloud to sync development information in real time. You can view this information in the [Jira development panel](development_panel.md).
 
@@ -67,7 +70,7 @@ Alternatively, [get the app directly from the Atlassian Marketplace](https://mar
 
 You can now [configure the GitLab for Jira Cloud app](#configure-the-gitlab-for-jira-cloud-app).
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For an overview, see
 [Installing the GitLab for Jira Cloud app from the Atlassian Marketplace for GitLab.com](https://youtu.be/52rB586_rs8?list=PL05JrBw4t0Koazgli_PmMQCER2pVH7vUT).
 <!-- Video published on 2024-10-30 -->
@@ -124,13 +127,19 @@ To configure the GitLab for Jira Cloud app:
    1. Enter your **GitLab instance URL**, then select **Save**.
 1. Select **Sign in to GitLab**.
 
-   > [!note]
-   > [Enterprise users](../../user/enterprise_user/_index.md) with [disabled password authentication for their group](../../user/group/saml_sso/_index.md#disable-password-authentication-for-enterprise-users)
-   > must first sign in to GitLab with their group's single sign-on URL.
+   {{< alert type="note" >}}
+
+   [Enterprise users](../../user/enterprise_user/_index.md) with [disabled password authentication for their group](../../user/group/saml_sso/_index.md#disable-password-authentication-for-enterprise-users)
+   must first sign in to GitLab with their group's single sign-on URL.
+
+   {{< /alert >}}
+   {{< alert type="note" >}}
 
    GitLab requires you to sign in to link groups, but does not tie the configuration to a
    specific user. The GitLab instance receives a token from Jira that is used to update information in Jira.
    For more information, see [GitLab access to Jira](#gitlab-access-to-jira).
+
+   {{< /alert >}}
 
 1. Select **Authorize**. A list of groups is now visible.
 1. Select **Link groups**.
@@ -154,8 +163,11 @@ After you link to a GitLab group:
 
 {{< /history >}}
 
-> [!note]
-> This feature was added as a community contribution and is developed and maintained by the GitLab community only.
+{{< alert type="note" >}}
+
+This feature was added as a community contribution and is developed and maintained by the GitLab community only.
+
+{{< /alert >}}
 
 Prerequisites:
 
@@ -177,7 +189,7 @@ In Jira Service Management:
 
 In GitLab:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md), this field is on the top bar.
 1. Select **Settings** > **Integrations**.
 1. Select **GitLab for Jira Cloud app**. If the integration is disabled, first [link a GitLab group](#configure-the-gitlab-for-jira-cloud-app)
    which enables the GitLab for Jira Cloud app integration for the group, its subgroups, and projects.
@@ -203,8 +215,11 @@ For more information about deployment tracking in Jira, see [Set up deployment t
 
 {{< /history >}}
 
-> [!note]
-> This feature was added as a community contribution and is developed and maintained by the GitLab community only.
+{{< alert type="note" >}}
+
+This feature was added as a community contribution and is developed and maintained by the GitLab community only.
+
+{{< /alert >}}
 
 You can set up deployment gating to bring change requests from GitLab to Jira Service Management for approval.
 With deployment gating, any GitLab deployments to your selected environments are automatically sent
@@ -218,7 +233,7 @@ This token authenticates the service account token used to manage GitLab deploym
 To create the service account token:
 
 1. [Create a service account user](../../api/service_accounts.md#create-an-instance-service-account).
-1. [Add the service account to a group or project](../../api/group_members.md#add-a-group-member)
+1. [Add the service account to a group or project](../../api/group_members.md#add-a-member-to-a-group)
    by using your personal access token.
 1. [Add the service account to protected environments](../../ci/environments/protected_environments.md#protecting-environments).
 1. [Generate a service account token](../../api/service_accounts.md#create-a-personal-access-token-for-a-group-service-account)
@@ -231,7 +246,7 @@ To enable deployment gating:
 
 - In GitLab:
 
-  1. On the top bar, select **Search or go to** and find your project.
+  1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md), this field is on the top bar.
   1. Select **Settings** > **Integrations**.
   1. Select **GitLab for Jira Cloud app**.
   1. Under **Deployment gating**, select the **Enable deployment gating** checkbox.
@@ -249,7 +264,7 @@ To enable deployment gating:
 
 To add the service account to your protected environments in GitLab:
 
-1. On the top bar, select **Search or go to** and find your project.
+1. On the left sidebar, select **Search or go to** and find your project. If you've [turned on the new navigation](../../user/interface_redesign.md), this field is on the top bar.
 1. Select **Settings** > **CI/CD**.
 1. Expand **Protected environments** and select **Protect an environment**.
 1. From the **Select environment** dropdown list, select an environment to protect (for example, **staging**).

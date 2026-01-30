@@ -185,11 +185,6 @@ RSpec.describe API::Issues, feature_category: :team_planning do
         end
 
         context 'issues_statistics' do
-          it_behaves_like 'authorizing granular token permissions', :read_issue_statistic do
-            let(:boundary_object) { group }
-            let(:request) { get api("/groups/#{group.id}/issues_statistics", personal_access_token: pat) }
-          end
-
           context 'no state is treated as all state' do
             let(:params) { {} }
             let(:counts) { { all: 5, closed: 1, opened: 4 } }
@@ -352,12 +347,7 @@ RSpec.describe API::Issues, feature_category: :team_planning do
 
     context 'when user is a group member' do
       before do
-        group.add_reporter(user)
-      end
-
-      it_behaves_like 'authorizing granular token permissions', :read_issue do
-        let(:boundary_object) { group }
-        let(:request) { get api(base_url, personal_access_token: pat) }
+        group_project.add_reporter(user)
       end
 
       it 'exposes known attributes', :aggregate_failures do
@@ -496,6 +486,24 @@ RSpec.describe API::Issues, feature_category: :team_planning do
           expect_paginated_array_response(
             [archived_issue.id, group_closed_issue.id, group_confidential_issue.id, group_issue.id]
           )
+        end
+      end
+
+      context 'when the group itself is archived' do
+        let_it_be(:archived_group) { create(:group, :public, :archived) }
+        let_it_be(:project_in_archived_group) { create(:project, :public, group: archived_group) }
+        let_it_be(:issue_in_archived_group) { create(:issue, author: user, assignees: [user], project: project_in_archived_group) }
+
+        it 'excludes issues from projects in the archived group' do
+          get api("/groups/#{archived_group.id}/issues", user)
+
+          expect_paginated_array_response([])
+        end
+
+        it 'includes issues from projects in the archived group with non_archived set as false' do
+          get api("/groups/#{archived_group.id}/issues", user), params: { non_archived: false }
+
+          expect_paginated_array_response([issue_in_archived_group.id])
         end
       end
 

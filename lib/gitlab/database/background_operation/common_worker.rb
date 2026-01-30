@@ -41,11 +41,14 @@ module Gitlab
 
           validates :pause_ms, numericality: { greater_than_or_equal_to: MINIMUM_PAUSE_MS }
 
+          validates :job_arguments, uniqueness: {
+            scope: [:job_class_name, :table_name, :column_name]
+          }
+
           scope :for_partition, ->(partition) { where(partition: partition) }
           scope :unfinished, -> { with_statuses(:queued, :active, :paused) }
           scope :with_job_arguments, ->(args) { where("job_arguments = ?", args.to_json) } # rubocop:disable Rails/WhereEquals -- to override Rails comparison
           scope :not_on_hold, -> { where('on_hold_until IS NULL OR on_hold_until < NOW()') }
-          scope :for_gitlab_schema, ->(gitlab_schema) { where(gitlab_schema: gitlab_schema) }
 
           scope :executable, -> do
             with_statuses(:queued, :active, :paused).not_on_hold
@@ -90,7 +93,7 @@ module Gitlab
             state :failed, value: 4
 
             event :finish do
-              transition [:queued, :paused, :finished, :active] => :finished
+              transition [:paused, :finished, :active] => :finished
             end
 
             event :failure do
@@ -122,15 +125,6 @@ module Gitlab
 
             before_transition any => :active do |migration|
               migration.started_at = Time.current
-            end
-
-            after_transition any => any do |worker, transition|
-              ::Gitlab::Database::BackgroundOperation::Observability::EventLogger.log(
-                event: :worker_transition,
-                record: worker,
-                previous_state: transition.from_name,
-                new_state: transition.to_name
-              )
             end
           end
 
@@ -199,18 +193,7 @@ module Gitlab
             new_batch_size = optimizer.optimized_batch_size
             return false if new_batch_size == batch_size
 
-            ::Gitlab::Database::BackgroundOperation::Observability::EventLogger.log(
-              event: :worker_optimization,
-              record: self,
-              old_batch_size: batch_size,
-              new_batch_size: new_batch_size
-            )
-
             update!(batch_size: new_batch_size)
-          end
-
-          def migrated_tuple_count
-            jobs.with_status(:succeeded).sum(:batch_size)
           end
 
           private
@@ -238,14 +221,13 @@ module Gitlab
         end
 
         class_methods do
-          def schedulable_workers(connection, limit)
+          def schedulable_workers(limit)
             unions = Gitlab::Database::PostgresPartitionedTable.each_partition(table_name).map do |partition|
               partition_name = partition.name
 
               select('id, partition, created_at')
                 .from("#{Gitlab::Database::DYNAMIC_PARTITIONS_SCHEMA}.#{partition_name} AS #{table_name}")
                 .executable
-                .for_gitlab_schema(Gitlab::Database.gitlab_schemas_for_connection(connection))
                 .order(created_at: :asc)
                 .limit(limit)
             end

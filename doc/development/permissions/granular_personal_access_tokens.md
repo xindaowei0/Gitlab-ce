@@ -32,7 +32,7 @@ Before starting, ensure you:
    lib/api/<resource_name>.rb
 ```
 
-   Example: For jobs resource, open `lib/api/ci/jobs.rb`
+   Example: For jobs, open `lib/api/jobs.rb`
 
 1. Review all endpoints defined in the file. Look for HTTP methods and routes:
 
@@ -97,6 +97,7 @@ The generator creates a template. Fill in all required fields:
 ---
 name: read_job
 description: Grants the ability to read CI/CD jobs
+feature_category: continuous_integration
 boundaries:
   - group
   - project
@@ -108,6 +109,7 @@ boundaries:
 |-------|-------------|-------------|
 | `name` | Permission name (auto-populated) | Matches the permission name |
 | `description` | Human-readable description of what the permission allows | Describe the capability granted |
+| `feature_category` | GitLab feature category | Found in `lib/api/<resource>.rb` - search for `feature_category` |
 | `boundaries` | List of organizational levels where the permission applies | Determined by the route pattern - `project` for `/projects/:id/...`, `group` for `/groups/:id/...`, `user` for `/users/:id/...`, `instance` for no prefix |
 
 ### Step 4: Assign permissions to Permission Groups
@@ -141,48 +143,11 @@ get ':id/jobs' do
 end
 ```
 
-#### Decorator Options
-
-| Option | Description |
-|--------|-------------|
-| `permissions` | The permission(s) required for this endpoint (symbol or array of symbols) |
-| `boundary_type` | The boundary type for single-boundary endpoints: `:project`, `:group`, `:user`, or `:instance` |
-| `boundary_param` | Optional. The request parameter containing the boundary identifier. Defaults to `:id` for projects and `:id` or `:group_id` for groups |
-| `boundaries` | Alternative to `boundary_type` for endpoints supporting multiple boundaries (see below) |
-
-Example with custom `boundary_param`:
-
-```ruby
-route_setting :authorization, permissions: :read_job, boundary_type: :project, boundary_param: :project_id
-get 'jobs' do
-  # endpoint uses params[:project_id] instead of params[:id]
-end
-```
-
-#### Multiple Boundaries per Endpoint
-
-Some endpoints may need to support multiple boundary types. For example, an import endpoint might work at the group level when importing into a group namespace, or at the user level when importing into a personal namespace. In these cases, use the `boundaries` option instead of `boundary_type`:
-
-```ruby
-route_setting :authorization, permissions: :create_bitbucket_import,
-  boundaries: [{ boundary_type: :group, boundary_param: :target_namespace }, { boundary_type: :user }]
-post 'import/bitbucket' do
-  # endpoint implementation
-end
-```
-
-When multiple boundaries are defined:
-
-- The system evaluates boundaries in priority order: `project` > `group` > `user` > `instance`
-- The first boundary that can be resolved (based on available parameters) is used for authorization
-- Each boundary in the array requires a `boundary_type` key and optionally a `boundary_param` key to specify which request parameter contains the boundary identifier
-
 **Important Notes:**
 
 - Add the decorator to **every endpoint** individually, even if multiple endpoints use the same permission
 - The decorator goes **immediately before** the HTTP method definition (`get`, `post`, `put`, `delete`)
 - Use the exact permission name (symbol) defined in your YAML files
-- Use `boundary_type` for single-boundary endpoints; use `boundaries` array for multi-boundary endpoints
 
 ### Step 6: Add Test Coverage
 
@@ -210,8 +175,8 @@ The `boundary_object` must match the `boundary_type`:
 |---------------|-----------------|
 | `:project` | `project` |
 | `:group` | `group` |
-| `:user` | `:user` |
-| `:instance` | `:instance` |
+| `:user` | `user` |
+| `:instance` | `nil` or not specified |
 
 ### Step 7: Create Merge Request
 
@@ -256,9 +221,9 @@ This MR enables granular Personal Access Token (PAT) permissions for [Resource N
 
 ```ruby
 # Enable feature flag
-Feature.enable(:granular_personal_access_tokens)
+Feature.enable(:authorize_granular_pats)
 
-user = User.human.first
+user = User.first
 
 # Create granular token
 token = PersonalAccessTokens::CreateService.new(
@@ -268,13 +233,12 @@ token = PersonalAccessTokens::CreateService.new(
   params: { expires_at: 1.month.from_now, scopes: ['granular'], granular: true, name: 'gPAT' }
 ).execute[:personal_access_token]
 
-# Get the appropriate boundary object (project, group, :user, or :instance)
-boundary = Authz::Boundary.for(user.projects.first)
+# Get the appropriate boundary object (project, group, or user)
+project = user.projects.first
 
 # Create scope with the permission being tested (replace :read_job with your permission)
-scope = Authz::GranularScope.new(namespace: boundary.namespace, access: boundary.access, permissions: [:read_job])
+scope = Authz::GranularScope.new(namespace: project.project_namespace, permissions: [:read_job])
 
-# Add the scope to the token
 Authz::GranularScopeService.new(token).add_granular_scopes(scope)
 
 # Copy the API endpoint URL with the token (replace with your endpoint)
@@ -298,7 +262,7 @@ Closes #[issue_number]
 
 ### Reviewers
 
-Tag someone from the authorization team `_@GitLab-org/software-supply-chain-security/authorization/approvers_` for review.
+Tag the authorization team _@GitLab-org/software-supply-chain-security/authorization/approvers_ for review.
 ````
 
 ## Edge Cases and Special Considerations

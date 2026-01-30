@@ -55,7 +55,7 @@ A user is not counted as a billable user if:
   or [blocked](../administration/moderate_users.md#block-a-user).
 - They are not a member of any projects or groups (Ultimate subscriptions only).
 - They have only the [Guest role](#free-guest-users) (Ultimate subscriptions only).
-- They have only the [Minimal Access role](../user/permissions.md#users-with-minimal-access) for any GitLab.com subscriptions or GitLab Self-Managed Ultimate subscriptions.
+- They have only the [Minimal Access role](../user/permissions.md#users-with-minimal-access) for any GitLab.com subscriptions.
 - The account is a GitLab-created service account:
   - [Ghost User](../user/profile/account/delete_account.md#associated-records).
   - Bots:
@@ -109,11 +109,6 @@ To avoid unexpected overage charges, you can:
 In the **Ultimate** tier, users who are assigned the Guest role do not consume a seat.
 The user must not be assigned any other role, anywhere in the instance for GitLab Self-Managed or in the namespace for GitLab.com.
 
-On GitLab Self-Managed in the **Premium** tier, if a Guest user has a higher role in any project or group (including their personal namespace),
-when you upgrade to the **Ultimate** tier that higher role takes precedence and they will consume a seat.
-To ensure that Guest users on GitLab Self-Managed Ultimate will not consume a seat,
-confirm that they have no other role assignments in the instance or namespace before upgrading. 
-
 - If your project is:
   - Private or internal, a user with the Guest role has [a set of permissions](../user/permissions.md#project-permissions).
   - Public, all users, including those with the Guest role, can access your project.
@@ -121,10 +116,13 @@ confirm that they have no other role assignments in the instance or namespace be
   The project is under the user's personal namespace and does not relate to the group with the Ultimate subscription.
 - On GitLab Self-Managed, a user's highest assigned role is updated asynchronously and may take some time to update.
 
-> [!note]
-> On GitLab Self-Managed, if a user creates a project, they are assigned the Maintainer or Owner role.
-> To prevent a user from creating projects, as an administrator, you can mark the user
-> as [external](../administration/external_users.md).
+{{< alert type="note" >}}
+
+On GitLab Self-Managed, if a user creates a project, they are assigned the Maintainer or Owner role.
+To prevent a user from creating projects, as an administrator, you can mark the user
+as [external](../administration/external_users.md).
+
+{{< /alert >}}
 
 ## Buy more seats
 
@@ -194,10 +192,6 @@ The number of maximum users reflects the highest number of billable users on you
 You can view and export your [license usage](../administration/license_usage.md).
 
 ### View users
-
-Prerequisites:
-
-- Administrator access.
 
 View the lists of users in your instance:
 

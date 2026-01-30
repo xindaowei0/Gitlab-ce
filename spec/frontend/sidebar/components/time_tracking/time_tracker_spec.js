@@ -22,7 +22,7 @@ describe('Issuable Time Tracker', () => {
     issuableId: '1',
     issuableIid: '1',
     initialTimeTracking: {
-      ...issuableTimeTrackingResponse.data.namespace.issuable,
+      ...issuableTimeTrackingResponse.data.workspace.issuable,
     },
   };
 

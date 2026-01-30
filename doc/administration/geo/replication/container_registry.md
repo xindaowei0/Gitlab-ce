@@ -18,8 +18,11 @@ Do not push to the container registry on the **secondary** Geo site, because the
 
 We do not recommend pulling container registry data from the **secondary** site because it may be stale. The feature request [issue 365864](https://gitlab.com/gitlab-org/gitlab/-/issues/365864) would solve this problem. You are encouraged to upvote the issue to register your interest.
 
-> [!warning]
-> **Important:** The container registry metadata database is separate from container image replication. While container images replicate from primary to secondary sites, the metadata database does not. When using GitLab Geo with the container registry metadata database enabled, you must configure separate, external PostgreSQL instances for the container registry at each Geo site (both primary and secondary). The container registry metadata database cannot use the default GitLab-managed PostgreSQL database. Each site's metadata database operates independently without replication between them. For setup instructions, see [Using an external database](../../packages/container_registry_metadata_database.md#using-an-external-database).
+{{< alert type="warning" >}}
+
+**Important:** The container registry metadata database is separate from container image replication. While container images replicate from primary to secondary sites, the metadata database does not. When using GitLab Geo with the container registry metadata database enabled, you must configure separate, external PostgreSQL instances for the container registry at each Geo site (both primary and secondary). The container registry metadata database cannot use the default GitLab-managed PostgreSQL database. Each site's metadata database operates independently without replication between them. For setup instructions, see [Using an external database](../../packages/container_registry_metadata_database.md#using-an-external-database).
+
+{{< /alert >}}
 
 ## Supported container registries
 
@@ -110,14 +113,21 @@ To be able to replicate new container images, the container registry must send n
    ]
    ```
 
+   {{< alert type="note" >}}
+
    Replace `<example.com>` with the `external_url` defined in your primary site's `/etc/gitlab/gitlab.rb` file, and
    replace `<replace_with_a_secret_token>` with a case-sensitive alphanumeric string
    that starts with a letter. You can generate one with `/dev/urandom tr -dc _A-Z-a-z-0-9 | head -c 32 | sed "s/^[0-9]*//"; echo`
 
-   > [!note]
-   > If you use an external Registry (not the one integrated with GitLab), you only need to specify
-   > the notification secret (`registry['notification_secret']`) in the
-   > `/etc/gitlab/gitlab.rb` file.
+   {{< /alert >}}
+
+   {{< alert type="note" >}}
+
+   If you use an external Registry (not the one integrated with GitLab), you only need to specify
+   the notification secret (`registry['notification_secret']`) in the
+   `/etc/gitlab/gitlab.rb` file.
+
+   {{< /alert >}}
 
 1. For GitLab HA only. Edit `/etc/gitlab/gitlab.rb` on every web node:
 
