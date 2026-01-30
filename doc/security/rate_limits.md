@@ -12,12 +12,15 @@ title: Rate limits
 
 {{< /details >}}
 
-> [!note]
-> For GitLab.com, see
-> [GitLab.com-specific rate limits](../user/gitlab_com/_index.md#rate-limits-on-gitlabcom).
-> 
-> For GitLab Dedicated, see
-> [Authenticated user rate limits](../administration/dedicated/user_rate_limits.md).
+{{< alert type="note" >}}
+
+For GitLab.com, see
+[GitLab.com-specific rate limits](../user/gitlab_com/_index.md#rate-limits-on-gitlabcom).
+
+For GitLab Dedicated, see
+[Authenticated user rate limits](../administration/dedicated/user_rate_limits.md).
+
+{{< /alert >}}
 
 Rate limiting is a common technique used to improve the security and durability
 of a web application.
@@ -166,7 +169,7 @@ The rate limit is 160 calls per 8 hours per authenticated user.
 
 {{< /history >}}
 
-There is a rate limit for [removing project or group members using the API endpoints](../api/group_members.md#remove-a-group-member) `/groups/:id/members` or `/project/:id/members`.
+There is a rate limit for [removing project or group members using the API endpoints](../api/group_members.md#remove-a-member-from-a-group) `/groups/:id/members` or `/project/:id/members`.
 
 The rate limit is 60 deletions per minute.
 

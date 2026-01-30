@@ -45,11 +45,7 @@
   - 1
 - - ai_active_context_code_repository_index
   - 1
-- - ai_active_context_connection_cleanup
-  - 1
-- - ai_active_context_disable
-  - 1
-- - ai_catalog_delete_service_account_members_from_hierarchy
+- - ai_active_context_code_saas_initial_indexing_event
   - 1
 - - ai_catalog_flows_cascade_sync_foundational_flows
   - 1
@@ -223,8 +219,6 @@
   - 2
 - - chat_notification
   - 2
-- - ci_bulk_delete_expired_job_artifacts
-  - 1
 - - ci_cancel_pipeline
   - 1
 - - ci_cancel_redundant_pipelines
@@ -246,8 +240,6 @@
 - - ci_low_urgency_cancel_redundant_pipelines
   - 1
 - - ci_parse_secure_file_metadata
-  - 1
-- - ci_pipeline_schedules_deactivate_schedules
   - 1
 - - ci_runners_export_usage_csv
   - 1
@@ -901,8 +893,6 @@
   - 1
 - - sbom_graphs
   - 1
-- - sbom_process_group_archived_events
-  - 1
 - - sbom_process_transfer_events
   - 1
 - - sbom_process_vulnerabilities
@@ -1071,6 +1061,8 @@
   - 1
 - - security_policies_skip_pipelines_audit
   - 1
+- - security_process_scan_result_policy
+  - 1
 - - security_project_tracked_contexts_update_default_context
   - 1
 - - security_recreate_orchestration_configuration
@@ -1086,8 +1078,6 @@
 - - security_scan_profiles_clean_old_namespace_connections
   - 1
 - - security_scan_profiles_delete_scan_profiles
-  - 1
-- - security_scan_profiles_detach
   - 1
 - - security_scan_profiles_process_group_transfer_events
   - 1

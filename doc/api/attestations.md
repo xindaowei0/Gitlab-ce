@@ -19,10 +19,13 @@ title: Attestations API
 
 {{< /history >}}
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
-> This feature is available for testing, but not ready for production use.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
+
+{{< /alert >}}
 
 Use this API to interact with [provenance attestations](../ci/pipeline_security/slsa/provenance_v1.md).
 
@@ -41,7 +44,7 @@ provenance, see [SLSA provenance specification](../ci/pipeline_security/slsa/pro
 
 {{< /history >}}
 
-Lists all attestations for a specified project and SHA-256 hash.
+Get a list of all attestations for a specific project and SHA-256 hash.
 
 ```plaintext
 GET /:id/attestations/:subject_digest
@@ -82,7 +85,7 @@ Example response:
 ]
 ```
 
-## Download an attestation
+## Download attestation
 
 {{< history >}}
 
@@ -90,9 +93,9 @@ Example response:
 
 {{< /history >}}
 
-Downloads a specific provenance Sigstore bundle by project and attestation IID.
-The bundle itself is returned in the response body. For more information
-on this file format, see the relevant [Sigstore documentation](https://docs.sigstore.dev/about/bundle/).
+Download a specific provenance Sigstore bundle by project and attestation IID.
+The bundle itself will be returned in the response body. For more information
+on this file format, please see the relevant [Sigstore documentation](https://docs.sigstore.dev/about/bundle/)
 
 ```plaintext
 GET /:id/attestations/:attestation_iid/download

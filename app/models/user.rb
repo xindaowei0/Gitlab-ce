@@ -929,35 +929,6 @@ class User < ApplicationRecord
       end
     end
 
-    # override from Devise
-    # https://github.com/heartcombo/devise/blob/e9c534d363cc9d552662049b38582eead87bedd6/lib/devise/models/confirmable.rb#L329C1-L354C12
-    # modified to use Current.organization in primary query
-    # rubocop:disable Gitlab/AvoidCurrentOrganization -- this method is only called by Devise::ConfirmationsController
-    def confirm_by_token(confirmation_token)
-      if confirmation_token.blank?
-        confirmable = new
-        confirmable.errors.add(:confirmation_token, :blank)
-        return confirmable
-      end
-
-      confirmable = find_first_by_auth_conditions(
-        organization_id: Current.organization.id,
-        confirmation_token: confirmation_token
-      )
-
-      unless confirmable
-        confirmation_digest = Devise.token_generator.digest(self, :confirmation_token, confirmation_token)
-        confirmable = find_or_initialize_with_errors(
-          [:organization_id, :confirmation_token],
-          { organization_id: Current.organization.id, confirmation_token: confirmation_digest }
-        )
-      end
-
-      confirmable.confirm if confirmable.persisted?
-      confirmable
-    end
-    # rubocop:enable Gitlab/AvoidCurrentOrganization
-
     def sort_by_attribute(method)
       order_method = method || 'id_desc'
 
@@ -1451,20 +1422,6 @@ class User < ApplicationRecord
     passkeys.any?
   end
 
-  def passkey_via_2fa_enabled?
-    Feature.enabled?(:passkeys, self) && self.two_factor_enabled? && self.passkeys_enabled?
-  end
-
-  # This predicate allows either passkeys or second_factor_webauthn_registrations
-  # to be used as a 2FA method without breaking existing 2FA implementations.
-  #
-  # Once passkeys are fully rolled out with adequate recovery options,
-  # #two_factor_webauthn_enabled? will become
-  # second_factor_webauthn_registrations.any? || passkeys_enabled?
-  def can_use_existing_webauthn_authenticator_for_2fa?
-    two_factor_webauthn_enabled? || passkey_via_2fa_enabled?
-  end
-
   def needs_new_otp_secret?
     !two_factor_otp_enabled? && otp_secret_expired?
   end
@@ -1944,14 +1901,6 @@ class User < ApplicationRecord
 
   def has_multiple_organizations?
     organization_users.many?
-  end
-
-  def can_leave_project?(member_or_project)
-    return can?(:destroy_project_member, member_or_project) if member_or_project.is_a?(ProjectMember)
-
-    return can?(:destroy_project_member, member_or_project.member(self)) if member_or_project.is_a?(Project)
-
-    false
   end
 
   def full_website_url

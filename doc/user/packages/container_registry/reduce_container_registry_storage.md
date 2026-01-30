@@ -55,8 +55,8 @@ To view storage usage for a project:
 
 You can also use:
 
-- Use the Projects API to get total container registry storage for a project. For more information, see [Get a single project](../../../api/projects.md#get-a-single-project).
-- Use the Container registry API to get size data for a specific repository. For more information, see [Retrieve details of a single repository](../../../api/container_registry.md#retrieve-details-of-a-single-repository).
+- The [Projects API](../../../api/projects.md#get-a-single-project) to get total container registry storage for a project.
+- The [Registry API](../../../api/container_registry.md#get-details-of-a-single-repository) to get size data for a specific repository.
 
 ### For a group
 
@@ -85,13 +85,16 @@ Storage data updates occur:
 - Immediately when you push or delete container images.
 - In real-time when you:
   - View the repository image tags in the UI.
-  - Use the Container registry API to [Retrieve details of a single repository](../../../api/container_registry.md#retrieve-details-of-a-single-repository).
+  - Use the Container registry API to [get details of a single repository](../../../api/container_registry.md#get-details-of-a-single-repository).
 - When you push or delete tags in a project's container repository.
 - Every 5 minutes for groups.
 
-> [!note]
-> For GitLab Self-Managed instances, storage data becomes available after an administrator enables the metadata database.
-> On GitLab.com, the metadata database is enabled by default.
+{{< alert type="note" >}}
+
+For GitLab Self-Managed instances, storage data becomes available after an administrator enables the metadata database.
+On GitLab.com, the metadata database is enabled by default.
+
+{{< /alert >}}
 
 ## How container registry usage is calculated
 
@@ -158,9 +161,12 @@ To delete the underlying layers and images that aren't associated with any tags,
 
 ### Enable the cleanup policy
 
-> [!warning]
-> For performance reasons, enabled cleanup policies are automatically disabled for projects on
-> GitLab.com that don't have a container image.
+{{< alert type="warning" >}}
+
+For performance reasons, enabled cleanup policies are automatically disabled for projects on
+GitLab.com that don't have a container image.
+
+{{< /alert >}}
 
 ### How the cleanup policy works
 
@@ -183,10 +189,13 @@ The cleanup policy:
 1. Excludes [immutable tags](immutable_container_tags.md).
 1. Deletes the remaining tags in the list from the container registry.
 
-> [!warning]
-> On GitLab.com, the execution time for the cleanup policy is limited. Some tags may remain in
-> the container registry after the policy runs. The next time the policy runs, the remaining tags are included.
-> It may take multiple runs to delete all tags.
+{{< alert type="warning" >}}
+
+On GitLab.com, the execution time for the cleanup policy is limited. Some tags may remain in
+the container registry after the policy runs. The next time the policy runs, the remaining tags are included.
+It may take multiple runs to delete all tags.
+
+{{< /alert >}}
 
 {{< alert type="warning" >}}
 
@@ -259,15 +268,21 @@ To create a cleanup policy in the UI:
    | **Remove tags older than** | Remove only tags older than X days. |
    | **Remove tags matching**   | A regex pattern that determines which tags to remove. This value cannot be blank. For all tags, use `.*`. See other [regex pattern examples](#regex-pattern-examples). |
 
-   > [!note]
-   > Both keep and remove regex patterns are automatically surrounded with `\A` and `\Z` anchors, so you do not need to include them. However, make sure to take this into account when choosing and testing your regex patterns.
+   {{< alert type="note" >}}
+
+   Both keep and remove regex patterns are automatically surrounded with `\A` and `\Z` anchors, so you do not need to include them. However, make sure to take this into account when choosing and testing your regex patterns.
+
+   {{< /alert >}}
 
 1. Select **Save**.
 
 The policy runs on the scheduled interval you selected.
 
-> [!note]
-> If you edit the policy and select **Save** again, the interval is reset.
+{{< alert type="note" >}}
+
+If you edit the policy and select **Save** again, the interval is reset.
+
+{{< /alert >}}
 
 ### Regex pattern examples
 

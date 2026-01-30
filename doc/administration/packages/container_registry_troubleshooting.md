@@ -43,22 +43,32 @@ Before investigating specific issues, try these troubleshooting steps:
    * Connection #0 to host <hostname> left intact
    ```
 
-## Error: `... x509: certificate signed by unknown authority`
+## Using self-signed certificates with container registry
 
-When using a self-signed certificate with the container registry,
-you might encounter a similar error in your CI/CD pipeline jobs:
+If you're using a self-signed certificate with your container registry, you
+might encounter issues during the CI jobs like the following:
 
 ```plaintext
 Error response from daemon: Get registry.example.com/v1/users/: x509: certificate signed by unknown authority
 ```
 
-This error occurs because the Docker daemon running the command expects
-a certificate signed by a recognized Certificate Authority, not a self-signed certificate.
+The Docker daemon running the command expects a cert signed by a recognized CA,
+thus the previous error.
 
-To resolve this error, configure Docker to trust self-signed certificates. For help with the Docker configuration,
-see [Configure self-signed certificates](container_registry.md#configure-self-signed-certificates).
+While GitLab doesn't support using self-signed certificates with Container
+Registry out of the box, it is possible to make it work by
+[instructing the Docker daemon to trust the self-signed certificates](https://distribution.github.io/distribution/about/insecure/#use-self-signed-certificates),
+mounting the Docker daemon and setting `privileged = false` in the GitLab Runner
+`config.toml` file. Setting `privileged = true` takes precedence over the Docker daemon:
 
-For additional information, see [issue 18239](https://gitlab.com/gitlab-org/gitlab-foss/-/issues/18239).
+```toml
+  [runners.docker]
+    image = "ruby:2.6"
+    privileged = false
+    volumes = ["/var/run/docker.sock:/var/run/docker.sock", "/cache"]
+```
+
+Additional information about this: [issue 18239](https://gitlab.com/gitlab-org/gitlab-foss/-/issues/18239).
 
 ## Docker login attempt fails with: 'token signed by untrusted key'
 
@@ -311,9 +321,12 @@ To resolve this issue, update your NGINX configuration to enable relative URLs i
 
 You can use the container registry debug server to diagnose problems. The debug endpoint can monitor metrics and health, as well as do profiling.
 
-> [!warning]
-> Sensitive information may be available from the debug endpoint.
-> Access to the debug endpoint must be locked down in a production environment.
+{{< alert type="warning" >}}
+
+Sensitive information may be available from the debug endpoint.
+Access to the debug endpoint must be locked down in a production environment.
+
+{{< /alert >}}
 
 The optional debug server can be enabled by setting the registry debug address
 in your `gitlab.rb` configuration.
@@ -505,9 +518,12 @@ curl "localhost:5001/metrics"
 
 You can enable debug logs to help troubleshoot issues with the container registry.
 
-> [!warning]
-> Debug logs may contain sensitive information such as authentication details, tokens, or repository information.
-> Enable debug logs only when necessary, and disable them when troubleshooting is complete.
+{{< alert type="warning" >}}
+
+Debug logs may contain sensitive information such as authentication details, tokens, or repository information.
+Enable debug logs only when necessary, and disable them when troubleshooting is complete.
+
+{{< /alert >}}
 
 {{< tabs >}}
 

@@ -297,6 +297,7 @@ class MergeRequest < ApplicationRecord
     end
 
     after_transition any => :can_be_merged do |merge_request, transition|
+      next unless Feature.enabled?(:auto_merge_on_merge_status_change, merge_request.project)
       next unless merge_request.auto_merge_enabled?
 
       merge_request.run_after_commit do
@@ -450,7 +451,6 @@ class MergeRequest < ApplicationRecord
     where("target_branch LIKE ?", ApplicationRecord.sanitize_sql_like(wildcard_branch_name).tr('*', '%'))
   end
   scope :by_target_branch, ->(branch_name) { where(target_branch: branch_name) }
-  scope :by_source_branch, ->(branch_name) { where(source_branch: branch_name) }
   scope :order_by_metric, ->(metric, direction) do
     order = order_by_metric_column(metric, direction)
     order.apply_cursor_conditions(join_metrics).order(order)
@@ -918,16 +918,6 @@ class MergeRequest < ApplicationRecord
       )
     end
   end
-
-  def committer_ids_to_filter_from_approvers
-    committers(with_merge_commits: true, include_author_when_signed: true).select(:id)
-  end
-  strong_memoize_attr :committer_ids_to_filter_from_approvers
-
-  def committers_to_filter_from_approvers
-    committers(with_merge_commits: true, lazy: true, include_author_when_signed: true)
-  end
-  strong_memoize_attr :committers_to_filter_from_approvers
 
   # Verifies if title has changed not taking into account Draft prefix
   # for merge requests.
@@ -2688,22 +2678,6 @@ class MergeRequest < ApplicationRecord
 
   delegate :squash_always?, :squash_never?, :squash_enabled_by_default?, :squash_readonly?, to: :squash_option
 
-  def log_approval_deletion_on_merged_or_locked_mr(source:, current_user:, cause: nil)
-    return unless Feature.enabled?(:log_merged_mr_approval_deletion, target_project)
-    return unless merged? || locked?
-
-    Gitlab::AppLogger.warn(
-      message: 'Approvals deleted on merged or locked MR',
-      source: source,
-      cause: cause,
-      merge_request_id: id,
-      merge_request_iid: iid,
-      merge_request_state: state,
-      project_id: target_project_id,
-      current_user_id: current_user&.id
-    )
-  end
-
   def reached_versions_limit?
     return false if Feature.disabled?(:merge_requests_diffs_limit, target_project)
 
@@ -2890,8 +2864,6 @@ class MergeRequest < ApplicationRecord
 
   def save_merge_data_changes
     return unless dual_write_to_merge_data_ff_enabled?
-
-    ensure_merge_data
     return unless merge_data&.changed?
 
     # id is set when merge_request gets saved so we need to manually

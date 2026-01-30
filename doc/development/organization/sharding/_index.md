@@ -78,14 +78,14 @@ The keep file contains code that:
 
 1. Running the above command will give you useful information about the tables, such as indexes, pk, etc. For example, the `security_scans` table looks like:
 
-   ![Database schema output showing table columns, primary keys, indexes, and foreign key relationships for the `security_scans` table.](img/security-scans-table_v18_6.png)
+    ![Database schema output showing table columns, primary keys, indexes, and foreign key relationships for the `security_scans` table.](img/security-scans-table_v18_6.png)
 
-   The output shows:
-   - Table: `public.security_scans`
-   - Columns: `id` (bigint, not null), `created_at` (timestamp), `updated_at` (timestamp), `build_id` (bigint, not null), `scan_type` (smallint, not null), and other fields
-   - Primary key: `security_scans_pkey` (btree on `id`)
-   - Indexes: Including `index_security_scans_on_build_id` and `index_security_scans_on_project_id`
-   - Foreign keys: Including references to `ci_builds` and `projects`
+    The output shows:
+    - Table: `public.security_scans`
+    - Columns: `id` (bigint, not null), `created_at` (timestamp), `updated_at` (timestamp), `build_id` (bigint, not null), `scan_type` (smallint, not null), and other fields
+    - Primary key: `security_scans_pkey` (btree on `id`)
+    - Indexes: Including `index_security_scans_on_build_id` and `index_security_scans_on_project_id`
+    - Foreign keys: Including references to `ci_builds` and `projects`
 
 1. This is important because we have many cases where the primary key is composite, non unique, etc., and requires some manual changes in the keep.
 
@@ -141,7 +141,7 @@ The keep file contains code that:
 - It might be the case that the table is in `ci` db and the sharding key is in `main` db.
 - For example, `dast_site_profiles_builds` is in `sec` db and the sharding key table `projects` is in main db.
 - For this you may need to add a LFK - loose foreign key, example: [MR created by housekeep](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/167768) and later we added [LFK](https://gitlab.com/gitlab-org/gitlab/-/blob/master/config/gitlab_loose_foreign_keys.yml?ref_type=heads#L286).
-- Make sure to add `migration: :gitlab_sec` in the [backfill spec](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/167768/diffs#04d2561fe8663e64037400b6c44818d373a32b13_0_8) and [queue spec](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/167768/diffs#5c58df6768de80184fd5871af10b1ddb7f52ba82_0_6).
+- Make sure to add  `migration: :gitlab_sec` in the [backfill spec](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/167768/diffs#04d2561fe8663e64037400b6c44818d373a32b13_0_8) and [queue spec](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/167768/diffs#5c58df6768de80184fd5871af10b1ddb7f52ba82_0_6).
 - Normal FK won't work as they are in different db.
 - For the parent table `dast_site_profiles` we have [LFK to projects](https://gitlab.com/gitlab-org/gitlab/-/blob/master/config/gitlab_loose_foreign_keys.yml?ref_type=heads#L278).
 - If table `dast_site_profiles_builds` has FK relation to its parent table `dast_site_profiles` with CASCADE delete then records will get deleted when the associated `dast_site_profiles` records are deleted.
@@ -226,18 +226,12 @@ The last step is to make sure the sharding key has a `NOT NULL` constraint.
    ```
 
 1. Run `bin/rails db:migrate`.
-1. Open the corresponding `db/docs.*.yml` file, in this case `db/docs/subscription_user_add_on_assignments.yml` and remove `desired_sharding_key` and `desired_sharding_key_migration_job_name` configuration and add the `sharding_key`.
+1. Open the corresponding `db/docs.*.yml` file, in this case `db/docs/subscription_user_add_on_assignments.yml` and remove `desired_sharding_key` and `desired_sharding_key_migration_job_name`  configuration and add the `sharding_key`.
 
    ```yaml
    sharding_key:
-     organization_id: organizations
-   organization_transfer_support: supported
+   organization_id: organizations
    ```
-
-1. When a table is sharded by `organization_id`, you must also add `organization_transfer_support` to track whether the table is handled during organization transfers (when users or groups move between organizations).
-
-   - Set to `supported` if you've implemented the transfer logic in `app/services/organizations/users/transfer_service.rb` or `app/services/organizations/groups/transfer_service.rb`
-   - Set to `todo` if the table needs transfer support but doesn't have it yet (only for existing tables - new tables must be `supported`)
 
 - Example MR: [Add NOT NULL for sharding key on `subscription_user_add_on_assignments`](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/170136/diffs)
 

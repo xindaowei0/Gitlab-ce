@@ -194,7 +194,7 @@ module Gitlab
         end
 
         def parse_json(payload)
-          Gitlab::Json.safe_parse(payload)
+          Gitlab::Json.parse(payload)
         rescue JSON::ParserError
         end
 

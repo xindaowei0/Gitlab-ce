@@ -162,7 +162,6 @@ RSpec.configure do |config|
   config.include InspectRequests, :js
   config.include LiveDebugger, :js
   config.include MigrationsHelpers, :migration
-  config.include MigrationsHelpers, :background_operation
   config.include RedisHelpers
   config.include Rails.application.routes.url_helpers, type: :routing
   config.include Rails.application.routes.url_helpers, type: :component
@@ -318,6 +317,9 @@ RSpec.configure do |config|
       # Disable suspending ClickHouse data ingestion workers
       stub_feature_flags(suspend_click_house_data_ingestion: false)
 
+      # This feature flag allows enabling self-hosted features on Staging Ref: https://gitlab.com/gitlab-org/gitlab/-/issues/497784
+      stub_feature_flags(allow_self_hosted_features_for_com: false)
+
       # we need the `cleanup_data_source_work_item_data` disabled by default to prevent deletion of some data
       stub_feature_flags(cleanup_data_source_work_item_data: false)
 
@@ -371,18 +373,7 @@ RSpec.configure do |config|
       # This feature has global impact and most tests aren't ready for it yet
       stub_feature_flags(cells_unique_claims: false)
 
-      # This feature flag will be removed in %19.0
       stub_feature_flags(work_item_legacy_url: false)
-
-      # Feature specs for when two_step_sign_in is enabled will be added in
-      # https://gitlab.com/gitlab-org/gitlab/-/work_items/584318
-      stub_feature_flags(two_step_sign_in: false)
-
-      # When `dap_onboarding_empty_states` is enabled, the Duo Chat panel is expanded for free users.
-      # This might cause elements to be laid out differently in the main panel due to container
-      # queries, which in turn can cause some specs to fail.
-      # Due to time constraints, we'll need to address those in follow-ups.
-      stub_feature_flags(dap_onboarding_empty_states: false)
     else
       unstub_all_feature_flags
     end

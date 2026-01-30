@@ -383,7 +383,7 @@ All new indexes must have:
   - For project data - `visibility_level`
   - For group data - `namespace_visibility_level`
   - Any required access level fields. These correspond to project feature access levels such as `issues_access_level` or `repository_access_level`
-- A `schema_version` integer field in a `YYVV` (year/version) format. YY is the two-digit year, VV is a rolling counter (01-99) within that year. The schema version must be defined in a constant (`SCHEMA_VERSION`) in the reference index class (`Search::Elastic::References::<IndexedData>` or `Elastic::Latest::<IndexedData>InstanceProxy`). This field is used to track which version of the document structure is indexed and enables data migrations. It must be incremented when the index mapping changes and may be incremented when field content changes.
+- A `schema_version` integer field in a `YYWW` (year/week) format. This field is used for data migrations and its value corresponds to the week when the MR is merged.
 
 1. Create a `Search::Elastic::Types::` class in `ee/lib/search/elastic/types/`.
 1. Define the following class methods:
@@ -413,8 +413,11 @@ All new indexes must have:
 Data types for primary and foreign keys must match the column type in the database. For example, the database column
 type `integer` maps to `integer` and `bigint` maps to `long` in the mapping.
 
-> [!warning]
-> [Nested fields](https://www.elastic.co/guide/en/elasticsearch/reference/current/nested.html#_limits_on_nested_mappings_and_objects) introduce significant overhead. A flattened multi-value approach is recommended instead.
+{{< alert type="warning" >}}
+
+[Nested fields](https://www.elastic.co/guide/en/elasticsearch/reference/current/nested.html#_limits_on_nested_mappings_and_objects) introduce significant overhead. A flattened multi-value approach is recommended instead.
+
+{{< /alert >}}
 
 | PostgreSQL type         | Elasticsearch mapping                                                                                                                                                                                                                                                                  |
 |-------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -441,7 +444,7 @@ The file must inherit from `Search::Elastic::Reference` and define the following
 ```ruby
 include Search::Elastic::Concerns::DatabaseReference # if there is a corresponding database record for every document
 
-SCHEMA_VERSION = 24_46 # integer in YYVV format
+SCHEMA_VERSION = 24_46 # integer in YYWW format
 
 override :serialize
 def self.serialize(record)
@@ -592,8 +595,11 @@ New scopes must be added to the following constants:
 - `ALLOWED_SCOPES` in `Gitlab::Search::AbuseDetection`
 - `search_tab_ability_map` method in `Search::Navigation`. Override in the EE version if needed
 
-> [!note]
-> Global search can be disabled for a scope. You can do the following changes for disabling global search:
+{{< alert type="note" >}}
+
+Global search can be disabled for a scope. You can do the following changes for disabling global search:
+
+{{< /alert >}}
 
 1. Add an application setting named `global_search_SCOPE_enabled` that defaults to `true` under the `search` jsonb accessor in [`app/models/application_setting.rb`](https://gitlab.com/gitlab-org/gitlab/-/blob/d52af9fafd5016ea25a665a9d5cb797b37a39b10/app/models/application_setting.rb#L738).
 1. Add an entry in JSON schema validator file [`application_setting_search.json`](https://gitlab.com/gitlab-org/gitlab/-/blob/d52af9fafd5016ea25a665a9d5cb797b37a39b10/app/validators/json_schemas/application_setting_search.json)
@@ -657,7 +663,7 @@ Always aim to create new search filters in the `QueryBuilder` framework, even if
 1. Add the field to the index mapping to add it newly created indices and create a migration to add the field to existing indices in the same MR to avoid mapping schema drift. Use the [`MigrationUpdateMappingsHelper`](search/advanced_search_migration_styleguide.md#searchelasticmigrationupdatemappingshelper)
 1. Populate the new field in the document JSON. The code must check the migration is complete using
    `::Elastic::DataMigrationService.migration_has_finished?`
-1. Bump the `SCHEMA_VERSION` for the document JSON. The format is year and version number: `YYVV`
+1. Bump the `SCHEMA_VERSION` for the document JSON. The format is year and week number: `YYWW`
 1. Create a migration to backfill the field in the index. If it's a not-nullable field, use [`MigrationBackfillHelper`](search/advanced_search_migration_styleguide.md#searchelasticmigrationbackfillhelper), or [`MigrationReindexBasedOnSchemaVersion`](search/advanced_search_migration_styleguide.md#searchelasticmigrationreindexbasedonschemaversion) if it's a nullable field.
 
 ##### If the new field is an associated record
@@ -681,7 +687,7 @@ Always aim to create new search filters in the `QueryBuilder` framework, even if
 #### Changing mapping of an existing field
 
 1. Update the field type in the index mapping to change it for newly created indices
-1. Bump the `SCHEMA_VERSION` for the document JSON. The format is year and version number: `YYVV`
+1. Bump the `SCHEMA_VERSION` for the document JSON. The format is year and week number: `YYWW`
 1. Create a migration to reindex all documents
    using [Zero downtime reindexing](search/advanced_search_migration_styleguide.md#zero-downtime-reindex-migration).
    Use the [`Search::Elastic::MigrationReindexTaskHelper`](search/advanced_search_migration_styleguide.md#searchelasticmigrationreindextaskhelper)
@@ -689,7 +695,7 @@ Always aim to create new search filters in the `QueryBuilder` framework, even if
 #### Changing field content
 
 1. Update the field content in the document JSON
-1. Bump the `SCHEMA_VERSION` for the document JSON. The format is year and version number: `YYVV`
+1. Bump the `SCHEMA_VERSION` for the document JSON. The format is year and week number: `YYWW`
 1. Create a migration to update documents. Use the [`MigrationReindexBasedOnSchemaVersion`](search/advanced_search_migration_styleguide.md#searchelasticmigrationreindexbasedonschemaversion)
 
 #### Cleaning up documents from an index
@@ -697,7 +703,7 @@ Always aim to create new search filters in the `QueryBuilder` framework, even if
 This may be used if documents are split from one index into separate indices or to remove data left in the index due to
 bugs.
 
-1. Bump the `SCHEMA_VERSION` for the document JSON. The format is year and version number: `YYVV`
+1. Bump the `SCHEMA_VERSION` for the document JSON. The format is year and week number: `YYWW`
 1. Create a migration to index all records. Use the [`MigrationDatabaseBackfillHelper`](search/advanced_search_migration_styleguide.md#searchelasticmigrationdatabasebackfillhelper)
 1. Create a migration to remove all documents with the previous `SCHEMA_VERSION`. Use the [`MigrationDeleteBasedOnSchemaVersion`](search/advanced_search_migration_styleguide.md#searchelasticmigrationdeletebasedonschemaversion)
 
@@ -712,7 +718,7 @@ Milestone `M`:
 
 1. Remove the field from the index mapping to remove it from newly created indices
 1. Stop populating the field in the document JSON
-1. Bump the `SCHEMA_VERSION` for the document JSON. The format is year and version number: `YYVV`
+1. Bump the `SCHEMA_VERSION` for the document JSON. The format is year and week number: `YYWW`
 1. Remove any [filters which use the field](#available-filters) from the [query builder](#creating-a-query)
 1. Update the `scope_options` method to remove the field for the scope you are updating. The method is defined in
    `Gitlab::Elastic::SearchResults` with overrides in `Gitlab::Elastic::GroupSearchResults` and
@@ -748,8 +754,11 @@ for each scope. See [roles and permissions documentation](../user/permissions.md
 The query builder framework is used to build Elasticsearch queries. We also support a legacy query framework implemented
 in the `Elastic::Latest::ApplicationClassProxy` class and classes that inherit it.
 
-> [!note]
-> New document types must use the query builder framework.
+{{< alert type="note" >}}
+
+New document types must use the query builder framework.
+
+{{< /alert >}}
 
 ### Creating a query
 
@@ -1001,6 +1010,83 @@ Uses `simple_query_string` Elasticsearch API. Can be customized with the followi
       "filter": [],
       "minimum_should_match": null
     }
+  }
+}
+```
+
+#### `by_knn`
+
+Requires options: `vectors_supported` (set to `:elasticsearch` or `:opensearch`) and `embedding_field`. Callers may optionally provide options: `embeddings`
+
+Performs a hybrid search using embeddings. Uses `full_text_search` unless embeddings are supported.
+
+{{< alert type="warning" >}}
+
+Elasticsearch and OpenSearch DSL for `knn` queries is different. To support both, this query must be used with the `by_knn` filter.
+
+{{< /alert >}}
+
+The example below is for Elasticsearch.
+
+```json
+{
+  "query": {
+    "bool": {
+      "must": [
+        {
+          "bool": {
+            "must": [],
+            "must_not": [],
+            "should": [
+              {
+                "multi_match": {
+                  "_name": "work_item:multi_match:and:search_terms",
+                  "fields": [
+                    "iid^50",
+                    "title^2",
+                    "description"
+                  ],
+                  "query": "test",
+                  "operator": "and",
+                  "lenient": true
+                }
+              },
+              {
+                "multi_match": {
+                  "_name": "work_item:multi_match_phrase:search_terms",
+                  "type": "phrase",
+                  "fields": [
+                    "iid^50",
+                    "title^2",
+                    "description"
+                  ],
+                  "query": "test",
+                  "lenient": true
+                }
+              }
+            ],
+            "filter": [],
+            "minimum_should_match": 1
+          }
+        }
+      ],
+      "must_not": [],
+      "should": [],
+      "filter": [],
+      "minimum_should_match": null
+    }
+  },
+  "knn": {
+    "field": "embedding_0",
+    "query_vector": [
+      0.030752448365092278,
+      -0.05360432341694832
+    ],
+    "boost": 5,
+    "k": 25,
+    "num_candidates": 100,
+    "similarity": 0.6,
+    "filter": []
   }
 }
 ```
@@ -1508,10 +1594,17 @@ Requires `source_branch` field. Query with `source_branch` or `not_source_branch
 Requires `current_user`, `group_ids`, `traversal_id`, `search_level` fields. Query with `search_level` and
 filter on `namespace_visibility_level` based on permissions user has for each group.
 
+{{< alert type="note" >}}
+
 This filter can be used in place of `by_search_level_and_membership` if the data being searched does not contain the `project_id` field.
 
-> [!note]
-> Examples are shown for an authenticated user. The JSON may be different for users with authorizations, admins, external, or anonymous users
+{{< /alert >}}
+
+{{< alert type="note" >}}
+
+Examples are shown for an authenticated user. The JSON may be different for users with authorizations, admins, external, or anonymous users
+
+{{< /alert >}}
 
 ##### global
 
@@ -1681,8 +1774,11 @@ Filtering is applied for:
 - membership for direct membership to groups and projects or shared membership through direct access to a group
 - any feature access levels passed through `features`
 
-> [!note]
-> Examples are shown for a logged in user. The JSON may be different for users with authorizations, admins, external, or anonymous users
+{{< alert type="note" >}}
+
+Examples are shown for a logged in user. The JSON may be different for users with authorizations, admins, external, or anonymous users
+
+{{< /alert >}}
 
 ##### global
 
@@ -2121,6 +2217,17 @@ Requires `search_level` field and at least one of `use_group_authorization` or `
   }
 ]
 ```
+
+#### `by_knn`
+
+Requires options: `vectors_supported` (set to `:elasticsearch` or `:opensearch`) and `embedding_field`. Callers may optionally provide options: `embeddings`
+
+{{< alert type="warning" >}}
+
+Elasticsearch and OpenSearch DSL for `knn` queries is different. To support both, this filter must be used with the
+`by_knn` query.
+
+{{< /alert >}}
 
 #### `by_noteable_type`
 
@@ -2608,8 +2715,11 @@ in the EE specs:
 
 ## Zero-downtime reindexing with multiple indices
 
-> [!note]
-> This is not applicable yet as multiple indices functionality is not fully implemented.
+{{< alert type="note" >}}
+
+This is not applicable yet as multiple indices functionality is not fully implemented.
+
+{{< /alert >}}
 
 Currently, GitLab can only handle a single version of setting. Any setting/schema changes would require reindexing everything from scratch. Since reindexing can take a long time, this can cause search functionality downtime.
 

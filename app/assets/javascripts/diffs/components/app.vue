@@ -54,7 +54,7 @@ import {
 import { isCollapsed } from '../utils/diff_file';
 import diffsEventHub from '../event_hub';
 import { diffsApp } from '../utils/performance';
-import { extractFileHash } from '../utils/merge_request';
+import { updateChangesTabCount, extractFileHash } from '../utils/merge_request';
 import { queueRedisHllEvents } from '../utils/queue_events';
 import CollapsedFilesWarning from './collapsed_files_warning.vue';
 import CommitWidget from './commit_widget.vue';
@@ -599,7 +599,9 @@ export default {
               this.setTreeDisplay();
             }
 
-            document.querySelector('.js-changes-tab-count').textContent = this.diffFilesLength;
+            updateChangesTabCount({
+              count: this.diffFilesLength,
+            });
           })
           .catch(() => {
             createAlert({

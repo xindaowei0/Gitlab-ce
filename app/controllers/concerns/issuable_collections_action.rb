@@ -28,17 +28,8 @@ module IssuableCollectionsAction
   end
   # rubocop:enable Gitlab/ModuleWithInstanceVariables
 
-  # -- Instance variables needed to pass data to views
   def merge_requests
-    respond_to do |format|
-      format.html do
-        render_merge_requests
-      end
-      format.atom do
-        render_merge_requests
-        render layout: 'xml'
-      end
-    end
+    render_merge_requests
   end
 
   def issues_calendar

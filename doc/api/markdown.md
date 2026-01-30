@@ -22,10 +22,13 @@ Use this API to render [Markdown](../user/markdown.md) content as HTML.
 
 All requests to this API must be [authenticated](rest/authentication.md).
 
-> [!flag]
-> The availability of this feature is controlled by a feature flag.
-> For more information, see the history.
-> This feature is available for testing, but not ready for production use.
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
+
+{{< /alert >}}
 
 ## Render an arbitrary Markdown document
 

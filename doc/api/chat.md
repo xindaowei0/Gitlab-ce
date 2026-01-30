@@ -15,9 +15,7 @@ Prerequisites:
 
 - You must be a [GitLab team member](https://gitlab.com/groups/gitlab-com/-/group_members).
 
-## Generate a Chat response
-
-Generates a response for a GitLab Duo Chat question.
+## Generate Chat responses
 
 {{< history >}}
 
@@ -35,9 +33,12 @@ Generates a response for a GitLab Duo Chat question.
 POST /chat/completions
 ```
 
-> [!note]
-> Requests to this endpoint are proxied to the
-> [AI Gateway](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/blob/main/docs/api.md).
+{{< alert type="note" >}}
+
+Requests to this endpoint are proxied to the
+[AI gateway](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/blob/main/docs/api.md).
+
+{{< /alert >}}
 
 Supported attributes:
 

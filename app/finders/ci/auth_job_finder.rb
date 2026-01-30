@@ -7,15 +7,6 @@ module Ci
     ErasedJobError = Class.new(AuthError)
     DeletedProjectError = Class.new(AuthError)
 
-    class ExpiredJobTokenError < AuthError
-      attr_reader :job
-
-      def initialize(message, job:)
-        super(message)
-        @job = job
-      end
-    end
-
     def initialize(token:)
       @token = token
     end
@@ -40,25 +31,14 @@ module Ci
     attr_reader :token
 
     def find_job_by_token
-      # TODO: Remove fallback finder when feature flag `ci_job_token_jwt` is removed
-      find_job_by_jwt || find_from_database_token
-    end
-
-    def find_job_by_jwt
-      if Feature.enabled?(:ci_job_token_decode_ignore_expiration, Feature.current_request)
-        # Intentionally bypass JWT expiration verification to recover the job identity.
-        # Expiration is checked separately via `jwt.expired?`.
-        jwt = ::Ci::JobToken::Jwt.decode(token, verify_expiration: false)
-        return unless jwt&.job
-
-        raise ExpiredJobTokenError.new('Job token has expired', job: jwt.job) if jwt.expired?
+      jwt = ::Ci::JobToken::Jwt.decode(token)
+      if jwt&.job
+        link_composite_identity!(jwt)
+        jwt.job
       else
-        jwt = ::Ci::JobToken::Jwt.decode(token)
-        return unless jwt&.job
+        # TODO: Remove fallback finder when feature flag `ci_job_token_jwt` is removed
+        find_from_database_token
       end
-
-      link_composite_identity!(jwt)
-      jwt.job
     end
 
     def link_composite_identity!(jwt)
@@ -70,6 +50,12 @@ module Ci
     end
 
     def find_from_database_token
+      if Feature.disabled?(:ci_build_find_token_authenticatable, Feature.current_request)
+        partition_id = ::Ci::Builds::TokenPrefix.decode_partition(token)
+        job = ::Ci::Build.in_partition(partition_id).find_by_token(token) if partition_id.present?
+        return job if job
+      end
+
       ::Ci::Build.find_by_token(token)
     end
 

@@ -14,14 +14,13 @@ export const createOptionsMenuAdapter = (dropdownComponent) => {
         if (!menuContainer) return;
         const items = getMenuItems(menuContainer);
         const { oldPath, newPath } = this.data;
-        const fileId = this.id;
 
         // eslint-disable-next-line no-new
         new Vue({
-          el: button,
+          el: Vue.version.startsWith('2') ? button : menuContainer,
           pinia,
           render(h) {
-            return h(dropdownComponent, { props: { items, oldPath, newPath, fileId } });
+            return h(dropdownComponent, { props: { items, oldPath, newPath } });
           },
         });
       },
